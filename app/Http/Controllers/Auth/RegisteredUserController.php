@@ -89,15 +89,28 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
+        $guardName = $user->role === UserRole::Eo ? 'eo' : 'web';
+
+        Auth::guard($guardName)->login($user);
+        Auth::shouldUse($guardName);
 
         if ($request->hasSession()) {
             $request->session()->regenerate();
-            $request->session()->put('auth_remember', false);
+            $request->session()->put("auth_remember_{$guardName}", false);
+
+            if ($guardName === 'web') {
+                $request->session()->put('auth_remember', false);
+            }
         }
 
-        Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
-        Cookie::queue(Cookie::forget('vola_remember'));
+        if ($guardName === 'eo') {
+            Cookie::queue('vola_session_active_eo', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue(Cookie::forget('vola_remember_eo'));
+        } else {
+            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue(Cookie::forget('vola_remember'));
+        }
 
         $dashboardRoute = match ($user->role) {
             UserRole::Admin => route('admin.dashboard', absolute: false),

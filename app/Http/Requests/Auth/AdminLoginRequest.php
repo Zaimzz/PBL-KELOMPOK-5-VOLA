@@ -65,7 +65,13 @@ class AdminLoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $guard = Auth::guard('admin');
+        $provider = $guard->getProvider();
+        $credentials = $this->only('email', 'password');
+
+        $user = $provider->retrieveByCredentials($credentials);
+
+        if (! $user || ! $provider->validateCredentials($user, $credentials)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -73,10 +79,7 @@ class AdminLoginRequest extends FormRequest
             ]);
         }
 
-        $user = Auth::user();
-
         if ($user->role !== UserRole::Admin) {
-            Auth::logout();
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -85,13 +88,15 @@ class AdminLoginRequest extends FormRequest
         }
 
         if ($user->status === UserStatus::Suspended) {
-            Auth::logout();
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'email' => 'Akun ini ditangguhkan.',
             ]);
         }
+
+        $guard->login($user, $this->boolean('remember'));
+        Auth::shouldUse('admin');
 
         RateLimiter::clear($this->throttleKey());
     }

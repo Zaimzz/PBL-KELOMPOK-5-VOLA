@@ -2,9 +2,7 @@
     <div class="w-full bg-white/90 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(69,52,230,0.08)] hover:shadow-[0_25px_60px_rgba(69,52,230,0.12)] p-6 sm:p-10 z-10 border border-white/80 transition-all duration-300 animate-card-entry">
         
         <div class="flex justify-center items-center mb-5 animate-stagger-item delay-50">
-            <div class="flex items-center space-x-1.5">
-                <span class="text-xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
-            </div>
+            <x-vola-logo />
         </div>
 
         <div class="text-center mb-6 animate-stagger-item delay-100">
@@ -84,8 +82,10 @@
                 }
 
                 this.isSubmitting = true;
-                sessionStorage.setItem('vola_session_active', 'true');
-                document.cookie = 'vola_session_active=1; path=/; SameSite=Lax';
+                const sessionKey = this.role === 'eo' ? 'vola_session_active_eo' : 'vola_session_active';
+                const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+                sessionStorage.setItem(sessionKey, 'true');
+                document.cookie = `${sessionKey}=1; path=/; SameSite=Lax${secureAttr}`;
             }
         }" @submit="handleRegisterSubmit($event)" novalidate>
             @csrf

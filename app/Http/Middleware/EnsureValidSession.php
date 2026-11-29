@@ -6,6 +6,7 @@ use App\Enums\UserStatus;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureValidSession
@@ -14,36 +15,114 @@ class EnsureValidSession
      * Handle an incoming request.
      *
      * Memastikan sesi non-ingat-saya (temporary session) otomatis berakhir
-     * ketika browser/tab ditutup (cookie session 'vola_session_active' hilang),
-     * serta menghentikan sesi akun yang telah ditangguhkan (suspended).
+     * ketika browser ditutup (cookie sesi guard terkait hilang), serta
+     * menghentikan sesi akun yang telah ditangguhkan (suspended) per guard
+     * tanpa mengganggu sesi role lain yang sedang aktif di tab berbeda.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::guard('web')->check()) {
-            $user = Auth::guard('web')->user();
+        $guardConfigs = [
+            'web' => [
+                'remember_key' => 'auth_remember_web',
+                'session_cookie' => 'vola_session_active',
+                'remember_cookie' => 'vola_remember',
+                'login_route' => 'login',
+            ],
+            'eo' => [
+                'remember_key' => 'auth_remember_eo',
+                'session_cookie' => 'vola_session_active_eo',
+                'remember_cookie' => 'vola_remember_eo',
+                'login_route' => 'login',
+            ],
+            'admin' => [
+                'remember_key' => 'auth_remember_admin',
+                'session_cookie' => 'vola_session_active_admin',
+                'remember_cookie' => 'vola_remember_admin',
+                'login_route' => 'admin.login',
+            ],
+        ];
 
-            if ($user && $user->status === UserStatus::Suspended) {
-                Auth::guard('web')->logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
+        $requestGuard = $this->resolveRequestGuard($request);
+        $suspendedRedirectRoute = null;
+        $currentGuardSuspended = false;
+        $anyGuardLoggedOut = false;
 
-                return redirect()->route('login')->withErrors([
-                    'auth' => 'Akun Anda telah ditangguhkan karena melanggar ketentuan. Silakan hubungi administrator.',
-                    'email' => 'Akun ini ditangguhkan.',
-                ]);
+        foreach ($guardConfigs as $guardName => $config) {
+            if (! Auth::guard($guardName)->check()) {
+                continue;
             }
 
-            // Jika user secara eksplisit masuk tanpa mencentang 'Ingat saya'
-            if ($request->session()->has('auth_remember') && $request->session()->get('auth_remember') === false) {
-                // Periksa apakah browser masih mengirimkan cookie sesi aktif
-                if (! $request->hasCookie('vola_session_active')) {
-                    Auth::guard('web')->logout();
-                    $request->session()->invalidate();
-                    $request->session()->regenerateToken();
+            $user = Auth::guard($guardName)->user();
+
+            if ($user && $user->status === UserStatus::Suspended) {
+                Auth::guard($guardName)->logout();
+                $request->session()->forget($config['remember_key']);
+
+                if ($guardName === 'web') {
+                    $request->session()->forget('auth_remember');
                 }
+
+                Cookie::queue(Cookie::forget($config['remember_cookie']));
+                Cookie::queue(Cookie::forget($config['session_cookie']));
+
+                $anyGuardLoggedOut = true;
+
+                if ($guardName === $requestGuard) {
+                    $currentGuardSuspended = true;
+                    $suspendedRedirectRoute = $config['login_route'];
+                } elseif ($suspendedRedirectRoute === null) {
+                    $suspendedRedirectRoute = $config['login_route'];
+                }
+
+                continue;
+            }
+
+            // Periksa apakah guard ini login tanpa 'Ingat saya'
+            $rememberFlag = $guardName === 'web'
+                ? $request->session()->get('auth_remember_web', $request->session()->get('auth_remember'))
+                : $request->session()->get($config['remember_key']);
+
+            if ($rememberFlag === false && ! $request->hasCookie($config['session_cookie'])) {
+                Auth::guard($guardName)->logout();
+                $request->session()->forget($config['remember_key']);
+
+                if ($guardName === 'web') {
+                    $request->session()->forget('auth_remember');
+                }
+
+                $anyGuardLoggedOut = true;
             }
         }
 
+        $noActiveGuards = ! Auth::guard('web')->check()
+            && ! Auth::guard('eo')->check()
+            && ! Auth::guard('admin')->check();
+
+        if ($anyGuardLoggedOut && $noActiveGuards) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        if ($currentGuardSuspended || ($suspendedRedirectRoute !== null && $noActiveGuards)) {
+            return redirect()->route($suspendedRedirectRoute)->withErrors([
+                'auth' => 'Akun Anda telah ditangguhkan karena melanggar ketentuan. Silakan hubungi administrator.',
+                'email' => 'Akun ini ditangguhkan.',
+            ]);
+        }
+
         return $next($request);
+    }
+
+    private function resolveRequestGuard(Request $request): string
+    {
+        if ($request->is('admin', 'admin/*')) {
+            return 'admin';
+        }
+
+        if ($request->is('eo', 'eo/*')) {
+            return 'eo';
+        }
+
+        return 'web';
     }
 }

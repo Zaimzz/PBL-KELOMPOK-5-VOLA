@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
+use Database\Seeders\AdminUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +27,21 @@ class AuthenticationTest extends TestCase
     {
         $response = $this->get('/admin/login');
         $response->assertStatus(200);
+        $response->assertDontSee('Lupa kata sandi?');
+        $response->assertDontSee(route('password.request'));
+    }
+
+    public function test_seeded_admin_can_authenticate_with_configured_credentials(): void
+    {
+        $this->seed(AdminUserSeeder::class);
+
+        $response = $this->post('/admin/login', [
+            'email' => 'admin@vola.id',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated('admin');
+        $response->assertRedirect(route('admin.dashboard', absolute: false));
     }
 
     public function test_crew_can_authenticate_using_the_login_screen(): void
@@ -395,5 +411,100 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/admin/login');
+    }
+
+    public function test_crew_admin_and_eo_can_authenticate_simultaneously_across_tabs(): void
+    {
+        $crew = User::factory()->create(['role' => UserRole::Volunteer]);
+        $crew->volunteerProfile()->create([]);
+
+        $admin = User::factory()->create([
+            'email' => 'admin@vola.id',
+            'role' => UserRole::Admin,
+        ]);
+
+        $eo = User::factory()->create(['role' => UserRole::Eo]);
+        $eo->organizerProfile()->create([
+            'organization_name' => 'EO Multi Tab',
+        ]);
+
+        // Tab 1: Login sebagai Crew
+        $this->post('/login', [
+            'email' => $crew->email,
+            'password' => 'password',
+            'role' => 'volunteer',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($crew, 'web');
+
+        // Tab 2: Buka /admin/login dan login sebagai Admin tanpa memutus sesi Crew
+        $this->withUnencryptedCookie('vola_session_active', '1')
+            ->get('/admin/login')
+            ->assertOk();
+
+        $this->withUnencryptedCookie('vola_session_active', '1')
+            ->post('/admin/login', [
+                'email' => $admin->email,
+                'password' => 'password',
+            ])
+            ->assertRedirect(route('admin.dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($crew, 'web');
+        $this->assertAuthenticatedAs($admin, 'admin');
+
+        // Tab 3: Buka /login dan login sebagai EO tanpa memutus sesi Crew & Admin
+        $this->withUnencryptedCookies([
+            'vola_session_active' => '1',
+            'vola_session_active_admin' => '1',
+        ])->get('/login')->assertOk();
+
+        $this->withUnencryptedCookies([
+            'vola_session_active' => '1',
+            'vola_session_active_admin' => '1',
+        ])->post('/login', [
+            'email' => $eo->email,
+            'password' => 'password',
+            'role' => 'eo',
+        ])->assertRedirect(route('eo.dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($crew, 'web');
+        $this->assertAuthenticatedAs($admin, 'admin');
+        $this->assertAuthenticatedAs($eo, 'eo');
+
+        // Ketiga dashboard dapat diakses bersamaan pada sesi browser yang sama
+        $cookies = [
+            'vola_session_active' => '1',
+            'vola_session_active_admin' => '1',
+            'vola_session_active_eo' => '1',
+        ];
+
+        $this->withUnencryptedCookies($cookies)->get('/dashboard')->assertOk();
+        $this->withUnencryptedCookies($cookies)->get('/admin/dashboard')->assertOk();
+        $this->withUnencryptedCookies($cookies)->get('/eo/dashboard')->assertOk();
+
+        // Logout Admin hanya mengakhiri sesi Admin, tidak memutus Crew dan EO
+        $this->withUnencryptedCookies($cookies)
+            ->post('/admin/logout')
+            ->assertRedirect('/admin/login');
+
+        $this->assertGuest('admin');
+        $this->assertAuthenticatedAs($crew, 'web');
+        $this->assertAuthenticatedAs($eo, 'eo');
+
+        // Logout EO hanya mengakhiri sesi EO, tidak memutus Crew
+        $this->withUnencryptedCookies([
+            'vola_session_active' => '1',
+            'vola_session_active_eo' => '1',
+        ])->post('/eo/logout')->assertRedirect('/');
+
+        $this->assertGuest('eo');
+        $this->assertAuthenticatedAs($crew, 'web');
+
+        // Logout Crew mengakhiri sesi terakhir yang tersisa
+        $this->withUnencryptedCookie('vola_session_active', '1')
+            ->post('/logout')
+            ->assertRedirect('/');
+
+        $this->assertGuest('web');
     }
 }

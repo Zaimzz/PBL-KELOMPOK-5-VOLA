@@ -74,7 +74,7 @@ Route::get('/', function () {
 })->name('home');
 
 // Pengaturan profil umum untuk akun non-volunteer.
-Route::middleware(['auth', 'verified'])->prefix('account')->name('profile.')->group(function () {
+Route::middleware(['auth:web,eo,admin', 'verified'])->prefix('account')->name('profile.')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('edit');
 
@@ -86,7 +86,7 @@ Route::middleware(['auth', 'verified'])->prefix('account')->name('profile.')->gr
 });
 
 // Route Crew (Volunteer)
-Route::middleware(['auth', 'verified', 'role:volunteer'])->group(function () {
+Route::middleware(['auth:web,eo,admin', 'verified', 'role:volunteer'])->group(function () {
     Route::get('/dashboard', [CrewDashboardController::class, 'index'])
         ->name('dashboard');
 
@@ -174,7 +174,7 @@ Route::get('/events/{slug}', [PublicEventController::class, 'show'])
     ->name('events.show');
 
 // Route Event Organizer (EO)
-Route::middleware(['auth', 'verified', 'role:eo'])
+Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
     ->prefix('eo')
     ->name('eo.')
     ->group(function () {
@@ -281,7 +281,7 @@ Route::middleware(['auth', 'verified', 'role:eo'])
     });
 
 // Route Admin
-Route::middleware(['auth', 'verified', 'role:admin'])
+Route::middleware(['auth:admin,web,eo', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

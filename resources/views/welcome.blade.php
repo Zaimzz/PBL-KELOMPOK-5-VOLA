@@ -8,13 +8,16 @@
     <title>VOLA — Temukan Event Impian, Bangun Pengalamanmu</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.bunny.net/css?family=poppins:700,800,900&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="lp-page">
 @php
-    $dashboardUrl = auth()->check()
-        ? match (auth()->user()->role) {
+    $activeUser = auth('web')->user() ?? auth('eo')->user() ?? auth('admin')->user();
+    $dashboardUrl = $activeUser
+        ? match ($activeUser->role) {
             \App\Enums\UserRole::Admin => route('admin.dashboard'),
             \App\Enums\UserRole::Eo => route('eo.dashboard'),
             default => route('dashboard'),
@@ -23,7 +26,7 @@
 @endphp
 <header class="lp-header">
     <div class="lp-container lp-header-inner">
-        <a href="{{ route('home') }}" class="lp-logo" aria-label="VOLA Beranda">VOLA<span>.</span></a>
+        <a href="{{ route('home') }}" class="lp-logo" aria-label="VOLA Beranda"><x-vola-logo /></a>
         <button class="lp-menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="lp-navigation">
             <span></span><span></span><span></span>
         </button>
@@ -34,7 +37,11 @@
             <a href="#wawasan">Wawasan</a>
         </nav>
         <div class="lp-header-actions">
-            @auth
+            @if ($activeUser)
+                <a class="lp-button lp-button-outline lp-button-small lp-login"
+                href="{{ route('login') }}">
+                    Masuk
+                </a>
                 <a class="lp-button lp-button-primary lp-button-small" href="{{ $dashboardUrl }}">Dashboard</a>
             @else
                 <a class="lp-button lp-button-outline lp-button-small lp-login"
@@ -42,7 +49,7 @@
                     Masuk
                 </a>
                 <a class="lp-button lp-button-primary lp-button-small" href="{{ route('register') }}">Daftar</a>
-            @endauth
+            @endif
         </div>
     </div>
 </header>
@@ -182,7 +189,7 @@
 <footer class="lp-footer">
     <div class="lp-container">
         <div class="lp-footer-grid">
-            <div class="lp-footer-brand"><a href="{{ route('home') }}" class="lp-logo">VOLA<span>.</span></a><p>Sentralisasi informasi dan rekrutmen volunteer event untuk seluruh Indonesia.</p><span class="lp-footer-note">Temukan peluang. Bangun pengalaman.</span></div>
+            <div class="lp-footer-brand"><a href="{{ route('home') }}" class="lp-logo"><x-vola-logo /></a><p>Sentralisasi informasi dan rekrutmen volunteer event untuk seluruh Indonesia.</p><span class="lp-footer-note">Temukan peluang. Bangun pengalaman.</span></div>
             <div class="lp-footer-column"><h3>UNTUK RELAWAN</h3><a href="#event">Cari Event</a><a href="{{ route('register') }}">Daftar Volunteer</a><a href="#wawasan">Pusat Wawasan</a></div>
             <div class="lp-footer-column"><h3>UNTUK PENYELENGGARA</h3><a href="{{ route('register') }}">Daftar sebagai EO</a><a href="{{ route('login') }}">Kelola Rekrutmen</a><a href="#tentang">Cara Kerja VOLA</a></div>
             <div class="lp-footer-column"><h3>PERUSAHAAN</h3><a href="#tentang">Tentang VOLA</a><a href="#tentang">Informasi VOLA</a><a href="#beranda">Kembali ke Atas ↑</a></div>

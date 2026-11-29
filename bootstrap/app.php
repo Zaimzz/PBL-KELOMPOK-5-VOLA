@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -27,6 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [
             'vola_session_active',
             'vola_remember',
+            'vola_session_active_eo',
+            'vola_remember_eo',
+            'vola_session_active_admin',
+            'vola_remember_admin',
         ]);
 
         $middleware->validateCsrfTokens(except: [
@@ -42,11 +47,23 @@ return Application::configure(basePath: dirname(__DIR__))
             'eo.verified' => EnsureEoVerified::class,
         ]);
 
-        // User yang sudah login diarahkan ke dashboard sesuai role
-        $middleware->redirectUsersTo(fn (Request $request) => match ($request->user()?->role) {
-            UserRole::Admin => route('admin.dashboard'),
-            UserRole::Eo => route('eo.dashboard'),
-            default => route('dashboard'),
+        // User yang sudah login diarahkan ke dashboard sesuai role/guard aktif
+        $middleware->redirectUsersTo(function (Request $request): string {
+            if ($request->is('admin', 'admin/*') && Auth::guard('admin')->check()) {
+                return route('admin.dashboard');
+            }
+
+            if ($request->is('eo', 'eo/*') && Auth::guard('eo')->check()) {
+                return route('eo.dashboard');
+            }
+
+            $user = $request->user('web') ?? $request->user('eo') ?? $request->user('admin');
+
+            return match ($user?->role) {
+                UserRole::Admin => route('admin.dashboard'),
+                UserRole::Eo => route('eo.dashboard'),
+                default => route('dashboard'),
+            };
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -57,9 +57,9 @@
              HEADER (Z-INDEX 20)
              ========================================================= -->
         <header class="relative z-20 w-full px-6 sm:px-8 py-5 flex justify-between items-center flex-shrink-0">
-            <div class="flex items-center space-x-2">
-                <span class="text-2xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
-            </div>
+            <a href="{{ route('home') }}" class="inline-flex items-center">
+                <x-vola-logo />
+            </a>
             <a href="/" class="group flex items-center text-sm font-semibold text-gray-600 hover:text-indigo-600 transition-colors duration-200">
                 <svg class="w-4 h-4 mr-1.5 transition-transform duration-200 group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>

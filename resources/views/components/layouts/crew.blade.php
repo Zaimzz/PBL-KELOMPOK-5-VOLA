@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'VOLA - Beranda Crew' }}</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50 font-sans antialiased text-gray-900">
@@ -45,9 +47,11 @@
 <div class="flex min-h-screen">
   
     <aside class="hidden md:flex w-64 flex-col bg-white border-r border-gray-200 fixed h-full z-10">
-        <div class="p-6 flex items-center gap-1">
-            <span class="text-2xl font-black tracking-tighter text-gray-900">VOLA<span class="text-[#4F46E5]">.</span></span>
-            <span class="ml-2 px-2 py-0.5 text-xs font-bold bg-indigo-50 text-[#4F46E5] rounded-md border border-indigo-100">Crew</span>
+        <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
+            <a href="{{ route('home') }}" class="flex items-center gap-2">
+                <x-vola-logo />
+                <span class="text-xs text-indigo-700 font-semibold bg-indigo-50 px-2.5 py-0.5 rounded-full">Crew</span>
+            </a>
         </div>
 
         <nav class="flex-1 px-4 space-y-1 overflow-y-auto">

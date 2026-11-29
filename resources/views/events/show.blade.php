@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $event->title }} | VOLA</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="vola-detail-page">
@@ -13,7 +15,7 @@
     <!-- SIDEBAR -->
     <aside class="vd-sidebar">
         <a href="{{ route('home') }}" class="vd-logo">
-            VOLA<span>.</span>
+            <x-vola-logo />
             <small>Crew</small>
         </a>
 
