@@ -215,13 +215,13 @@
                     <thead>
                         <tr
                             class="bg-gray-50/80 text-[11px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">
-                            <th class="py-4 px-5 sm:px-6 w-[23%] whitespace-nowrap">Nama Event</th>
+                            <th class="py-4 px-5 sm:px-6 w-[21%] whitespace-nowrap">Nama Event</th>
                             <th class="py-4 px-5 w-[14%] whitespace-nowrap">Penyelenggara</th>
                             <th class="py-4 px-5 w-[11%] text-center whitespace-nowrap">Kategori</th>
                             <th class="py-4 px-5 w-[14%] whitespace-nowrap">Tanggal & Lokasi</th>
                             <th class="py-4 px-5 w-[13%] text-center whitespace-nowrap">Total Crew</th>
-                            <th class="py-4 px-5 w-[13%] text-center whitespace-nowrap">Status</th>
-                            <th class="py-4 px-5 sm:px-6 w-[12%] text-center whitespace-nowrap">Aksi</th>
+                            <th class="py-4 px-3 w-[15%] text-center whitespace-nowrap">Status</th>
+                            <th class="py-4 px-3 w-[12%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-sm">
@@ -360,7 +360,7 @@
                                 </td>
 
                                 <!-- Status Badge -->
-                                <td class="py-4 px-5 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         @if ($statusType === 'buka_rekrutmen')
                                             <span
@@ -391,7 +391,7 @@
                                 </td>
 
                                 <!-- Aksi -->
-                                <td class="py-4 px-5 sm:px-6 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         <button type="button" x-on:click="openDetailModal({{ $event->id }})"
                                             class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">

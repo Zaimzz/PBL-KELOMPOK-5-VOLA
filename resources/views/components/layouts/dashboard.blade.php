@@ -10,7 +10,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="antialiased bg-gray-50 text-gray-900" x-data="{ sidebarOpen: false }">
+<body class="antialiased bg-gray-50 text-gray-900 overflow-x-clip" x-data="{ sidebarOpen: false }" :class="{ 'overflow-hidden': sidebarOpen }">
 
     <div class="min-h-screen flex">
 
@@ -39,7 +39,7 @@
         ></div>
 
         <!-- Main content -->
-        <div class="flex-1 lg:ml-64">
+        <div class="min-w-0 flex-1 lg:ml-64">
 
             <!-- Topbar -->
             <header class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">

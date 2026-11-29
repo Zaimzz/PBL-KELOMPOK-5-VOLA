@@ -207,12 +207,12 @@
                 <table class="table-fixed w-full min-w-[980px] text-left border-collapse">
                     <thead>
                         <tr class="bg-gray-50/75 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                            <th class="py-4 px-5 sm:px-6 w-[20%] whitespace-nowrap">Nama / Pengguna</th>
-                            <th class="py-4 px-5 w-[13%] text-center whitespace-nowrap">Peran</th>
-                            <th class="py-4 px-5 w-[20%] whitespace-nowrap">Email & Kontak</th>
-                            <th class="py-4 px-5 w-[16%] whitespace-nowrap">Asal / Institusi</th>
-                            <th class="py-4 px-5 w-[12%] text-center whitespace-nowrap">Status Akun</th>
-                            <th class="py-4 px-5 sm:px-6 w-[19%] text-center whitespace-nowrap">Aksi</th>
+                            <th class="py-4 px-5 sm:px-6 w-[18%] whitespace-nowrap">Nama / Pengguna</th>
+                            <th class="py-4 px-3 w-[14%] text-center whitespace-nowrap">Peran</th>
+                            <th class="py-4 px-5 w-[18%] whitespace-nowrap">Email & Kontak</th>
+                            <th class="py-4 px-5 w-[15%] whitespace-nowrap">Asal / Institusi</th>
+                            <th class="py-4 px-3 w-[14%] text-center whitespace-nowrap">Status Akun</th>
+                            <th class="py-4 px-3 w-[21%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-sm">
@@ -256,15 +256,15 @@
                                 </td>
 
                                 <!-- Peran -->
-                                <td class="py-4 px-5 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         @if($isVolunteer)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0"></span>
                                                 Crew
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-brand-700 border border-indigo-200/70">
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-brand-700 border border-indigo-200/70">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-brand-600 shrink-0"></span>
                                                 Event Organizer
                                             </span>
@@ -290,15 +290,15 @@
                                 </td>
 
                                 <!-- Status Akun -->
-                                <td class="py-4 px-5 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         @if($isActive)
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                                                 Aktif
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span>
                                                 Ditangguhkan
                                             </span>
@@ -307,12 +307,12 @@
                                 </td>
 
                                 <!-- Aksi -->
-                                <td class="py-4 px-5 sm:px-6 text-center whitespace-nowrap">
-                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
+                                    <div class="flex flex-wrap items-center justify-center gap-1.5">
                                         <!-- Tombol Detail Akun -->
                                         <button type="button"
                                                 @click="openDetail({{ $user->id }})"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
+                                                class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -324,7 +324,7 @@
                                         @if($isActive)
                                             <button type="button"
                                                     @click="confirmStatusChange({{ $user->id }}, '{{ addslashes($user->name) }}', 'suspend')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                                                 </svg>
@@ -333,7 +333,7 @@
                                         @else
                                             <button type="button"
                                                     @click="confirmStatusChange({{ $user->id }}, '{{ addslashes($user->name) }}', 'activate')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                 </svg>

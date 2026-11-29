@@ -12,7 +12,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="antialiased bg-gray-50 text-gray-900 font-sans" x-data="{ sidebarOpen: false }">
+<body class="antialiased bg-gray-50 text-gray-900 font-sans overflow-x-clip" x-data="{ sidebarOpen: false }" :class="{ 'overflow-hidden': sidebarOpen }">
 
     <div class="min-h-screen flex">
 
@@ -128,7 +128,7 @@
         ></div>
 
         <!-- Main Content -->
-        <div class="flex-1 lg:ml-64 flex flex-col">
+        <div class="min-w-0 flex-1 lg:ml-64 flex flex-col">
 
             <!-- Topbar -->
             <header class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">
@@ -199,7 +199,7 @@
                             x-transition:leave="transition ease-in duration-75"
                             x-transition:leave-start="transform opacity-100 scale-100"
                             x-transition:leave-end="transform opacity-0 scale-95"
-                            class="absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white border border-gray-100 py-1 z-50"
+                            class="absolute right-0 mt-2 w-48 max-w-[calc(100vw-2rem)] rounded-xl shadow-lg bg-white border border-gray-100 py-1 z-50"
                             x-cloak
                         >
                             <a href="{{ route('eo.organization') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">

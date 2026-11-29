@@ -94,7 +94,7 @@
                                 };
                             @endphp
                             <td class="py-3 px-4 text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $txStatusBadge['class'] }}">
+                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $txStatusBadge['class'] }}">
                                     {{ $txStatusBadge['label'] }}
                                 </span>
                             </td>
