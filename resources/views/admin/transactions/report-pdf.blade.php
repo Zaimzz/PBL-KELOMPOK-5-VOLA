@@ -86,9 +86,16 @@
                             </td>
                             <td class="py-3 px-4 text-slate-600">{{ $tx->created_at->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4 text-slate-600">{{ strtoupper($tx->payment_type ?: 'Midtrans') }}</td>
+                            @php
+                                $txStatusBadge = match ($tx->status->value) {
+                                    'paid' => ['label' => 'LUNAS', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                    'pending' => ['label' => 'MENUNGGU', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                                    default => ['label' => 'DIBATALKAN', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                                };
+                            @endphp
                             <td class="py-3 px-4 text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $tx->status->value === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
-                                    {{ $tx->status->value === 'paid' ? 'LUNAS' : 'MENUNGGU' }}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $txStatusBadge['class'] }}">
+                                    {{ $txStatusBadge['label'] }}
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-slate-900">

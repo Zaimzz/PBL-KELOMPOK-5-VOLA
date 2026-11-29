@@ -51,9 +51,16 @@
             <div class="sm:text-right">
                 <h1 class="text-lg font-bold text-slate-900 uppercase tracking-tight">INVOICE RESMI</h1>
                 <p class="mt-0.5 text-xs text-slate-500">Nomor Invoice: <strong class="text-slate-900 font-mono">#{{ $payment->invoice_number }}</strong></p>
+                @php
+                    $invoiceStatusBadge = match ($payment->status->value) {
+                        'paid' => ['label' => 'LUNAS', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                        'pending' => ['label' => 'MENUNGGU PEMBAYARAN', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                        default => ['label' => 'DIBATALKAN', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                    };
+                @endphp
                 <div class="mt-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $payment->status->value === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
-                        {{ $payment->status->value === 'paid' ? 'LUNAS' : 'MENUNGGU PEMBAYARAN' }}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $invoiceStatusBadge['class'] }}">
+                        {{ $invoiceStatusBadge['label'] }}
                     </span>
                 </div>
             </div>
