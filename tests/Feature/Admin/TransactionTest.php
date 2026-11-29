@@ -280,4 +280,51 @@ class TransactionTest extends TestCase
 
         $response->assertStatus(200);
     }
+
+    public function test_expired_failed_and_cancelled_transactions_display_consistent_dibatalkan_badge_and_label(): void
+    {
+        $expiredTx = Payment::factory()->create([
+            'event_id' => $this->event->id,
+            'invoice_number' => 'INV-2025-EXP',
+            'amount' => 150000,
+            'status' => PaymentStatus::Expired,
+        ]);
+
+        $failedTx = Payment::factory()->create([
+            'event_id' => $this->event->id,
+            'invoice_number' => 'INV-2025-FAIL',
+            'amount' => 200000,
+            'status' => PaymentStatus::Failed,
+        ]);
+
+        $cancelledTx = Payment::factory()->create([
+            'event_id' => $this->event->id,
+            'invoice_number' => 'INV-2025-CXL',
+            'amount' => 250000,
+            'status' => PaymentStatus::Cancelled,
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.transactions.index', [
+            'status' => 'dibatalkan',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('INV-2025-EXP');
+        $response->assertSee('INV-2025-FAIL');
+        $response->assertSee('INV-2025-CXL');
+        $response->assertSee('Dibatalkan');
+        $response->assertDontSee('>Expired<', false);
+        $response->assertDontSee('>Failed<', false);
+        $response->assertDontSee('>Cancelled<', false);
+
+        foreach ([$expiredTx, $failedTx, $cancelledTx] as $tx) {
+            $this->actingAs($this->admin)
+                ->getJson(route('admin.transactions.show', $tx))
+                ->assertStatus(200)
+                ->assertJson([
+                    'id' => $tx->id,
+                    'status_label' => 'Dibatalkan',
+                ]);
+        }
+    }
 }

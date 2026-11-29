@@ -468,6 +468,11 @@
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                                 Menunggu
                                             </span>
+                                        @elseif(in_array($statusStr, ['failed', 'cancelled', 'expired', 'dibatalkan', 'gagal']))
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                                Dibatalkan
+                                            </span>
                                         @else
                                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
@@ -577,7 +582,7 @@
                                 <div class="flex justify-between items-center">
                                     <span class="text-[11px] text-gray-500">Status Pembayaran</span>
                                     <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
-                                          :class="currentTx.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                          :class="currentTx.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : (currentTx.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800')"
                                           x-text="currentTx.status_label"></span>
                                 </div>
                                 <div class="flex justify-between items-center">

@@ -488,7 +488,7 @@
                                                             <!-- 1. Beri Peringatan -->
                                                             <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all"
                                                                    :class="selectedAction === 'warning' ? 'bg-amber-50/80 border-amber-400 ring-1 ring-amber-300' : 'bg-gray-50 hover:bg-gray-100/80 border-gray-200'">
-                                                                <input type="radio" name="action" value="warning" x-model="selectedAction" required class="text-amber-600 focus:ring-amber-500 mt-0.5">
+                                                                <input type="radio" name="action" value="warning" x-model="selectedAction" @change="clearValidationError()" required class="text-amber-600 focus:ring-amber-500 mt-0.5">
                                                                 <div class="min-w-0">
                                                                     <span class="text-xs font-bold text-amber-950 block">Beri Peringatan</span>
                                                                     <span class="text-[10px] text-gray-500 block leading-tight mt-0.5">Selesaikan aduan dan kirim peringatan resmi ke akun terlapor</span>
@@ -498,7 +498,7 @@
                                                             <!-- 2. Tangguhkan Akun Terlapor -->
                                                             <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all"
                                                                    :class="selectedAction === 'suspend' ? 'bg-rose-50/80 border-rose-400 ring-1 ring-rose-300' : 'bg-gray-50 hover:bg-gray-100/80 border-gray-200'">
-                                                                <input type="radio" name="action" value="suspend" x-model="selectedAction" required class="text-rose-600 focus:ring-rose-500 mt-0.5">
+                                                                <input type="radio" name="action" value="suspend" x-model="selectedAction" @change="clearValidationError()" required class="text-rose-600 focus:ring-rose-500 mt-0.5">
                                                                 <div class="min-w-0">
                                                                     <span class="text-xs font-bold text-rose-950 block">Tangguhkan Akun Terlapor</span>
                                                                     <span class="text-[10px] text-gray-500 block leading-tight mt-0.5">Selesaikan aduan dan bekukan akses akun terlapor ke seluruh platform</span>
@@ -508,7 +508,7 @@
                                                             <!-- 3. Tolak Laporan -->
                                                             <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all"
                                                                    :class="selectedAction === 'reject' ? 'bg-slate-100 border-slate-400 ring-1 ring-slate-300' : 'bg-gray-50 hover:bg-gray-100/80 border-gray-200'">
-                                                                <input type="radio" name="action" value="reject" x-model="selectedAction" required class="text-gray-600 focus:ring-gray-500 mt-0.5">
+                                                                <input type="radio" name="action" value="reject" x-model="selectedAction" @change="clearValidationError()" required class="text-gray-600 focus:ring-gray-500 mt-0.5">
                                                                 <div class="min-w-0">
                                                                     <span class="text-xs font-bold text-gray-800 block">Tolak Laporan (Aduan Tidak Terbukti / Gugur)</span>
                                                                     <span class="text-[10px] text-gray-500 block leading-tight mt-0.5">Tolak aduan karena bukti tidak memenuhi syarat atau tidak terbukti</span>
@@ -659,6 +659,17 @@
                 adminNotes: '',
                 hasError: false,
                 errorMessage: '',
+
+                init() {
+                    this.$watch('selectedAction', () => {
+                        this.clearValidationError();
+                    });
+                },
+
+                clearValidationError() {
+                    this.hasError = false;
+                    this.errorMessage = '';
+                },
 
                 openReportModal(reportId, mode = 'action') {
                     this.currentReportId = reportId;
