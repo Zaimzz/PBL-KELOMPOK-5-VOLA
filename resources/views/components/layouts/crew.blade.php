@@ -8,7 +8,7 @@
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50 font-sans antialiased text-gray-900">
+<body class="bg-gray-50 font-sans antialiased text-gray-900 overflow-x-clip" x-data="{ sidebarOpen: false }" :class="{ 'overflow-hidden': sidebarOpen }">
 
 @php
     $authUser = auth()->user();
@@ -46,7 +46,8 @@
 
 <div class="flex min-h-screen">
   
-    <aside class="hidden md:flex w-64 flex-col bg-white border-r border-gray-200 fixed h-full z-10">
+    <aside class="fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out md:translate-x-0"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
         <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
             <a href="{{ route('home') }}" class="flex items-center gap-2">
                 <x-vola-logo />
@@ -108,8 +109,23 @@
         </nav>
     </aside>
 
-    <div class="flex-1 flex flex-col md:pl-64 w-full">
-        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 px-6 py-3 flex items-center justify-between gap-4">
+    <!-- Mobile Sidebar Overlay -->
+    <div x-show="sidebarOpen"
+         x-on:click="sidebarOpen = false"
+         class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-30 md:hidden"
+         x-cloak></div>
+
+    <div class="min-w-0 flex-1 flex flex-col md:pl-64 w-full">
+        <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sm:gap-4">
+
+            <button type="button"
+                    x-on:click="sidebarOpen = !sidebarOpen"
+                    class="md:hidden text-gray-500 hover:text-gray-700 p-1.5 rounded-lg hover:bg-gray-100 shrink-0"
+                    aria-label="Buka menu">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
 
             @if(request()->routeIs('dashboard'))
                 <form action="{{ route('search.index') }}" method="GET" class="hidden sm:flex flex-1 max-w-lg relative">
@@ -230,7 +246,7 @@
                         <span x-show="unreadCount > 0" class="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white" x-text="unreadCount"></span>
                     </button>
 
-                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" class="absolute right-0 mt-2 w-[420px] bg-white rounded-2xl shadow-xl ring-1 ring-gray-200 overflow-hidden origin-top-right z-50">
+                    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95 translate-y-2" x-transition:enter-end="opacity-100 scale-100 translate-y-0" class="fixed inset-x-4 top-[4.5rem] max-h-[calc(100dvh-5.5rem)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 md:w-[420px] bg-white rounded-2xl shadow-xl ring-1 ring-gray-200 overflow-hidden origin-top-right z-50 flex flex-col">
                         <div class="px-5 pt-4 pb-3 border-b border-gray-100">
                             <div class="flex items-center justify-between mb-3">
                                 <div class="flex items-center gap-2">
@@ -305,7 +321,7 @@
                         <svg class="w-4 h-4 text-gray-400 hidden lg:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
 
-                    <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl ring-1 ring-black ring-opacity-5 overflow-hidden z-50 py-2">
+                    <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl ring-1 ring-black ring-opacity-5 overflow-hidden z-50 py-2">
                         <div class="px-5 py-3 border-b border-gray-100 mb-1">
                             <p class="text-xs font-bold text-gray-900 tracking-wide">Masuk sebagai</p>
                             <p class="text-xs text-gray-500 truncate mt-0.5">{{ $authUser->email }}</p>
@@ -330,7 +346,7 @@
             </div>
         </header>
 
-        <main class="flex-1 p-6 lg:p-8">
+        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
             {{ $slot }}
         </main>
 

@@ -111,20 +111,20 @@
                 <table class="w-full min-w-[1120px] text-left border-collapse table-fixed">
                     <colgroup>
                         <col class="w-[21%]">
-                        <col class="w-[19%]">
-                        <col class="w-[15%]">
+                        <col class="w-[18%]">
+                        <col class="w-[14%]">
                         <col class="w-[17%]">
-                        <col class="w-[10%]">
+                        <col class="w-[12%]">
                         <col class="w-[18%]">
                     </colgroup>
                     <thead>
                         <tr class="bg-gray-50/70 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             <th class="w-[21%] px-6 sm:px-7 py-4 whitespace-nowrap">Nama Organisasi</th>
-                            <th class="w-[19%] px-6 py-4 whitespace-nowrap">Penanggung Jawab (PIC)</th>
-                            <th class="w-[15%] px-6 py-4 whitespace-nowrap">Tanggal Pengajuan</th>
+                            <th class="w-[18%] px-6 py-4 whitespace-nowrap">Penanggung Jawab (PIC)</th>
+                            <th class="w-[14%] px-6 py-4 whitespace-nowrap">Tanggal Pengajuan</th>
                             <th class="w-[17%] px-6 py-4 whitespace-nowrap">Dokumen Terlampir</th>
-                            <th class="w-[10%] px-6 py-4 text-center whitespace-nowrap">Status</th>
-                            <th class="w-[18%] px-6 sm:px-7 py-4 text-center whitespace-nowrap">Aksi Moderasi</th>
+                            <th class="w-[12%] px-3 py-4 text-center whitespace-nowrap">Status</th>
+                            <th class="w-[18%] px-3 py-4 text-center whitespace-nowrap">Aksi Moderasi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-xs sm:text-sm">
@@ -241,21 +241,21 @@
                                 </td>
 
                                 <!-- Status Badge -->
-                                <td class="px-6 py-4 text-center whitespace-nowrap">
+                                <td class="px-3 py-4 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         @if($vStatus === 'pending')
-                                            <span class="inline-flex items-center justify-center mx-auto gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse shrink-0"></span>
                                                 Menunggu
                                             </span>
                                         @elseif($vStatus === 'verified')
-                                            <span class="inline-flex items-center justify-center mx-auto gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                                                 Terverifikasi
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center justify-center mx-auto gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span>
                                                 Ditolak
                                             </span>
                                         @endif
@@ -263,37 +263,51 @@
                                 </td>
 
                                 <!-- Tombol Aksi -->
-                                <td class="px-6 sm:px-7 py-4 text-center whitespace-nowrap">
-                                    @if($vStatus === 'pending')
-                                        <div class="inline-flex flex-col items-center gap-1.5">
-                                            <div class="flex items-center justify-center gap-1.5">
-                                                <!-- Tombol Setujui -->
-                                                <button type="button"
-                                                        x-on:click.prevent="$dispatch('open-modal', 'approve-modal-{{ $organizer->id }}')"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
-                                                        title="Setujui Akun Organisasi">
-                                                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                                                    </svg>
-                                                    <span>Setujui</span>
-                                                </button>
+                                <td class="px-3 py-4 text-center whitespace-nowrap">
+                                    <div class="flex items-center justify-center">
+                                        @if($vStatus === 'pending')
+                                            <div class="inline-flex flex-col items-center justify-center gap-1.5">
+                                                <div class="flex items-center justify-center gap-1.5">
+                                                    <!-- Tombol Setujui -->
+                                                    <button type="button"
+                                                            x-on:click.prevent="$dispatch('open-modal', 'approve-modal-{{ $organizer->id }}')"
+                                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                            title="Setujui Akun Organisasi">
+                                                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                                        </svg>
+                                                        <span>Setujui</span>
+                                                    </button>
 
-                                                <!-- Tombol Tolak -->
+                                                    <!-- Tombol Tolak -->
+                                                    <button type="button"
+                                                            x-on:click.prevent="$dispatch('open-modal', 'reject-modal-{{ $organizer->id }}')"
+                                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                            title="Tolak Pengajuan Organisasi">
+                                                        <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                                        </svg>
+                                                        <span>Tolak</span>
+                                                    </button>
+                                                </div>
+
+                                                <!-- Tombol Detail -->
                                                 <button type="button"
-                                                        x-on:click.prevent="$dispatch('open-modal', 'reject-modal-{{ $organizer->id }}')"
-                                                        class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
-                                                        title="Tolak Pengajuan Organisasi">
-                                                    <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                                        @click="openDetailModal({{ $organizer->id }})"
+                                                        class="inline-flex items-center justify-center gap-1 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                        title="Lihat Detail Organisasi">
+                                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                                     </svg>
-                                                    <span>Tolak</span>
+                                                    <span>Detail</span>
                                                 </button>
                                             </div>
-
-                                            <!-- Tombol Detail -->
+                                        @else
+                                            <!-- Tombol Detail untuk Terverifikasi / Ditolak -->
                                             <button type="button"
                                                     @click="openDetailModal({{ $organizer->id }})"
-                                                    class="inline-flex items-center gap-1 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
                                                     title="Lihat Detail Organisasi">
                                                 <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -301,20 +315,8 @@
                                                 </svg>
                                                 <span>Detail</span>
                                             </button>
-                                        </div>
-                                    @else
-                                        <!-- Tombol Detail untuk Terverifikasi / Ditolak -->
-                                        <button type="button"
-                                                @click="openDetailModal({{ $organizer->id }})"
-                                                class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
-                                                title="Lihat Detail Organisasi">
-                                            <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                            </svg>
-                                            <span>Detail</span>
-                                        </button>
-                                    @endif
+                                        @endif
+                                    </div>
 
                                     @if($vStatus === 'pending')
                                         <!-- Modal Konfirmasi Persetujuan -->

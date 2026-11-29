@@ -39,7 +39,7 @@
                      x-transition:leave="transition ease-in duration-100"
                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                      x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                     class="absolute left-0 sm:right-0 sm:left-auto mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 z-30 overflow-hidden" 
+                     class="absolute left-0 lg:right-0 lg:left-auto mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-xl shadow-xl border border-gray-100 z-30 overflow-hidden" 
                      style="display: none;"
                      x-cloak>
                     <div class="py-1">
@@ -331,12 +331,12 @@
                     <thead>
                         <tr class="bg-gray-50/80 text-[11px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">
                             <th class="py-4 px-5 sm:px-6 w-[16%] whitespace-nowrap">Nomor Invoice</th>
-                            <th class="py-4 px-5 w-[22%] whitespace-nowrap">Penyelenggara & Event</th>
+                            <th class="py-4 px-5 w-[21%] whitespace-nowrap">Penyelenggara & Event</th>
                             <th class="py-4 px-5 w-[15%] whitespace-nowrap">Nominal</th>
                             <th class="py-4 px-5 w-[12%] whitespace-nowrap">Tanggal</th>
-                            <th class="py-4 px-6 w-[13%] text-center whitespace-nowrap">Metode</th>
-                            <th class="py-4 px-6 w-[11%] text-center whitespace-nowrap">Status</th>
-                            <th class="py-4 px-5 sm:px-6 w-[11%] text-center whitespace-nowrap">Aksi</th>
+                            <th class="py-4 px-4 w-[13%] text-center whitespace-nowrap">Metode</th>
+                            <th class="py-4 px-3 w-[12%] text-center whitespace-nowrap">Status</th>
+                            <th class="py-4 px-3 w-[11%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-sm">
@@ -456,26 +456,26 @@
                                 </td>
 
                                 <!-- Status Badge -->
-                                <td class="py-4 px-6 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         @if($statusStr === 'paid' || $statusStr === 'lunas')
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                                                 Lunas
                                             </span>
                                         @elseif($statusStr === 'pending' || $statusStr === 'menunggu')
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0"></span>
                                                 Menunggu
                                             </span>
                                         @elseif(in_array($statusStr, ['failed', 'cancelled', 'expired', 'dibatalkan', 'gagal']))
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span>
                                                 Dibatalkan
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/70">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600 shrink-0"></span>
                                                 {{ ucfirst($statusStr) }}
                                             </span>
                                         @endif
@@ -483,7 +483,7 @@
                                 </td>
 
                                 <!-- Aksi -->
-                                <td class="py-4 px-5 sm:px-6 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center gap-2">
                                         <!-- View Detail (Eye Icon) -->
                                         <button type="button"
