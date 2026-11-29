@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Vola - Platform Volunteer & Event' }}</title>
 
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="antialiased bg-gray-50 text-gray-900">
@@ -12,8 +15,8 @@
     <nav class="bg-white border-b border-gray-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
-                <a href="{{ route('home') }}" class="text-xl font-bold text-brand-600">
-                    VOLA<span class="text-gray-900">.</span>
+                <a href="{{ route('home') }}" class="inline-flex items-center">
+                    <x-vola-logo />
                 </a>
 
                 {{-- <div class="hidden sm:flex items-center gap-6">
@@ -21,15 +24,19 @@
                     <a href="{{ route('events.index') }}" class="text-sm text-gray-600 hover:text-brand-600">Cari Event</a>
                 </div> --}}
 
+                @php
+                    $publicActiveUser = auth('web')->user() ?? auth('eo')->user() ?? auth('admin')->user();
+                @endphp
                 <div class="flex items-center gap-3">
-                    @auth
-                        <a href="{{ match(auth()->user()->role) { \App\Enums\UserRole::Admin => route('admin.dashboard'), \App\Enums\UserRole::Eo => route('eo.dashboard'), default => route('dashboard') } }}" class="text-sm font-medium text-brand-600">Dashboard</a>
+                    @if ($publicActiveUser)
+                        <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-brand-600">Masuk</a>
+                        <a href="{{ match($publicActiveUser->role) { \App\Enums\UserRole::Admin => route('admin.dashboard'), \App\Enums\UserRole::Eo => route('eo.dashboard'), default => route('dashboard') } }}" class="text-sm font-medium text-brand-600">Dashboard</a>
                     @else
                         <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-brand-600">Masuk</a>
                         <a href="{{ route('register') }}" class="text-sm px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700">
                             Daftar
                         </a>
-                    @endauth
+                    @endif
                 </div>
             </div>
         </div>

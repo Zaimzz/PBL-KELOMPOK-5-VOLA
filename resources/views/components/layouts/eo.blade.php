@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     {{-- Muat CSS font secara non-blocking agar render tidak menunggu server pihak ketiga --}}
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -24,8 +24,8 @@
             <!-- Logo -->
             <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
                 <a href="{{ route('home') }}" class="flex items-center gap-2">
-                    <span class="text-xl font-bold text-brand-600">VOLA<span class="text-gray-900">.</span></span>
-                    <span class="text-xs text-gray-400 font-medium bg-gray-100 px-2 py-0.5 rounded-full">Event Organizer</span>
+                    <x-vola-logo />
+                    <span class="text-xs text-indigo-700 font-semibold bg-indigo-50 px-2.5 py-0.5 rounded-full">Event Organizer</span>
                 </a>
             </div>
 
@@ -206,7 +206,7 @@
                                 Profil Organisasi
                             </a>
                             <hr class="my-1 border-gray-100">
-                            <form method="POST" action="{{ route('logout') }}">
+                            <form method="POST" action="{{ route('eo.logout') }}">
                                 @csrf
                                 <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                     Keluar

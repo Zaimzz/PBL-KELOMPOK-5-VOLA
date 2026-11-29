@@ -13,50 +13,52 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
+// Login, registrasi, reset password, dan Google OAuth dapat dibuka di tab lain
+// meskipun role berbeda (Crew/EO/Admin) sedang aktif di tab lain pada browser yang sama.
+Route::get('register', [RegisteredUserController::class, 'create'])
+    ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+Route::post('register', [RegisteredUserController::class, 'store']);
 
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
+Route::get('login', [AuthenticatedSessionController::class, 'create'])
+    ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
+Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-        ->name('password.request');
+Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
+    ->name('password.request');
 
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware('throttle:6,1')
-        ->name('password.email');
+Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('password.email');
 
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-        ->name('password.reset');
+Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
+    ->name('password.reset');
 
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->middleware('throttle:6,1')
-        ->name('password.store');
+Route::post('reset-password', [NewPasswordController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('password.store');
 
+Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])
+    ->name('auth.google.redirect');
+
+Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
+    ->name('auth.google.callback');
+
+Route::get('auth/google/choose-role', [GoogleAuthController::class, 'showChooseRole'])
+    ->name('auth.google.chooseRole');
+
+Route::post('auth/google/choose-role', [GoogleAuthController::class, 'chooseRole'])
+    ->name('auth.google.chooseRole.store');
+
+Route::middleware('guest:admin')->group(function () {
     Route::get('admin/login', [AdminAuthenticatedSessionController::class, 'create'])
         ->name('admin.login');
 
     Route::post('admin/login', [AdminAuthenticatedSessionController::class, 'store']);
-
-    Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])
-        ->name('auth.google.redirect');
-
-    Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
-        ->name('auth.google.callback');
-
-    Route::get('auth/google/choose-role', [GoogleAuthController::class, 'showChooseRole'])
-        ->name('auth.google.chooseRole');
-
-    Route::post('auth/google/choose-role', [GoogleAuthController::class, 'chooseRole'])
-        ->name('auth.google.chooseRole.store');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth:web,eo,admin')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 
@@ -77,7 +79,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
-
-    Route::post('admin/logout', [AdminAuthenticatedSessionController::class, 'destroy'])
-        ->name('admin.logout');
 });
+
+Route::middleware('auth:eo,web')->post('eo/logout', [AuthenticatedSessionController::class, 'destroyEo'])
+    ->name('eo.logout');
+
+Route::middleware('auth:admin,web')->post('admin/logout', [AdminAuthenticatedSessionController::class, 'destroy'])
+    ->name('admin.logout');

@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Vola' }}</title>
 
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="antialiased bg-gray-50 text-gray-900" x-data="{ sidebarOpen: false }">
@@ -17,8 +20,8 @@
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="h-16 flex items-center px-6 border-b border-gray-100">
-                <a href="{{ route('home') }}" class="text-xl font-bold text-brand-600">
-                    VOLA<span class="text-gray-900">.</span>
+                <a href="{{ route('home') }}" class="inline-flex items-center">
+                    <x-vola-logo />
                 </a>
             </div>
 

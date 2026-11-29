@@ -15,7 +15,7 @@
                     </span>
                     <span>PUSAT KONTROL UTAMA</span>
                 </span>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                     Selamat {{ $greetingTime }}, {{ auth()->user()->name }}</span>! 👋
                 </h1>
                 <p class="text-indigo-100 text-sm mt-1.5 max-w-xl leading-relaxed">

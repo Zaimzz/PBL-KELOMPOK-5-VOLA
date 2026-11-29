@@ -2,9 +2,7 @@
     <div class="w-full bg-white/90 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(69,52,230,0.08)] hover:shadow-[0_25px_60px_rgba(69,52,230,0.12)] p-6 sm:p-10 z-10 border border-white/80 transition-all duration-300 animate-card-entry">
 
         <div class="flex justify-center items-center mb-5 animate-stagger-item delay-50">
-            <div class="flex items-center space-x-1.5">
-                <span class="text-xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
-            </div>
+            <x-vola-logo />
         </div>
 
         <div class="text-center mb-7 animate-stagger-item delay-100">
@@ -69,20 +67,26 @@
 
                       this.isSubmitting = true;
 
-                      // Bersihkan preferensi Remember Me lama dari localStorage.
-                      localStorage.removeItem('vola_remember');
+                      const isEo = this.role === 'eo';
+                      const rememberKey = isEo ? 'vola_remember_eo' : 'vola_remember';
+                      const sessionKey = isEo ? 'vola_session_active_eo' : 'vola_session_active';
+                      const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+
+                      // Bersihkan preferensi Remember Me lama untuk role yang dipilih.
+                      localStorage.removeItem(rememberKey);
                       localStorage.removeItem('vola_remember_email');
 
                       if (this.remember) {
-                          sessionStorage.removeItem('vola_session_active');
+                          localStorage.setItem(rememberKey, 'true');
+                          sessionStorage.removeItem(sessionKey);
 
-                          document.cookie = 'vola_remember=1; path=/; max-age=157680000; SameSite=Lax';
-                          document.cookie = 'vola_session_active=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+                          document.cookie = `${rememberKey}=1; path=/; max-age=157680000; SameSite=Lax${secureAttr}`;
+                          document.cookie = `${sessionKey}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
                       } else {
-                          sessionStorage.setItem('vola_session_active', 'true');
+                          sessionStorage.setItem(sessionKey, 'true');
 
-                          document.cookie = 'vola_session_active=1; path=/; SameSite=Lax';
-                          document.cookie = 'vola_remember=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+                          document.cookie = `${sessionKey}=1; path=/; SameSite=Lax${secureAttr}`;
+                          document.cookie = `${rememberKey}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
                       }
                   }
               }"

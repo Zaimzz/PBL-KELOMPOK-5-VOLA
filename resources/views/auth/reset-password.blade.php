@@ -3,11 +3,7 @@
 
         <!-- Logo -->
         <div class="flex justify-center items-center mb-5 animate-stagger-item delay-50">
-            <div class="flex items-center space-x-1.5">
-                <span class="text-xl font-black tracking-tight text-gray-900">
-                    VOLA<span class="text-indigo-600">.</span>
-                </span>
-            </div>
+            <x-vola-logo />
         </div>
 
         <!-- Heading -->

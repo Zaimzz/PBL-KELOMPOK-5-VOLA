@@ -6,7 +6,7 @@
     <title>Laporan Rekapitulasi Transaksi {{ $monthLabel }} — VOLA</title>
     
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -38,7 +38,7 @@
         
         <div class="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-5 mb-5">
             <div class="mb-4 sm:mb-0">
-                <div class="text-2xl font-bold text-slate-900 tracking-tight leading-none">VOLA<span class="text-brand-600">.</span></div>
+                <x-vola-logo />
                 <p class="mt-1 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Portal Keuangan Platform</p>
             </div>
             <div class="sm:text-right">

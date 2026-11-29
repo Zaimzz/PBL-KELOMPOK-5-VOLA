@@ -8,7 +8,7 @@
     <title>{{ $title ?? 'Vola' }} — Admin</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
     <style>
         [x-cloak] {
@@ -227,7 +227,7 @@
             <!-- Logo -->
             <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
                 <a href="{{ route('home') }}" class="flex items-center gap-2">
-                    <span class="text-xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
+                    <x-vola-logo />
                     <span class="text-xs text-indigo-700 font-semibold bg-indigo-50 px-2.5 py-0.5 rounded-full">Admin</span>
                 </a>
             </div>
@@ -717,7 +717,7 @@
             <footer class="shrink-0 mt-auto pt-5 pb-6 px-4 sm:px-6 lg:px-8 border-t border-gray-200/70 text-xs text-gray-400">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 text-center sm:text-left">
-                        <span class="font-bold text-gray-600">VOLA<span class="text-brand-600">.</span></span>
+                        <span class="font-bold text-slate-900">VOLA<span class="text-[#4F46E5]">.</span></span>
                         <span>&copy; {{ date('Y') }} Platform Manajemen & Rekrutmen Crew Indonesia.</span>
                     </div>
                     <div class="text-gray-400">
