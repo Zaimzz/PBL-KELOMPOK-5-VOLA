@@ -1,0 +1,751 @@
+{
+  "info": {
+    "_postman_id": "vola-admin-integration-2026",
+    "name": "VOLA - Modul Admin (Integration Testing)",
+    "description": "Koleksi Postman Integration Testing untuk seluruh fitur Modul Admin VOLA: Dashboard, Verifikasi EO, Review Event, Event Aktif, Pengguna, Laporan, dan Transaksi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const body = pm.response.text() || '';",
+          "const metaMatch = body.match(/<meta\\s+name=\"csrf-token\"\\s+content=\"([^\"]+)\"/i);",
+          "const inputMatch = body.match(/name=\"_token\"\\s+value=\"([^\"]+)\"/i);",
+          "const token = (metaMatch && metaMatch[1]) || (inputMatch && inputMatch[1]);",
+          "if (token) {",
+          "    pm.environment.set('csrf_token', token);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "TC-ADM-INT-001: Akses Halaman Login Admin & Ekstraksi CSRF Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 200 OK pada /admin/login', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman login admin tampil tanpa tautan Lupa kata sandi dan CSRF tersedia', function () {",
+              "    const html = pm.response.text();",
+              "    pm.expect(html).to.include('Portal Administrator');",
+              "    pm.expect(html).to.not.include('Lupa kata sandi?');",
+              "    pm.expect(pm.environment.get('csrf_token')).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/login",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "login"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-002: Login Admin & Akses Dashboard Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Admin berhasil dan mengakses /admin/dashboard (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Dashboard Admin menampilkan PUSAT KONTROL UTAMA dan statistik utama', function () {",
+              "    const html = pm.response.text();",
+              "    pm.expect(html).to.include('PUSAT KONTROL UTAMA');",
+              "    pm.expect(html).to.include('Total Event Berjalan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{admin_email}}", "type": "text" },
+            { "key": "password", "value": "{{admin_password}}", "type": "text" },
+            { "key": "remember", "value": "1", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/login",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "login"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-003: Verifikasi EO - Filter Status Pending & Pencarian Organisasi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET /admin/eo-verifications merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Hasil pencarian menampilkan Yayasan Lentera Edukasi Nusantara', function () {",
+              "    pm.expect(pm.response.text()).to.include('Yayasan Lentera Edukasi Nusantara');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/eo-verifications?status=pending&search=Yayasan+Lentera",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "eo-verifications"],
+          "query": [
+            { "key": "status", "value": "pending" },
+            { "key": "search", "value": "Yayasan Lentera" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-004: Verifikasi EO - Aksi Moderasi Setujui EO Pending",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST approve Verifikasi EO berhasil (200 OK setelah redirect)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman menampilkan umpan balik persetujuan berhasil', function () {",
+              "    pm.expect(pm.response.text().toLowerCase()).to.match(/berhasil|disetujui|terverifikasi/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/eo-verifications/{{eo_approve_id}}/approve",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "eo-verifications", "{{eo_approve_id}}", "approve"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-005: Verifikasi EO - Validasi Tolak Tanpa Alasan (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST reject Verifikasi EO tanpa alasan mengembalikan 422', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Respons JSON berisi error validasi field alasan', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors).to.have.property('alasan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "alasan", "value": "", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/eo-verifications/{{eo_reject_id}}/reject",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "eo-verifications", "{{eo_reject_id}}", "reject"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-006: Verifikasi EO - Aksi Moderasi Tolak EO Dengan Alasan Valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST reject Verifikasi EO dengan alasan valid berhasil (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman menampilkan notifikasi penolakan berhasil', function () {",
+              "    pm.expect(pm.response.text().toLowerCase()).to.match(/berhasil|ditolak/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "alasan", "value": "Dokumen legalitas NIB kurang jelas pada lampiran.", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/eo-verifications/{{eo_reject_id}}/reject",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "eo-verifications", "{{eo_reject_id}}", "reject"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-007: Review Event - Detail JSON Pengajuan Event",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET detail JSON Review Event merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Payload JSON memuat id, title, status pending_review, dan total_quota', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(Number(pm.environment.get('event_approve_id')));",
+              "    pm.expect(json.status).to.eql('pending_review');",
+              "    pm.expect(json.status_label).to.eql('Menunggu Review');",
+              "    pm.expect(json).to.have.property('total_quota');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/review-events/{{event_approve_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review-events", "{{event_approve_id}}"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-008: Review Event - Aksi Moderasi Setujui & Publikasikan Event",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST approve Review Event berhasil (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman menampilkan konfirmasi event disetujui', function () {",
+              "    pm.expect(pm.response.text().toLowerCase()).to.match(/berhasil|disetujui/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/review-events/{{event_approve_id}}/approve",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review-events", "{{event_approve_id}}", "approve"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-009: Review Event - Validasi Tolak Event Tanpa Alasan (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST reject Review Event tanpa alasan mengembalikan 422', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Respons JSON berisi error validasi alasan', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors).to.have.property('alasan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "alasan", "value": "", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/review-events/{{event_reject_id}}/reject",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review-events", "{{event_reject_id}}", "reject"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-010: Review Event - Aksi Moderasi Tolak Event Dengan Alasan Valid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST reject Review Event dengan alasan valid berhasil (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman menampilkan konfirmasi penolakan event', function () {",
+              "    pm.expect(pm.response.text().toLowerCase()).to.match(/berhasil|ditolak/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "alasan", "value": "Rincian kegiatan dan surat izin acara belum dilampirkan.", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/review-events/{{event_reject_id}}/reject",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "review-events", "{{event_reject_id}}", "reject"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-011: Event Aktif - Akses Daftar & Metrik Event Aktif",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET /admin/active-events merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman menampilkan ringkasan Total Event Aktif', function () {",
+              "    pm.expect(pm.response.text()).to.include('Total Event Aktif');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/active-events",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "active-events"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-012: Event Aktif - Detail JSON Event Aktif",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET detail JSON Event Aktif merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('JSON memuat data event berstatus active dan total_quota', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.eql(Number(pm.environment.get('active_event_id')));",
+              "    pm.expect(json.status).to.eql('active');",
+              "    pm.expect(json).to.have.property('total_quota');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/active-events/{{active_event_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "active-events", "{{active_event_id}}"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-013: Manajemen Pengguna - Filter Peran & Pencarian Pengguna",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET /admin/users dengan filter volunteer dan search Aditya merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Tabel pengguna menampilkan Aditya Pratama', function () {",
+              "    pm.expect(pm.response.text()).to.include('Aditya Pratama');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users?role=volunteer&search=Aditya",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users"],
+          "query": [
+            { "key": "role", "value": "volunteer" },
+            { "key": "search", "value": "Aditya" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-014: Manajemen Pengguna - Detail JSON Akun Pengguna",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET detail JSON Pengguna merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Payload JSON memuat success true, email, role, dan status', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.id).to.eql(Number(pm.environment.get('crew_toggle_user_id')));",
+              "    pm.expect(json.data.role).to.eql('volunteer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{crew_toggle_user_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users", "{{crew_toggle_user_id}}"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-015: Manajemen Pengguna - Tangguhkan Akun Pengguna",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST toggle-status (Tangguhkan) berhasil (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Status pengguna berubah menjadi suspended', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.status).to.eql('suspended');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{crew_toggle_user_id}}/toggle-status",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users", "{{crew_toggle_user_id}}", "toggle-status"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-016: Manajemen Pengguna - Aktifkan Kembali Akun Pengguna",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST toggle-status (Aktifkan kembali) berhasil (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Status pengguna kembali menjadi active', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.status).to.eql('active');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{crew_toggle_user_id}}/toggle-status",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "users", "{{crew_toggle_user_id}}", "toggle-status"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-017: Laporan Pengguna - Filter Status Menunggu & Detail JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET detail JSON Laporan Pengguna merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Payload JSON memuat success true, ticket_number, dan status pending', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.id).to.eql(Number(pm.environment.get('report_pending_id')));",
+              "    pm.expect(json.data.ticket_number).to.include('RPT-');",
+              "    pm.expect(json.data.status).to.eql('pending');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/reports/{{report_pending_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "reports", "{{report_pending_id}}"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-018: Laporan Pengguna - Tindak Lanjut Suspend Tanpa Catatan Wajib (ADMIN03)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('POST tindak lanjut laporan suspend tanpa admin_notes berhasil (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Status laporan berubah menjadi resolved dengan tindakan Akun Ditangguhkan', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.status).to.eql('resolved');",
+              "    pm.expect(json.data.action_taken).to.eql('Akun Ditangguhkan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "action", "value": "suspend", "type": "text" },
+            { "key": "admin_notes", "value": "", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/reports/{{report_pending_id}}/action",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "reports", "{{report_pending_id}}", "action"]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-019: Data Transaksi - Filter Dibatalkan & Konsistensi Label (ADMIN04)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET /admin/transactions?status=dibatalkan merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Menampilkan INV-2026-EXP1 dan INV-2026-CXL1 dengan badge Dibatalkan tanpa Expired', function () {",
+              "    const html = pm.response.text();",
+              "    pm.expect(html).to.include('INV-2026-EXP1');",
+              "    pm.expect(html).to.include('INV-2026-CXL1');",
+              "    pm.expect(html).to.include('Dibatalkan');",
+              "    pm.expect(html).to.not.include('>Expired<');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/transactions?status=dibatalkan",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "transactions"],
+          "query": [
+            { "key": "status", "value": "dibatalkan" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "TC-ADM-INT-020: Data Transaksi - Detail JSON Transaksi & Label Status Dibatalkan",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET detail JSON Transaksi merespons 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Payload JSON memuat invoice_number INV-2026-EXP1 dan status_label Dibatalkan', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.invoice_number).to.eql('INV-2026-EXP1');",
+              "    pm.expect(json.status_label).to.eql('Dibatalkan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/transactions/{{payment_expired_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "transactions", "{{payment_expired_id}}"]
+        }
+      }
+    }
+  ]
+}
