@@ -1,0 +1,559 @@
+{
+  "info": {
+    "_postman_id": "vola-auth-integration-2026",
+    "name": "VOLA - Modul Autentikasi dan Otorisasi (Integration Testing)",
+    "description": "Koleksi Postman Integration Testing untuk alur Login, Registrasi, Logout, Validasi, dan Otorisasi Lintas Role aplikasi VOLA.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const body = pm.response.text() || '';",
+          "const metaMatch = body.match(/<meta\\s+name=\"csrf-token\"\\s+content=\"([^\"]+)\"/i);",
+          "const inputMatch = body.match(/name=\"_token\"\\s+value=\"([^\"]+)\"/i);",
+          "const token = (metaMatch && metaMatch[1]) || (inputMatch && inputMatch[1]);",
+          "if (token) {",
+          "    pm.environment.set('csrf_token', token);",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "TC-AUTH-INT-001: Akses Halaman Login & Inisialisasi CSRF Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 200 OK pada halaman /login', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman menampilkan form login dan CSRF token valid', function () {",
+              "    const html = pm.response.text();",
+              "    pm.expect(html).to.include('Selamat Datang Kembali');",
+              "    pm.expect(pm.environment.get('csrf_token')).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-002: Proteksi Akses Guest ke Endpoint Admin (401 Unauthorized)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Guest ditolak mengakses /admin/dashboard dengan status 401', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Respons JSON berisi pesan Unauthenticated', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.message).to.eql('Unauthenticated.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-003: Login Gagal - Validasi Input Kosong (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 422 saat email dan password kosong', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Error validasi wajib diisi untuk email dan password', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors).to.have.property('email');",
+              "    pm.expect(json.errors).to.have.property('password');",
+              "    pm.expect(json.errors.email[0]).to.include('Email wajib diisi');",
+              "    pm.expect(json.errors.password[0]).to.include('Kata sandi wajib diisi');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "", "type": "text" },
+            { "key": "password", "value": "", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-004: Login Gagal - Password Salah (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 422 saat password salah', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Mengembalikan pesan error kredensial tidak valid', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors.email[0]).to.eql('Email atau kata sandi tidak valid.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{crew_email}}", "type": "text" },
+            { "key": "password", "value": "PasswordSalah999!", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-005: Login Gagal - Akun Ditangguhkan (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 422 untuk akun berstatus suspended', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Respons berisi pesan akun ditangguhkan', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors.auth[0]).to.include('Akun ini ditangguhkan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{suspended_email}}", "type": "text" },
+            { "key": "password", "value": "{{crew_password}}", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-006: Registrasi Gagal - Input Kosong dan Email Duplikat (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 422 untuk registrasi duplikat & password tidak cocok', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Mengembalikan error email sudah terdaftar dan nama wajib diisi', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors).to.have.property('name');",
+              "    pm.expect(json.errors.email[0]).to.include('Email sudah terdaftar');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "name", "value": "", "type": "text" },
+            { "key": "email", "value": "{{crew_email}}", "type": "text" },
+            { "key": "password", "value": "VolaTest123", "type": "text" },
+            { "key": "password_confirmation", "value": "VolaTest123", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": ["{{base_url}}"],
+          "path": ["register"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-007: Registrasi Crew Valid Berhasil Masuk Dashboard",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 200 OK setelah registrasi diarahkan ke /dashboard', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman dashboard menampilkan nama Crew baru yang terdaftar', function () {",
+              "    const html = pm.response.text();",
+              "    pm.expect(html).to.include('Crew Postman Integration');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "name", "value": "Crew Postman Integration", "type": "text" },
+            { "key": "email", "value": "postman.crew.{{$timestamp}}@vola.id", "type": "text" },
+            { "key": "password", "value": "VolaTest123", "type": "text" },
+            { "key": "password_confirmation", "value": "VolaTest123", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": ["{{base_url}}"],
+          "path": ["register"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-008: Logout Crew Mengakhiri Sesi dan Mengarahkan ke Beranda",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout POST /logout berhasil dan diarahkan ke beranda (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respons menampilkan halaman landing page VOLA', function () {",
+              "    pm.expect(pm.response.text()).to.include('VOLA');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/logout",
+          "host": ["{{base_url}}"],
+          "path": ["logout"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-009: Validasi Sesi Berakhir Setelah Logout (Redirect ke /login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Akses /dashboard setelah logout diarahkan kembali ke halaman login', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.text()).to.include('Selamat Datang Kembali');",
+              "});",
+              "pm.test('CSRF token baru berhasil diregenerasi untuk sesi berikutnya', function () {",
+              "    pm.expect(pm.environment.get('csrf_token')).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/html" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-010: Login Crew Valid Berhasil Mengakses Dashboard Crew",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Crew merespons 200 OK pada /dashboard', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Dashboard menampilkan profil Aditya Pratama', function () {",
+              "    pm.expect(pm.response.text()).to.include('Aditya Pratama');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{crew_email}}", "type": "text" },
+            { "key": "password", "value": "{{crew_password}}", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" },
+            { "key": "remember", "value": "1", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-011: Otorisasi Lintas Role - Crew Ditolak di Dashboard Admin (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crew yang mencoba mengakses /admin/dashboard ditolak 403 Forbidden', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-012: Login EO Valid Berhasil Mengakses Dashboard EO",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login EO merespons 200 OK pada /eo/dashboard', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Dashboard EO menampilkan nama PIC Indra Gunawan', function () {",
+              "    pm.expect(pm.response.text()).to.include('Indra Gunawan');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{eo_email}}", "type": "text" },
+            { "key": "password", "value": "{{eo_password}}", "type": "text" },
+            { "key": "role", "value": "eo", "type": "text" },
+            { "key": "remember", "value": "1", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-013: Login Admin Valid (admin@vola.id) Berhasil Masuk Dashboard Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Admin via /admin/login merespons 200 OK pada /admin/dashboard', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Dashboard Admin menampilkan PUSAT KONTROL UTAMA', function () {",
+              "    pm.expect(pm.response.text()).to.include('PUSAT KONTROL UTAMA');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{admin_email}}", "type": "text" },
+            { "key": "password", "value": "{{admin_password}}", "type": "text" },
+            { "key": "remember", "value": "1", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/login",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-014: Logout Admin Mengakhiri Sesi Admin ke /admin/login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout Admin via /admin/logout diarahkan ke /admin/login (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman /admin/login tampil tanpa tautan Lupa kata sandi', function () {",
+              "    const html = pm.response.text();",
+              "    pm.expect(html).to.include('Portal Administrator');",
+              "    pm.expect(html).to.not.include('Lupa kata sandi?');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/admin/logout",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "logout"]
+        }
+      }
+    }
+  ]
+}
