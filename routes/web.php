@@ -169,7 +169,10 @@ Route::middleware(['auth:web,eo,admin', 'verified', 'role:volunteer'])->group(fu
         ->name('crew.reports.store');
 });
 
-// Public Event Detail
+// Public Event Catalog & Detail
+Route::get('/events', [PublicEventController::class, 'index'])
+    ->name('events.public.index');
+
 Route::get('/events/{slug}', [PublicEventController::class, 'show'])
     ->name('events.show');
 
