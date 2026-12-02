@@ -1,3 +1,9 @@
+@php
+    $requestedRole = request()->query('role');
+    $initialRole = in_array($requestedRole, ['volunteer', 'eo'], true) ? $requestedRole : 'volunteer';
+    $selectedRole = old('role', $initialRole);
+@endphp
+
 <x-guest-layout>
     <div class="w-full bg-white/90 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(69,52,230,0.08)] hover:shadow-[0_25px_60px_rgba(69,52,230,0.12)] p-6 sm:p-10 z-10 border border-white/80 transition-all duration-300 animate-card-entry">
         
@@ -11,7 +17,7 @@
         </div>
 
         <form method="POST" action="{{ route('register') }}" class="space-y-4 sm:space-y-4.5" x-data="{ 
-            role: @js(old('role', 'volunteer')),
+            role: @js($selectedRole),
             name: @js(old('name', '')),
             email: @js(old('email', '')),
             password: '',
@@ -102,7 +108,7 @@
 
                     <!-- Crew -->
                     <label class="relative z-10 flex-1 cursor-pointer select-none">
-                        <input type="radio" name="role" value="volunteer" x-model="role" @change="errors.role = ''" class="sr-only" {{ old('role', 'volunteer') === 'volunteer' ? 'checked' : '' }}>
+                        <input type="radio" name="role" value="volunteer" x-model="role" @change="errors.role = ''" class="sr-only" {{ $selectedRole === 'volunteer' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'volunteer' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
                             <svg class="w-4 h-4 mr-1.5 sm:mr-2 shrink-0 transition-transform duration-200" :class="role === 'volunteer' ? 'scale-110 text-indigo-600' : 'text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -114,7 +120,7 @@
 
                     <!-- EO -->
                     <label class="relative z-10 flex-1 cursor-pointer select-none">
-                        <input type="radio" name="role" value="eo" x-model="role" @change="errors.role = ''" class="sr-only" {{ old('role') === 'eo' ? 'checked' : '' }}>
+                        <input type="radio" name="role" value="eo" x-model="role" @change="errors.role = ''" class="sr-only" {{ $selectedRole === 'eo' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'eo' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
                             <svg class="w-4 h-4 mr-1.5 sm:mr-2 shrink-0 transition-transform duration-200" :class="role === 'eo' ? 'scale-110 text-indigo-600' : 'text-gray-400'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
