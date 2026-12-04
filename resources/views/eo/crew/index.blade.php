@@ -200,7 +200,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                             </svg>
                         </div>
-                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Tidak Ada Crew pada Divisi Ini</h3>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Tidak Ada Crew pada Divisi Ini</h2>
                         <p class="text-gray-500 max-w-sm mx-auto mb-6">
                             Belum ada Crew yang diterima untuk divisi yang dipilih.
                         </p>
@@ -221,7 +221,7 @@
                                 <path d="M56 52l4 4-4 4" stroke="#DDD6FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </div>
-                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Belum Ada Crew yang Diterima</h3>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Belum Ada Crew yang Diterima</h2>
                         <p class="text-gray-500 max-w-sm mx-auto mb-6">
                             Crew yang berhasil lolos seleksi untuk event ini akan muncul di halaman Koordinasi Crew.
                         </p>

@@ -1,8 +1,14 @@
+@props([
+    'title' => null,
+    'description' => 'VOLA — platform rekrutmen crew dan publikasi event untuk Event Organizer dan Crew di Indonesia.',
+])
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ $description }}">
     <title>{{ $title ?? 'Vola - Platform Volunteer & Event' }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])

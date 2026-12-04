@@ -6,6 +6,7 @@ use App\Enums\ReportStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Report;
+use App\Support\ImageUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,6 +15,8 @@ use Illuminate\Support\Str;
 
 class ReportController extends Controller
 {
+    public function __construct(private ImageUploadService $images) {}
+
     /**
      * Menyimpan laporan baru yang diajukan oleh Crew.
      */
@@ -24,7 +27,7 @@ class ReportController extends Controller
             'reported_id' => ['nullable', 'exists:users,id'],
             'reason' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string', 'min:20', 'max:2000'],
-            'evidence' => ['nullable', 'file', 'mimes:jpeg,png,jpg,pdf', 'max:5120'],
+            'evidence' => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp,avif,pdf', 'max:5120'],
         ], [
             'reason.required' => 'Pilih alasan pelaporan terlebih dahulu.',
             'description.required' => 'Kronologi atau penjelasan kejadian wajib diisi.',
@@ -75,7 +78,7 @@ class ReportController extends Controller
         // Simpan file bukti jika ada
         $evidencePath = null;
         if ($request->hasFile('evidence')) {
-            $evidencePath = $request->file('evidence')->store('evidence', 'public');
+            $evidencePath = $this->images->store($request->file('evidence'), 'evidence');
         }
 
         $description = $validated['description'];

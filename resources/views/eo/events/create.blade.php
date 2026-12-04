@@ -44,7 +44,7 @@
                          x-on:drop.prevent="handleDrop($event)"
                          x-on:click="$refs.posterInput.click()">
 
-                        <input type="file" name="poster" id="poster" accept=".jpg,.jpeg,.png,.webp"
+                        <input type="file" name="poster" id="poster" accept=".jpg,.jpeg,.png,.webp,.avif"
                                x-ref="posterInput"
                                class="hidden"
                                x-on:change="previewPoster($event)">
@@ -58,7 +58,7 @@
                                 Tarik & letakkan poster event di sini, atau
                                 <span class="text-brand-600 font-medium">Pilih Berkas</span>
                             </p>
-                            <p class="text-xs text-gray-400">Format: JPG, PNG, atau WEBP (Rekomendasi: 1:1, maks 2 MB)</p>
+                            <p class="text-xs text-gray-400">Format: JPG, PNG, WEBP, atau AVIF (Rekomendasi: 1:1, maks 2 MB)</p>
                         </div>
 
                         {{-- Preview state --}}
@@ -380,11 +380,11 @@
     
             _handleFile(file) {
                 this.posterError = '';
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
                 const maxBytes = 2 * 1024 * 1024; // 2 MB
     
                 if (!allowedTypes.includes(file.type)) {
-                    this.posterError = 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
+                    this.posterError = 'Format file tidak didukung. Gunakan JPG, PNG, WEBP, atau AVIF.';
                     this.clearPoster();
                     return;
                 }

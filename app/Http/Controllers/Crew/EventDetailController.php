@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Crew;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
@@ -13,10 +14,29 @@ class EventDetailController extends Controller
 {
     public function show(int $event): View
     {
+        $userId = auth()->id();
+
         /** @var Event $model */
         $model = Event::with(['category', 'organizer', 'positions'])
-            ->where('status', EventStatus::Active)
-            ->whereNotNull('published_at')
+            ->where(function ($query) use ($userId): void {
+                $query->where(function ($publicEvent): void {
+                    $publicEvent->where('status', EventStatus::Active->value)
+                        ->whereNotNull('published_at')
+                        ->whereDate('registration_deadline', '>=', now()->toDateString());
+                });
+
+                if ($userId !== null) {
+                    $query->orWhere(function ($acceptedEvent) use ($userId): void {
+                        $acceptedEvent->whereIn('status', [
+                            EventStatus::Active->value,
+                            EventStatus::Finished->value,
+                        ])->whereHas('applications', function ($applications) use ($userId): void {
+                            $applications->where('status', ApplicationStatus::Accepted->value)
+                                ->whereHas('volunteerProfile', fn ($profile) => $profile->where('user_id', $userId));
+                        });
+                    });
+                }
+            })
             ->findOrFail($event);
 
         $organizer = $model->organizer;
@@ -80,8 +100,8 @@ class EventDetailController extends Controller
             'organizer_desc' => $organizer?->description ?? 'Penyelenggara event di Indonesia.',
             'organizer_verified' => $isVerified,
             'organizer_user_id' => $organizer?->user_id,
-            'status' => 'Open Volunteer',
-            'status_badge' => 'Open Volunteer',
+            'status' => $model->status === EventStatus::Finished ? 'Event Selesai' : 'Open Volunteer',
+            'status_badge' => $model->status === EventStatus::Finished ? 'Event Selesai' : 'Open Volunteer',
             'status_badge_type' => 'success',
             'days_left' => $daysLeft,
             'date' => $dateFormatted,

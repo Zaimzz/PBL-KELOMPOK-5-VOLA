@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Crew;
 
 use App\Http\Controllers\Controller;
+use App\Support\ImageUploadService;
 use App\Support\MediaStorage;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function __construct(private ImageUploadService $images) {}
+
     public function show(): View
     {
         $user = Auth::user();
@@ -42,7 +48,7 @@ class ProfileController extends Controller
         return view('crew.profile-edit', compact('user', 'profile', 'cities'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $user = Auth::user();
         $profile = $user->volunteerProfile;
@@ -51,7 +57,7 @@ class ProfileController extends Controller
             'name' => 'required|string|max:255',
             'bio' => 'nullable|string|max:1000',
             'city' => 'nullable|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'dimensions:max_width=4000,max_height=4000', 'max:2048'],
         ]);
 
         if ($validated['name'] !== $user->name) {
@@ -59,15 +65,17 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('photo')) {
+            $path = $this->images->store($request->file('photo'), 'profiles', 640);
+
             if ($profile && $profile->photo_path) {
                 MediaStorage::deleteSafe($profile->photo_path);
             }
-            $path = $request->file('photo')->store('profiles', 'public');
+
             $validated['photo_path'] = $path;
         }
 
         $dataToUpdate = array_merge(
-            $request->only(['bio', 'city']),
+            Arr::only($validated, ['bio', 'city']),
             isset($validated['photo_path']) ? ['photo_path' => $validated['photo_path']] : []
         );
 
@@ -79,7 +87,7 @@ class ProfileController extends Controller
         return redirect()->route('crew.profile.show')->with('status', 'Profil berhasil diperbarui.');
     }
 
-    public function updateSkills(Request $request)
+    public function updateSkills(Request $request): RedirectResponse
     {
         $request->validate([
             'skills' => 'nullable|array',
@@ -106,22 +114,21 @@ class ProfileController extends Controller
         return redirect()->route('crew.profile.show')->with('status', 'Keahlian berhasil diperbarui.');
     }
 
-    public function uploadDocument(Request $request)
+    public function uploadDocument(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp,avif|max:5120',
             'type' => 'required|in:cv_path,portfolio_path',
         ]);
 
         $user = Auth::user();
         $profile = $user->volunteerProfile;
 
+        $path = $this->images->store($request->file('file'), 'documents');
+
         if ($profile && $profile->{$request->type}) {
             MediaStorage::deleteSafe($profile->{$request->type});
         }
-
-        $originalName = $request->file('file')->getClientOriginalName();
-        $path = $request->file('file')->storeAs('documents', $originalName, 'public');
 
         $user->volunteerProfile()->updateOrCreate(
             ['user_id' => $user->id],
@@ -131,12 +138,12 @@ class ProfileController extends Controller
         return response()->json([
             'success' => true,
             'url' => MediaStorage::documentUrl($path),
-            'filename' => $originalName,
+            'filename' => basename($path),
             'message' => 'File berhasil diunggah!',
         ]);
     }
 
-    public function deleteDocument(string $type)
+    public function deleteDocument(string $type): RedirectResponse
     {
         if (! in_array($type, ['cv_path', 'portfolio_path'])) {
             abort(400, 'Tipe dokumen tidak valid.');

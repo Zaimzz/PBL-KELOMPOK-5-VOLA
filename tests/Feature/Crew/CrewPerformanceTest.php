@@ -69,6 +69,38 @@ class CrewPerformanceTest extends TestCase
         $this->assertFalse(Cache::has("crew_nav_counts_{$profile->id}"));
     }
 
+    public function test_my_events_are_server_rendered_with_responsive_poster_and_status(): void
+    {
+        [$user, $profile] = $this->createVolunteer();
+
+        $event = Event::factory()->active()->create([
+            'title' => 'Festival Relawan Nusantara',
+            'poster_path' => 'posters/festival-relawan.webp',
+            'organizer_id' => OrganizerProfile::factory()->verified()->create()->id,
+        ]);
+        $position = EventPosition::factory()->create(['event_id' => $event->id]);
+
+        Application::factory()->accepted()->create([
+            'volunteer_profile_id' => $profile->id,
+            'position_id' => $position->id,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('my-events.index'));
+
+        $response->assertOk();
+        $response->assertSee('Festival Relawan Nusantara');
+        $response->assertSee('Akan Datang');
+        $response->assertSee('posters/festival-relawan-400.webp', false);
+        $response->assertSee('srcset=', false);
+        $response->assertSee('fetchpriority="high"', false);
+        $response->assertViewHas('counts', [
+            'all' => 1,
+            'upcoming' => 1,
+            'ongoing' => 0,
+            'completed' => 0,
+        ]);
+    }
+
     public function test_history_page_aggregates_counts_correctly(): void
     {
         [$user, $profile] = $this->createVolunteer();

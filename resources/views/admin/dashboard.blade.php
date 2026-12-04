@@ -32,7 +32,7 @@
                     </svg>
                     Verifikasi EO
                     @if($pendingEoCount > 0)
-                        <span class="bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">{{ $pendingEoCount }}</span>
+                        <span class="bg-amber-700 text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold">{{ $pendingEoCount }}</span>
                     @endif
                 </a>
 
@@ -57,7 +57,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <span class="text-xs font-semibold text-gray-500">Total Event Berjalan</span>
-                    <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{{ number_format($activeEventCount, 0, ',', '.') }}</h3>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{{ number_format($activeEventCount, 0, ',', '.') }}</h2>
                     <p class="text-xs text-emerald-600 font-semibold flex items-center gap-1.5 mt-2">
                         <span class="relative flex h-2 w-2">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -79,7 +79,7 @@
             <div class="flex items-start justify-between">
                 <div class="min-w-0 pr-2">
                     <span class="text-xs font-semibold text-gray-500">Transaksi Bulan Ini</span>
-                    <h3 class="text-xl sm:text-2xl xl:text-3xl font-extrabold text-gray-900 mt-1 break-words">Rp {{ number_format($monthlyRevenue, 0, ',', '.') }}</h3>
+                    <h2 class="text-xl sm:text-2xl xl:text-3xl font-extrabold text-gray-900 mt-1 break-words">Rp {{ number_format($monthlyRevenue, 0, ',', '.') }}</h2>
                     <p class="text-xs text-gray-500 font-medium mt-2 break-words">
                         Dari {{ $transactionCount }} riwayat pembayaran
                     </p>
@@ -97,7 +97,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <span class="text-xs font-semibold text-gray-500">Laporan Menunggu</span>
-                    <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{{ number_format($pendingReportsCount, 0, ',', '.') }}</h3>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{{ number_format($pendingReportsCount, 0, ',', '.') }}</h2>
                     <p class="text-xs font-semibold {{ $pendingReportsCount > 0 ? 'text-amber-600' : 'text-gray-400' }} flex items-center gap-1.5 mt-2">
                         @if($pendingReportsCount > 0)
                             <span class="relative flex h-2 w-2">
@@ -121,7 +121,7 @@
             <div class="flex items-start justify-between">
                 <div>
                     <span class="text-xs font-semibold text-gray-500">Total Crew</span>
-                    <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{{ number_format($totalVolunteersCount, 0, ',', '.') }}</h3>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{{ number_format($totalVolunteersCount, 0, ',', '.') }}</h2>
                     <p class="text-xs text-blue-600 font-semibold mt-2 inline-flex items-center gap-1.5">
                         <span class="relative flex h-2 w-2">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
@@ -315,7 +315,7 @@
                                     </span>
                                     <span class="text-[11px] text-gray-400 shrink-0">&bull; {{ $act['time'] }}</span>
                                 </div>
-                                <h4 class="font-bold text-gray-900 text-xs mt-1 truncate group-hover:text-brand-600 transition-colors">{{ $act['title'] }}</h4>
+                                <h3 class="font-bold text-gray-900 text-xs mt-1 truncate group-hover:text-brand-600 transition-colors">{{ $act['title'] }}</h3>
                                 <p class="text-[11px] text-gray-500 mt-0.5 line-clamp-1 leading-relaxed">{{ $act['description'] }}</p>
                             </div>
                         </div>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Eo;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Eo\UpdateOrganizerProfileRequest;
+use App\Support\ImageUploadService;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,8 @@ use Illuminate\View\View;
 
 class OrganizerProfileController extends Controller
 {
+    public function __construct(private ImageUploadService $images) {}
+
     /**
      * Tampilkan halaman profil organisasi EO yang sedang login.
      */
@@ -53,8 +56,7 @@ class OrganizerProfileController extends Controller
 
         // Handle document upload ke Supabase Storage (public disk subfolder documents)
         if ($request->hasFile('document')) {
-            $file = $request->file('document');
-            $path = $file->store('documents', 'public');
+            $path = $this->images->store($request->file('document'), 'documents');
             $validated['document_path'] = $path;
         }
 

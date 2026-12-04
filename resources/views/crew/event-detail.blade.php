@@ -194,7 +194,7 @@
             onerror="this.onerror=null; this.src='{{ asset('images/event-placeholder.svg') }}';">
         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30"></div>
         <div class="absolute top-4 left-4 right-4 flex items-start justify-between">
-            <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-500 text-white text-xs font-bold rounded-full shadow-lg">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-700 text-white text-xs font-bold rounded-full shadow-lg">
                 <span class="w-2 h-2 bg-white rounded-full"></span>
                 {{ $eventData['status'] }}
             </span>
@@ -804,7 +804,7 @@
                         </label>
                         <input type="file" 
                                x-ref="evidenceInput"
-                               accept=".jpg,.jpeg,.png,.pdf"
+                               accept=".jpg,.jpeg,.png,.webp,.avif,.pdf"
                                class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer border border-gray-200 rounded-xl p-1 bg-white">
                         <p class="text-[11px] text-gray-400 mt-1">Format: JPG, PNG, atau PDF (maks. 5MB).</p>
                     </div>

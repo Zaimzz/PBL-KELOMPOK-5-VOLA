@@ -25,7 +25,7 @@ class UpdateOrganizerProfileRequest extends FormRequest
             'document' => [
                 'nullable',
                 'file',
-                'mimes:pdf,jpg,jpeg,png',
+                'mimes:pdf,jpg,jpeg,png,webp,avif',
                 'max:5120', // 5 MB
             ],
         ];
@@ -49,7 +49,7 @@ class UpdateOrganizerProfileRequest extends FormRequest
             'social_link.url' => 'Social link harus berupa URL yang valid (contoh: https://instagram.com/nama).',
             'social_link.max' => 'Social link maksimal 255 karakter.',
             'document.file' => 'Dokumen harus berupa file.',
-            'document.mimes' => 'Dokumen harus berformat PDF, JPG, atau PNG.',
+            'document.mimes' => 'Dokumen harus berformat PDF, JPG, PNG, WEBP, atau AVIF.',
             'document.max' => 'Ukuran dokumen maksimal 5 MB.',
         ];
     }
