@@ -6,9 +6,10 @@
     <meta name="description" content="VOLA menghubungkan relawan dengan peluang event dan membantu penyelenggara menemukan kru lapangan yang tepat.">
     <meta name="theme-color" content="#ffffff">
     <title>VOLA — Temukan Event Impian, Bangun Pengalamanmu</title>
+    <link rel="preload" as="image" href="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp').'?v=20261126' }}" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="lp-page">
@@ -69,7 +70,7 @@
                 <span class="lp-art-spark lp-art-spark-bottom">✧</span>
                 <div class="lp-art-verification"><span>✦</span> EO Terverifikasi</div>
                 <div class="lp-hero-photo-frame">
-                    <img src="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp') }}" alt="Suasana kegiatan pameran dan kru event di area expo" fetchpriority="high" width="1100" height="900">
+                    <img src="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp').'?v=20261126' }}" alt="Suasana kegiatan pameran dan kru event di area expo" fetchpriority="high" decoding="async" width="1200" height="655">
                     <div class="lp-photo-overlay">
                         <div class="lp-photo-icon">✺</div>
                         <div><strong>Temukan komunitasmu</strong><span>Mulai pengalaman baru bersama VOLA</span></div>
@@ -140,7 +141,13 @@
                 @forelse ($events as $event)
                     <article class="lp-event-card lp-reveal">
                         <div class="lp-event-poster">
-                            <img src="{{ $event->poster_url }}" alt="Poster {{ $event->title }}" loading="lazy" width="800" height="480">
+                            <img src="{{ $event->poster_thumb_url }}"
+                                 @if ($event->poster_srcset)
+                                     srcset="{{ $event->poster_srcset }}"
+                                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                                 @endif
+                                 alt="Poster {{ $event->title }}"
+                                 loading="lazy" decoding="async" width="800" height="480">
                         </div>
                         <div class="lp-event-card-top"><span class="lp-open-badge"><i></i> Open Recruitment</span><span class="lp-event-category">{{ $event->category?->name ?? 'Event' }}</span></div>
                         <div class="lp-event-card-content">
@@ -160,9 +167,9 @@
         <div class="lp-container">
             <div class="lp-section-heading lp-reveal"><span class="lp-section-kicker lp-kicker-yellow">PUSAT EDUKASI</span><h2>Pusat Wawasan Kru Event</h2><p>Tips dan panduan untuk memulai perjalananmu di industri event.</p></div>
             <div class="lp-insight-grid">
-                <article class="lp-insight-card lp-reveal"><div class="lp-insight-image"><img src="{{ asset('images/dashboard-crew/green-marathon.jpg') }}" alt="Kegiatan event olahraga bersama relawan" loading="lazy" width="800" height="520"></div><div class="lp-insight-content"><span class="lp-insight-tag">TIPS KARIER</span><h3>Cara Menyiapkan Diri Menjadi Kru Event</h3><p>Kenali keterampilan dasar, siapkan CV, dan bangun pengalaman pertamamu di dunia event.</p><span class="lp-insight-read">Panduan untuk relawan <span>↗</span></span></div></article>
-                <article class="lp-insight-card lp-reveal lp-reveal-delay"><div class="lp-insight-image"><img src="{{ asset('images/dashboard-crew/tech-summit.jpg') }}" alt="Suasana konferensi teknologi dan kegiatan kru event" loading="lazy" width="800" height="520"></div><div class="lp-insight-content"><span class="lp-insight-tag">PENGALAMAN</span><h3>Belajar Banyak Hal dari Pengalaman Volunteer</h3><p>Pengalaman di lapangan dapat melatih komunikasi, kerja sama tim, dan kemampuan beradaptasi.</p><span class="lp-insight-read">Cerita dan inspirasi <span>↗</span></span></div></article>
-                <article class="lp-insight-card lp-reveal lp-reveal-delay-two"><div class="lp-insight-image"><img src="{{ asset('images/dashboard-crew/java-jazz.jpg') }}" alt="Suasana festival musik dan penonton" loading="lazy" width="800" height="520"></div><div class="lp-insight-content"><span class="lp-insight-tag">INFO EO</span><h3>Hal Penting dalam Mengelola Kru Event</h3><p>Perencanaan kebutuhan, pembagian tugas, dan komunikasi membantu acara berjalan lebih terarah.</p><span class="lp-insight-read">Wawasan penyelenggara <span>↗</span></span></div></article>
+                <article class="lp-insight-card lp-reveal"><div class="lp-insight-image"><img src="{{ asset('images/dashboard-crew/green-marathon.webp').'?v=20261126' }}" alt="Kegiatan event olahraga bersama relawan" loading="lazy" width="800" height="447"></div><div class="lp-insight-content"><span class="lp-insight-tag">TIPS KARIER</span><h3>Cara Menyiapkan Diri Menjadi Kru Event</h3><p>Kenali keterampilan dasar, siapkan CV, dan bangun pengalaman pertamamu di dunia event.</p><span class="lp-insight-read">Panduan untuk relawan <span>↗</span></span></div></article>
+                <article class="lp-insight-card lp-reveal lp-reveal-delay"><div class="lp-insight-image"><img src="{{ asset('images/dashboard-crew/tech-summit.webp').'?v=20261126' }}" alt="Suasana konferensi teknologi dan kegiatan kru event" loading="lazy" width="800" height="447"></div><div class="lp-insight-content"><span class="lp-insight-tag">PENGALAMAN</span><h3>Belajar Banyak Hal dari Pengalaman Volunteer</h3><p>Pengalaman di lapangan dapat melatih komunikasi, kerja sama tim, dan kemampuan beradaptasi.</p><span class="lp-insight-read">Cerita dan inspirasi <span>↗</span></span></div></article>
+                <article class="lp-insight-card lp-reveal lp-reveal-delay-two"><div class="lp-insight-image"><img src="{{ asset('images/dashboard-crew/java-jazz.webp').'?v=20261126' }}" alt="Suasana festival musik dan penonton" loading="lazy" width="800" height="447"></div><div class="lp-insight-content"><span class="lp-insight-tag">INFO EO</span><h3>Hal Penting dalam Mengelola Kru Event</h3><p>Perencanaan kebutuhan, pembagian tugas, dan komunikasi membantu acara berjalan lebih terarah.</p><span class="lp-insight-read">Wawasan penyelenggara <span>↗</span></span></div></article>
             </div>
         </div>
     </section>

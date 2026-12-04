@@ -102,7 +102,7 @@
             </div>
 
             <div class="mb-4">
-                <h3 class="text-lg font-bold text-gray-900 mb-1 leading-snug">{{ $application['event_title'] }}</h3>
+                <h2 class="text-lg font-bold text-gray-900 mb-1 leading-snug">{{ $application['event_title'] }}</h2>
                 <p class="text-sm text-gray-600">{{ $application['event_organizer'] }} • <span class="text-gray-500">{{ $application['event_category'] }}</span></p>
             </div>
 

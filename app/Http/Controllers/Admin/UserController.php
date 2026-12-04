@@ -10,7 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -27,11 +26,35 @@ class UserController extends Controller
 
         // 1. Metrik Ringkasan Header
         $stats = [
-            'total_users' => User::whereIn('role', [UserRole::Volunteer, UserRole::Eo])->count(),
-            'active_volunteers' => User::where('role', UserRole::Volunteer)->where('status', UserStatus::Active)->count(),
-            'total_eos' => User::where('role', UserRole::Eo)->count(),
-            'suspended_users' => User::where('status', UserStatus::Suspended)->whereIn('role', [UserRole::Volunteer, UserRole::Eo])->count(),
+            'total_users' => 0,
+            'active_volunteers' => 0,
+            'total_eos' => 0,
+            'suspended_users' => 0,
         ];
+
+        $statRows = User::query()
+            ->whereIn('role', [UserRole::Volunteer->value, UserRole::Eo->value])
+            ->toBase()
+            ->select(['role', 'status'])
+            ->selectRaw('COUNT(*) as aggregate')
+            ->groupBy('role', 'status')
+            ->get();
+
+        foreach ($statRows as $row) {
+            $stats['total_users'] += (int) $row->aggregate;
+
+            if ($row->role === UserRole::Eo->value) {
+                $stats['total_eos'] += (int) $row->aggregate;
+            }
+
+            if ($row->role === UserRole::Volunteer->value && $row->status === UserStatus::Active->value) {
+                $stats['active_volunteers'] += (int) $row->aggregate;
+            }
+
+            if ($row->status === UserStatus::Suspended->value) {
+                $stats['suspended_users'] += (int) $row->aggregate;
+            }
+        }
 
         // 2. Query Utama Pengguna (Kecualikan Admin)
         $query = User::with(['volunteerProfile', 'organizerProfile'])
@@ -112,7 +135,7 @@ class UserController extends Controller
             'role_label' => $user->role === UserRole::Volunteer ? 'Crew' : 'Event Organizer',
             'status' => $user->status->value,
             'status_label' => $user->status === UserStatus::Active ? 'Aktif' : 'Ditangguhkan',
-            'avatar_url' => $user->avatar_path ? Storage::url($user->avatar_path) : null,
+            'avatar_url' => $user->avatar_url,
             'joined_at' => $user->created_at->translatedFormat('d F Y, H:i'),
         ];
 
@@ -125,7 +148,7 @@ class UserController extends Controller
                 'bio' => $vp->bio ?? '-',
                 'skills' => is_array($vp->skills) ? implode(', ', $vp->skills) : ($vp->skills ?? '-'),
                 'total_applications' => $vp->applications->count(),
-                'cv_url' => $vp->cv_path ? Storage::url($vp->cv_path) : null,
+                'cv_url' => $vp->cv_url,
             ];
         } elseif ($user->role === UserRole::Eo && $user->organizerProfile) {
             $op = $user->organizerProfile;
@@ -139,7 +162,7 @@ class UserController extends Controller
                 'description' => $op->description ?? '-',
                 'verification_status' => $op->verification_status?->value ?? 'pending',
                 'total_events' => $op->events->count(),
-                'document_url' => $op->document_path ? Storage::url($op->document_path) : null,
+                'document_url' => $op->document_url,
             ];
         }
 
@@ -187,22 +210,24 @@ class UserController extends Controller
         $organizers = [];
         $totals = [];
 
+        $now = Carbon::now();
+        $start = $now->copy()->startOfMonth()->subMonths(5);
+
+        $registrations = User::query()
+            ->whereIn('role', [UserRole::Volunteer->value, UserRole::Eo->value])
+            ->where('created_at', '>=', $start)
+            ->get(['role', 'created_at'])
+            ->groupBy(fn (User $user): string => $user->created_at->format('Y-m'));
+
         for ($i = 5; $i >= 0; $i--) {
-            $date = Carbon::now()->subMonths($i);
+            $date = $now->copy()->startOfMonth()->subMonths($i);
             $monthYear = $date->format('Y-m');
-            $label = $date->translatedFormat('M Y');
+            $monthRegistrations = $registrations->get($monthYear, collect());
 
-            $volCount = User::where('role', UserRole::Volunteer)
-                ->whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
+            $volCount = $monthRegistrations->where('role', UserRole::Volunteer)->count();
+            $eoCount = $monthRegistrations->where('role', UserRole::Eo)->count();
 
-            $eoCount = User::where('role', UserRole::Eo)
-                ->whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-
-            $months[] = $label;
+            $months[] = $date->translatedFormat('M Y');
             $volunteers[] = $volCount;
             $organizers[] = $eoCount;
             $totals[] = $volCount + $eoCount;

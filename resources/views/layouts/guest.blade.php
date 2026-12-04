@@ -4,12 +4,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta name="description" content="Masuk atau daftar akun VOLA sebagai Crew dan Event Organizer untuk mengelola peluang event.">
 
         <title>{{ config('app.name', 'VOLA') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -60,7 +61,7 @@
             <div class="flex items-center space-x-2">
                 <span class="text-2xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
             </div>
-            <a href="/" class="group flex items-center text-sm font-semibold text-gray-600 hover:text-indigo-600 transition-colors duration-200">
+            <a href="/" class="group flex items-center text-sm font-semibold text-gray-800 hover:text-indigo-700 transition-colors duration-200">
                 <svg class="w-4 h-4 mr-1.5 transition-transform duration-200 group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
@@ -80,7 +81,7 @@
         <!-- =========================================================
              FOOTER (Z-INDEX 20)
              ========================================================= -->
-        <footer class="relative z-20 py-5 text-center text-xs font-medium text-gray-400 flex-shrink-0">
+        <footer class="relative z-20 py-5 text-center text-xs font-medium text-gray-700 bg-white/80 backdrop-blur-sm flex-shrink-0">
             &copy; {{ date('Y') }} VOLA Platform Relawan Indonesia. All rights reserved.
         </footer>
     </body>

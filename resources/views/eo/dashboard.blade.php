@@ -187,9 +187,16 @@
                             {{-- Poster --}}
                             <div class="w-28 sm:w-36 shrink-0 bg-gray-100 rounded-l-xl overflow-hidden">
                                 @if ($event->poster_path)
-                                    <img src="{{ $event->poster_url }}"
+                                    <img src="{{ $event->poster_thumb_url }}"
+                                         @if ($event->poster_srcset)
+                                             srcset="{{ $event->poster_srcset }}"
+                                             sizes="(min-width: 640px) 144px, 112px"
+                                         @endif
                                          alt="Poster {{ $event->title }}"
-                                         loading="lazy"
+                                         width="400" height="300"
+                                         loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                         fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"
+                                         decoding="async"
                                          onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
                                          class="w-full h-full object-cover">
                                 @else

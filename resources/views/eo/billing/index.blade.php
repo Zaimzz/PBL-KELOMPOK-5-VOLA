@@ -83,9 +83,9 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-xs text-white/70 font-medium uppercase tracking-wide">Paket Tersedia</p>
+                    <p class="text-xs text-white/90 font-medium uppercase tracking-wide">Paket Tersedia</p>
                     <p class="text-2xl font-bold text-white">{{ count($packages) }}</p>
-                    <p class="text-xs text-white/70">Pilih sesuai kebutuhan</p>
+                    <p class="text-xs text-white/90">Pilih sesuai kebutuhan</p>
                 </div>
             </div>
         </div>
@@ -244,7 +244,9 @@
                                class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 bg-gray-50">
                     </div>
 
-                    <select name="status"
+                    <label for="billing-status" class="sr-only">Filter status pembayaran</label>
+                    <select id="billing-status"
+                            name="status"
                             onchange="this.form.submit()"
                             class="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <option value="all" {{ $statusFilter === 'all' ? 'selected' : '' }}>Semua Status</option>
@@ -390,12 +392,45 @@
          ALPINE.JS COMPONENT + MIDTRANS SNAP
     ================================================================ --}}
     @push('scripts')
-        {{-- Midtrans Snap.js — only the CLIENT key is exposed to the browser.
-             defer: snap hanya dipakai di dalam handler klik, tidak perlu memblokir parsing. --}}
-        <script src="https://app.sandbox.midtrans.com/snap/snap.js" defer
-                data-client-key="{{ config('services.midtrans.client_key') }}"></script>
-
         <script>
+            const MIDTRANS_SNAP_URL = @json(config('services.midtrans.is_production')
+                ? 'https://app.midtrans.com/snap/snap.js'
+                : 'https://app.sandbox.midtrans.com/snap/snap.js');
+            const MIDTRANS_CLIENT_KEY = @json(config('services.midtrans.client_key'));
+            let midtransSnapPromise = null;
+
+            function loadMidtransSnap() {
+                if (typeof snap !== 'undefined') {
+                    return Promise.resolve(snap);
+                }
+
+                if (midtransSnapPromise) {
+                    return midtransSnapPromise;
+                }
+
+                midtransSnapPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = MIDTRANS_SNAP_URL;
+                    script.async = true;
+                    script.dataset.clientKey = MIDTRANS_CLIENT_KEY;
+                    script.onload = () => {
+                        if (typeof snap !== 'undefined') {
+                            resolve(snap);
+                        } else {
+                            midtransSnapPromise = null;
+                            reject(new Error('Midtrans Snap tidak dapat dimuat.'));
+                        }
+                    };
+                    script.onerror = () => {
+                        midtransSnapPromise = null;
+                        reject(new Error('Midtrans Snap tidak dapat dimuat.'));
+                    };
+                    document.head.appendChild(script);
+                });
+
+                return midtransSnapPromise;
+            }
+
             // Package catalogue mirrored from PHP (prices are validated backend-side)
             const PACKAGES = @json(array_values($packages));
 
@@ -471,8 +506,9 @@
                             // Store payment ID for verify call after payment
                             this.paymentId = data.payment_id ?? null;
 
-                            // Open Midtrans Snap popup with the token from backend
-                            snap.pay(data.snap_token, {
+                            // Load Snap only when the user actually starts a payment.
+                            const snapClient = await loadMidtransSnap();
+                            snapClient.pay(data.snap_token, {
                                 onSuccess: () => {
                                     this.loading = false;
                                     // Navigate to server-side finish route which verifies & redirects.
@@ -502,33 +538,36 @@
 
                         } catch (e) {
                             this.loading = false;
-                            this.errorMsg = 'Gagal menghubungi server. Periksa koneksi internet Anda.';
+                            this.errorMsg = 'Gagal memuat pembayaran atau menghubungi server. Periksa koneksi internet Anda.';
                         }
                     },
                 };
             }
 
             // Re-open Snap popup for an existing pending invoice
-            function reopenSnap(token, paymentId) {
-                if (typeof snap === 'undefined') {
-                    alert('Midtrans Snap belum dimuat. Coba muat ulang halaman.');
-                    return;
+            async function reopenSnap(token, paymentId) {
+                try {
+                    const snapClient = await loadMidtransSnap();
+                    snapClient.pay(token, {
+                        onSuccess: () => {
+                            // Navigate to the server-side finish route which verifies status
+                            // then redirects to billing index — more reliable than a fetch+reload
+                            // because the Midtrans finish URL redirect may cancel async JS calls.
+                            if (paymentId) {
+                                window.location.href = `/eo/billing/${paymentId}/finish`;
+                            } else {
+                                window.location.reload();
+                            }
+                        },
+                        onPending: () => window.location.reload(),
+                        onError: () => {
+                            alert('Pembayaran gagal. Silakan coba lagi.');
+                        },
+                        onClose: () => window.location.reload(),
+                    });
+                } catch (e) {
+                    alert('Midtrans Snap belum dapat dimuat. Periksa koneksi internet Anda.');
                 }
-                snap.pay(token, {
-                    onSuccess: () => {
-                        // Navigate to the server-side finish route which verifies status
-                        // then redirects to billing index — more reliable than a fetch+reload
-                        // because the Midtrans finish URL redirect may cancel async JS calls.
-                        if (paymentId) {
-                            window.location.href = `/eo/billing/${paymentId}/finish`;
-                        } else {
-                            window.location.reload();
-                        }
-                    },
-                    onPending: () => window.location.reload(),
-                    onError: () => {},
-                    onClose: () => window.location.reload(),
-                });
             }
         </script>
     @endpush

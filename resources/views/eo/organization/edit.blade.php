@@ -259,7 +259,7 @@
                         <input type="file"
                                name="document"
                                id="document"
-                               accept=".pdf,.jpg,.jpeg,.png"
+                               accept=".pdf,.jpg,.jpeg,.png,.webp,.avif"
                                x-ref="docInput"
                                class="hidden"
                                x-on:change="handleFile($event)">

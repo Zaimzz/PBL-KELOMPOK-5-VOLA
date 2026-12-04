@@ -351,7 +351,7 @@
                     </label>
                     <input type="file" 
                            x-ref="evidenceInput"
-                           accept=".jpg,.jpeg,.png,.pdf"
+                           accept=".jpg,.jpeg,.png,.webp,.avif,.pdf"
                            class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer border border-gray-200 rounded-xl p-1 bg-white">
                     <p class="text-[11px] text-gray-400 mt-1">Format: JPG, PNG, atau PDF (maks. 5MB).</p>
                 </div>

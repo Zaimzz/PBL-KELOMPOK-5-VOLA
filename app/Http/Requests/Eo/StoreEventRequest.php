@@ -42,8 +42,9 @@ class StoreEventRequest extends FormRequest
             'benefits.*' => ['string', 'max:100'],
             'poster' => [
                 'nullable',
-                'file',
-                'mimes:jpg,jpeg,png,webp',
+                'image',
+                'mimes:jpg,jpeg,png,webp,avif',
+                'dimensions:max_width=6000,max_height=6000',
                 'max:2048', // 2MB
             ],
         ];
@@ -68,7 +69,9 @@ class StoreEventRequest extends FormRequest
             'end_time.date_format' => 'Format waktu selesai tidak valid (gunakan HH:MM).',
             'registration_deadline.date' => 'Format tanggal pendaftaran tidak valid.',
             'coordination_link.url' => 'Link koordinasi harus berupa URL yang valid.',
-            'poster.mimes' => 'Poster harus berupa file JPG, PNG, atau WEBP.',
+            'poster.image' => 'Poster harus berupa gambar.',
+            'poster.mimes' => 'Poster harus berupa file JPG, PNG, WEBP, atau AVIF.',
+            'poster.dimensions' => 'Dimensi poster maksimal 6000 x 6000 piksel.',
             'poster.max' => 'Ukuran poster tidak boleh lebih dari 2 MB.',
         ];
     }

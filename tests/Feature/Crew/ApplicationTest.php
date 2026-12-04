@@ -263,6 +263,35 @@ test('volunteer dapat mendaftar posisi berbeda dalam satu event yang sama', func
     expect(Application::where('volunteer_profile_id', $volProfile->id)->count())->toBe(2);
 });
 
+test('crew accepted tetap dapat membuka detail event yang sudah selesai', function () {
+    [$volunteer, $volProfile, $position, $event] = setupVolunteerWithEvent();
+    $event->update([
+        'status' => EventStatus::Finished,
+        'published_at' => now()->subMonth(),
+        'start_date' => now()->subMonth(),
+        'end_date' => now()->subMonth()->addDay(),
+        'registration_deadline' => now()->subMonth()->subDays(2),
+    ]);
+
+    Application::factory()->accepted()->create([
+        'volunteer_profile_id' => $volProfile->id,
+        'position_id' => $position->id,
+    ]);
+
+    $response = $this->actingAs($volunteer)->get(route('events.detail', $event->id));
+
+    $response->assertOk()
+        ->assertSee('Event Selesai')
+        ->assertSee($event->title);
+
+    $otherVolunteer = User::factory()->volunteer()->create();
+    VolunteerProfile::factory()->create(['user_id' => $otherVolunteer->id]);
+
+    $this->actingAs($otherVolunteer)
+        ->get(route('events.detail', $event->id))
+        ->assertNotFound();
+});
+
 test('halaman detail event menandai posisi yang sudah dilamar', function () {
     [$volunteer, $volProfile, $position, $event] = setupVolunteerWithEvent();
 
