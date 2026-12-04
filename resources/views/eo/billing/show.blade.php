@@ -172,16 +172,46 @@
 
     @if ($statusValue === 'pending' && $payment->snap_token)
         @push('scripts')
-            <script src="https://app.sandbox.midtrans.com/snap/snap.js" defer
-                    data-client-key="{{ config('services.midtrans.client_key') }}"></script>
             <script>
-                function reopenSnap(token) {
-                    snap.pay(token, {
-                        onSuccess: () => window.location.reload(),
-                        onPending: () => window.location.reload(),
-                        onError: () => {},
-                        onClose: () => {},
+                const snapUrl = @json(config('services.midtrans.is_production')
+                    ? 'https://app.midtrans.com/snap/snap.js'
+                    : 'https://app.sandbox.midtrans.com/snap/snap.js');
+                const snapClientKey = @json(config('services.midtrans.client_key'));
+                let snapPromise = null;
+
+                function loadSnap() {
+                    if (typeof snap !== 'undefined') {
+                        return Promise.resolve(snap);
+                    }
+                    if (snapPromise) {
+                        return snapPromise;
+                    }
+                    snapPromise = new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = snapUrl;
+                        script.async = true;
+                        script.dataset.clientKey = snapClientKey;
+                        script.onload = () => typeof snap === 'undefined'
+                            ? reject(new Error('Snap gagal dimuat.'))
+                            : resolve(snap);
+                        script.onerror = () => reject(new Error('Snap gagal dimuat.'));
+                        document.head.appendChild(script);
                     });
+                    return snapPromise;
+                }
+
+                async function reopenSnap(token) {
+                    try {
+                        const snapClient = await loadSnap();
+                        snapClient.pay(token, {
+                            onSuccess: () => window.location.reload(),
+                            onPending: () => window.location.reload(),
+                            onError: () => {},
+                            onClose: () => {},
+                        });
+                    } catch (e) {
+                        alert('Midtrans Snap belum dapat dimuat. Periksa koneksi internet Anda.');
+                    }
                 }
             </script>
         @endpush

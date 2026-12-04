@@ -6,8 +6,9 @@
     <meta name="description" content="VOLA menghubungkan Crew dengan peluang event dan membantu Event Organizer menemukan Crew terbaik di seluruh Indonesia.">
     <meta name="theme-color" content="#ffffff">
     <title>VOLA — Temukan Event Impian, Bangun Pengalamanmu</title>
+    <link rel="preload" as="image" href="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp').'?v=20261126' }}" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="lp-page overscroll-none font-sans bg-white text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-700"
@@ -68,7 +69,7 @@
             'badge' => 'Tips Karir',
             'badgeClass' => 'bg-indigo-50 text-brand-700',
             'readTime' => '3 menit baca',
-            'image' => asset('images/dashboard-crew/green-marathon.jpg'),
+            'image' => asset('images/dashboard-crew/green-marathon.webp'),
             'title' => 'Cara Bikin CV Crew Event yang Langsung Dilirik Promotor',
             'intro' => 'Promotor dan Event Organizer biasanya meninjau puluhan hingga ratusan pendaftar Crew dalam waktu singkat. CV yang ringkas, relevan, dan fokus pada aksi lapangan akan jauh lebih cepat menarik perhatian.',
             'points' => [
@@ -93,7 +94,7 @@
             'badge' => 'Kisah Sukses',
             'badgeClass' => 'bg-amber-100/80 text-amber-800',
             'readTime' => '4 menit baca',
-            'image' => asset('images/dashboard-crew/tech-summit.jpg'),
+            'image' => asset('images/dashboard-crew/tech-summit.webp'),
             'title' => 'Dari Crew ke Koordinator Lapangan: Pengalaman Nyata di Event',
             'intro' => 'Banyak koordinator lapangan profesional memulai karier mereka dari posisi Crew gate atau registrasi. Kunci percepatannya ada pada konsistensi, inisiatif, dan cara berkomunikasi saat hari-H.',
             'points' => [
@@ -118,7 +119,7 @@
             'badge' => 'Info EO',
             'badgeClass' => 'bg-emerald-50 text-emerald-700',
             'readTime' => '5 menit baca',
-            'image' => asset('images/dashboard-crew/java-jazz.jpg'),
+            'image' => asset('images/dashboard-crew/java-jazz.webp'),
             'title' => 'Persiapan Hari-H Festival agar Berlangsung Aman & Tertib',
             'intro' => 'Keberhasilan festival berskala menengah hingga besar sangat ditentukan oleh kesiapan Crew sebelum pintu venue dibuka. Perencanaan tim yang rapi mengurangi risiko bottleneck dan kelelahan saat bertugas.',
             'points' => [
@@ -251,6 +252,7 @@
         </div>
     </div>
 </header>
+<main class="overflow-x-clip">
 
 <main class="overflow-x-clip">
     <!-- =================================================
@@ -358,7 +360,7 @@
 
                         <!-- Framed Photo Card -->
                         <div class="group relative overflow-hidden rounded-[26px] border-[6px] border-white bg-slate-100 shadow-[0_24px_60px_rgba(79,70,229,0.18)] rotate-[1.25deg] hover:rotate-0 transition-transform duration-500">
-                            <img src="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp') }}"
+                            <img src="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp').'?v=20261126' }}"
                                  alt="Crew VOLA bertugas di area festival dan pameran"
                                  fetchpriority="high"
                                  width="1100"
@@ -568,7 +570,11 @@
                     <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 hover:border-indigo-200 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="{{ ($index % 3) * 90 }}">
                         <!-- Poster -->
                         <div class="relative overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/9] bg-slate-100 shrink-0">
-                            <img src="{{ $event->poster_url }}"
+                            <img src="{{ $event->poster_thumb_url }}"
+                                 @if ($event->poster_srcset)
+                                     srcset="{{ $event->poster_srcset }}"
+                                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                                 @endif
                                  alt="Poster {{ $event->title }}"
                                  loading="lazy"
                                  width="800"
@@ -662,7 +668,7 @@
             <div class="mt-8 sm:mt-12 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                 <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-xl hover:shadow-amber-900/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="0">
                     <div class="overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/10] bg-slate-100 shrink-0">
-                        <img src="{{ asset('images/dashboard-crew/green-marathon.jpg') }}"
+                        <img src="{{ asset('images/dashboard-crew/green-marathon.webp').'?v=20261126' }}"
                              alt="Tips membangun CV Crew event"
                              loading="lazy"
                              width="800"
@@ -693,7 +699,7 @@
 
                 <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-xl hover:shadow-amber-900/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="100">
                     <div class="overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/10] bg-slate-100 shrink-0">
-                        <img src="{{ asset('images/dashboard-crew/tech-summit.jpg') }}"
+                        <img src="{{ asset('images/dashboard-crew/tech-summit.webp').'?v=20261126' }}"
                              alt="Kisah perjalanan Crew menjadi koordinator lapangan"
                              loading="lazy"
                              width="800"
@@ -724,7 +730,7 @@
 
                 <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-xl hover:shadow-amber-900/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="180">
                     <div class="overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/10] bg-slate-100 shrink-0">
-                        <img src="{{ asset('images/dashboard-crew/java-jazz.jpg') }}"
+                        <img src="{{ asset('images/dashboard-crew/java-jazz.webp').'?v=20261126' }}"
                              alt="Persiapan hari H festival musik agar tertib dan lancar"
                              loading="lazy"
                              width="800"

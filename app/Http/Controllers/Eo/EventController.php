@@ -9,6 +9,7 @@ use App\Http\Requests\Eo\UpdateEventRequest;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\PositionType;
+use App\Support\ImageUploadService;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ use Illuminate\View\View;
 
 class EventController extends Controller
 {
+    public function __construct(private ImageUploadService $images) {}
+
     /**
      * Display a listing of the EO's events.
      */
@@ -93,7 +96,7 @@ class EventController extends Controller
         // Handle poster upload
         $posterPath = null;
         if ($request->hasFile('poster')) {
-            $posterPath = $request->file('poster')->store('posters', 'public');
+            $posterPath = $this->images->storePoster($request->file('poster'));
         }
 
         // Determine action: save as draft or keep as draft by default
@@ -178,11 +181,11 @@ class EventController extends Controller
 
         // Handle poster upload
         if ($request->hasFile('poster')) {
-            // Delete old poster if exists
+            $data['poster_path'] = $this->images->storePoster($request->file('poster'));
+
             if ($event->poster_path) {
-                MediaStorage::deleteSafe($event->poster_path);
+                MediaStorage::deletePoster($event->poster_path);
             }
-            $data['poster_path'] = $request->file('poster')->store('posters', 'public');
         }
 
         // Remove poster key from data (not a DB column directly)
@@ -216,7 +219,7 @@ class EventController extends Controller
 
         // Delete poster if exists secara aman
         if ($event->poster_path) {
-            MediaStorage::deleteSafe($event->poster_path);
+            MediaStorage::deletePoster($event->poster_path);
         }
 
         $event->delete();

@@ -4,6 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $event->title }} | VOLA</title>
+    @php
+        $eventDescription = \Illuminate\Support\Str::limit(
+            trim(preg_replace('/\s+/', ' ', strip_tags($event->description))),
+            155
+        );
+    @endphp
+    <meta name="description" content="{{ $eventDescription }}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ $event->title }} | VOLA">
+    <meta property="og:description" content="{{ $eventDescription }}">
+    @if ($event->poster_path)
+        <meta property="og:image" content="{{ $event->poster_medium_url }}">
+    @endif
+    <link rel="canonical" href="{{ route('events.show', $event->slug) }}">
+    @if ($event->poster_path)
+        <link rel="preload" as="image" href="{{ $event->poster_medium_url }}"
+              @if ($event->poster_srcset)
+                  imagesrcset="{{ $event->poster_srcset }}"
+                  imagesizes="100vw"
+              @endif
+              fetchpriority="high">
+    @endif
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -77,12 +99,20 @@
             </div>
 
             <!-- BANNER EVENT -->
-            <section
-                class="vd-hero"
+            <section class="vd-hero">
                 @if ($event->poster_path)
-                    style="background-image: linear-gradient(90deg, rgba(9,16,39,.96), rgba(9,16,39,.65)), url('{{ $event->poster_url }}');"
+                    <img class="vd-hero-image"
+                         src="{{ $event->poster_medium_url }}"
+                         @if ($event->poster_srcset)
+                             srcset="{{ $event->poster_srcset }}"
+                             sizes="100vw"
+                         @endif
+                         alt="Poster {{ $event->title }}"
+                         width="1200" height="800"
+                         fetchpriority="high" decoding="async">
+                    <div class="vd-hero-overlay" aria-hidden="true"></div>
                 @endif
-            >
+
                 <div class="vd-hero-top">
                     <span class="vd-open-badge">● Open Volunteer &amp; Crew Rekrutmen</span>
                     <span class="vd-deadline-badge">

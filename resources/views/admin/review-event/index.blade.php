@@ -225,8 +225,9 @@
                                         <div class="w-full h-full cursor-pointer relative"
                                              x-on:click.stop="window.openAdminLightbox('{{ $event->poster_url }}', '{{ addslashes($event->title) }}', 'Poster Event: {{ addslashes($event->category?->name ?? 'Umum') }}', 'image')"
                                              title="Klik untuk melihat poster penuh">
-                                            <img src="{{ $event->poster_url }}" 
+                                            <img src="{{ $event->poster_thumb_url }}" 
                                                  alt="{{ $event->title }}" 
+                                                 width="56" height="56" loading="lazy" decoding="async"
                                                  class="w-full h-full object-cover transition-transform duration-200 group-hover/thumb:scale-110"
                                                  onerror="this.style.display='none'; this.parentElement.nextElementSibling.classList.remove('hidden');">
                                             <div class="absolute inset-0 bg-slate-950/30 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center">

@@ -151,899 +151,6 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 /* =========================================
-   VOLA LANDING PAGE: NAVBAR & HERO
-   ========================================= */
-
-.vola-landing {
-    --vola-purple: #5145ed;
-    --vola-purple-dark: #4035d4;
-    --vola-purple-light: #ecebff;
-    --vola-ink: #171d32;
-    --vola-muted: #686b80;
-    --vola-border: #e7e5ff;
-
-    margin: 0;
-    color: var(--vola-ink);
-    background: #faf8ff;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    line-height: 1.6;
-}
-
-.vola-landing *,
-.vola-landing *::before,
-.vola-landing *::after {
-    box-sizing: border-box;
-}
-
-.vola-landing a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.vola-landing button {
-    font: inherit;
-}
-
-.vola-container {
-    width: min(1320px, calc(100% - 64px));
-    margin-inline: auto;
-}
-
-/* NAVBAR */
-
-.vola-navbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(250, 248, 255, .96);
-    border-bottom: 1px solid var(--vola-border);
-    backdrop-filter: blur(14px);
-}
-
-.vola-nav-inner {
-    min-height: 70px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-}
-
-.vola-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 34px;
-}
-
-.vola-nav-links a,
-.vola-login-link {
-    color: #626478;
-    font-size: 13px;
-    font-weight: 600;
-    transition: color .2s;
-}
-
-.vola-nav-links a:hover,
-.vola-nav-links a.is-active,
-.vola-login-link:hover {
-    color: var(--vola-purple);
-}
-
-.vola-nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.vola-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 46px;
-    padding: 0 21px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform .2s, background .2s;
-}
-
-.vola-btn:hover {
-    transform: translateY(-2px);
-}
-
-.vola-btn-primary {
-    color: white !important;
-    background: var(--vola-purple);
-    box-shadow: 0 5px 12px rgba(81, 69, 237, .14);
-}
-
-.vola-btn-primary:hover {
-    background: var(--vola-purple-dark);
-}
-
-.vola-btn-outline {
-    color: var(--vola-ink) !important;
-    background: white;
-    border-color: #e5e2f5;
-}
-
-.vola-btn-outline:hover {
-    color: var(--vola-purple) !important;
-    border-color: var(--vola-purple);
-}
-
-.vola-btn-small {
-    min-height: 40px;
-    padding-inline: 19px;
-}
-
-.vola-menu-toggle {
-    display: none;
-    width: 42px;
-    height: 42px;
-    border: 1px solid var(--vola-border);
-    border-radius: 10px;
-    background: white;
-    cursor: pointer;
-}
-
-/* HERO */
-
-.vola-hero {
-    padding: 76px 0 82px;
-    border-bottom: 1px solid var(--vola-border);
-}
-
-.vola-hero-grid {
-    display: grid;
-    grid-template-columns: 1.05fr .95fr;
-    align-items: center;
-    gap: 54px;
-}
-
-.vola-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 13px;
-    margin-bottom: 20px;
-    border: 1px solid #d9d6ff;
-    border-radius: 99px;
-    background: var(--vola-purple-light);
-    color: var(--vola-purple);
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.vola-hero-content h1 {
-    max-width: 650px;
-    margin: 0;
-    font-size: clamp(38px, 4.2vw, 58px);
-    line-height: 1.12;
-    letter-spacing: -2.2px;
-    font-weight: 800;
-}
-
-.vola-hero-description {
-    max-width: 550px;
-    margin: 20px 0 0;
-    color: var(--vola-muted);
-    font-size: 14px;
-    line-height: 1.85;
-}
-
-.vola-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 27px;
-}
-
-.vola-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 530px;
-    margin-top: 30px;
-    padding: 15px 5px;
-    background: white;
-    border: 1px solid var(--vola-border);
-    border-radius: 16px;
-}
-
-.vola-stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 0 7px;
-    text-align: center;
-}
-
-.vola-stat + .vola-stat {
-    border-left: 1px solid #efedff;
-}
-
-.vola-stat strong {
-    font-size: clamp(12px, 1.3vw, 17px);
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.vola-stat:nth-child(2) strong {
-    color: var(--vola-purple);
-}
-
-.vola-stat:nth-child(3) strong {
-    color: #07845c;
-}
-
-.vola-stat span {
-    color: var(--vola-muted);
-    font-size: 10px;
-}
-
-/* GAMBAR HERO */
-
-.vola-hero-visual {
-    position: relative;
-    padding: 8px;
-    border: 1px solid var(--vola-border);
-    border-radius: 23px;
-    background: white;
-    box-shadow: 0 16px 35px rgba(37, 31, 92, .12);
-}
-
-.vola-hero-visual > img {
-    display: block;
-    width: 100%;
-    height: 360px;
-    object-fit: cover;
-    border-radius: 16px;
-}
-
-.vola-photo-caption {
-    position: absolute;
-    right: 19px;
-    bottom: 19px;
-    left: 19px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 11px;
-    color: white;
-    background: rgba(21, 28, 47, .88);
-    font-size: 10px;
-    font-weight: 600;
-}
-
-.vola-status-dot {
-    margin-right: 5px;
-    color: #6ef0ba;
-}
-
-.vola-verified {
-    color: #d8d6ff;
-    white-space: nowrap;
-    font-size: 9px;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 900px) {
-    .vola-container {
-        width: calc(100% - 40px);
-    }
-
-    .vola-hero {
-        padding: 55px 0 60px;
-    }
-
-    .vola-hero-grid {
-        grid-template-columns: 1fr;
-        gap: 35px;
-    }
-
-    .vola-hero-content h1 {
-        font-size: clamp(38px, 7vw, 52px);
-    }
-
-    .vola-hero-visual {
-        width: 100%;
-        max-width: 650px;
-    }
-
-    .vola-hero-visual > img {
-        height: 330px;
-    }
-}
-
-@media (max-width: 700px) {
-    .vola-nav-inner {
-        min-height: 64px;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
-    .vola-menu-toggle {
-        display: grid;
-        place-items: center;
-        order: 3;
-    }
-
-    .vola-nav-actions {
-        margin-left: auto;
-        gap: 12px;
-    }
-
-    .vola-login-link {
-        display: none;
-    }
-
-    .vola-nav-links {
-        display: none;
-        order: 4;
-        width: 100%;
-        padding: 8px 0 18px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-
-    .vola-nav-links.is-open {
-        display: flex;
-    }
-
-    .vola-hero-content h1 {
-        font-size: clamp(34px, 8vw, 45px);
-        letter-spacing: -1.5px;
-    }
-
-    .vola-hero-description {
-        font-size: 13px;
-    }
-
-    .vola-hero-actions {
-        flex-direction: column;
-    }
-
-    .vola-hero-actions .vola-btn {
-        width: 100%;
-    }
-
-    .vola-hero-visual > img {
-        height: 260px;
-    }
-
-    .vola-photo-caption {
-        right: 15px;
-        bottom: 16px;
-        left: 15px;
-        padding: 9px;
-        font-size: 9px;
-    }
-
-    .vola-stat {
-        padding-inline: 3px;
-    }
-
-    .vola-stat strong {
-        font-size: clamp(10px, 2.8vw, 14px);
-    }
-
-    .vola-stat span {
-        font-size: 9px;
-    }
-}
-
-/* =========================================
-   VOLA LANDING PAGE: HOW IT WORKS
-   ========================================= */
-
-.vola-how {
-    padding: 68px 0 72px;
-    background: #f4f3ff;
-    border-bottom: 1px solid var(--vola-border);
-}
-
-.vola-section-heading {
-    max-width: 650px;
-    margin: 0 auto 38px;
-    text-align: center;
-}
-
-.vola-section-label {
-    display: inline-block;
-    margin-bottom: 13px;
-    padding: 6px 12px;
-    border-radius: 99px;
-    background: #e7e6ff;
-    color: var(--vola-purple);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .4px;
-}
-
-.vola-section-heading h2 {
-    margin: 0;
-    font-size: clamp(26px, 3vw, 34px);
-    line-height: 1.3;
-    letter-spacing: -1px;
-    font-weight: 800;
-}
-
-.vola-section-heading p {
-    margin: 12px 0 0;
-    color: var(--vola-muted);
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-.vola-steps-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-}
-
-.vola-steps-card {
-    padding: 27px;
-    background: white;
-    border: 1px solid var(--vola-border);
-    border-radius: 22px;
-}
-
-.vola-steps-header {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #eeecff;
-}
-
-.vola-role-icon {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    background: #eeecff;
-    color: var(--vola-purple);
-    font-size: 23px;
-}
-
-.vola-role-icon.is-green {
-    background: #e5f4ef;
-    color: #07845c;
-}
-
-.vola-role-kicker {
-    display: block;
-    margin-bottom: 3px;
-    color: var(--vola-purple);
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.vola-role-kicker.is-green {
-    color: #07845c;
-}
-
-.vola-steps-header h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 1.4;
-}
-
-.vola-role-badge {
-    margin-left: auto;
-    padding: 5px 9px;
-    border-radius: 99px;
-    background: #eeecff;
-    color: var(--vola-purple);
-    font-size: 10px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.vola-role-badge.is-green {
-    background: #e2f3ed;
-    color: #07845c;
-}
-
-.vola-step-list {
-    display: grid;
-    gap: 23px;
-    padding: 23px 0;
-}
-
-.vola-step-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 13px;
-}
-
-.vola-step-number {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 29px;
-    height: 29px;
-    border-radius: 50%;
-    background: #eceaff;
-    color: var(--vola-purple);
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.vola-steps-card:nth-child(2) .vola-step-number {
-    background: #e3f3ed;
-    color: #07845c;
-}
-
-.vola-step-item h4 {
-    margin: 0 0 5px;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.vola-step-item p {
-    margin: 0;
-    color: var(--vola-muted);
-    font-size: 11px;
-    line-height: 1.8;
-}
-
-.vola-steps-link {
-    display: block;
-    padding-top: 19px;
-    border-top: 1px solid #eeecff;
-    color: var(--vola-purple) !important;
-    font-size: 11px;
-    font-weight: 800;
-}
-
-.vola-steps-link.is-green {
-    color: #07845c !important;
-}
-
-.vola-steps-link:hover {
-    text-decoration: underline;
-}
-
-@media (max-width: 700px) {
-    .vola-how {
-        padding: 48px 0;
-    }
-
-    .vola-section-heading {
-        margin-bottom: 27px;
-    }
-
-    .vola-steps-grid {
-        grid-template-columns: 1fr;
-        gap: 18px;
-    }
-
-    .vola-steps-card {
-        padding: 21px;
-        border-radius: 18px;
-    }
-
-    .vola-steps-header h3 {
-        font-size: 15px;
-    }
-
-    .vola-role-badge {
-        padding: 4px 7px;
-        font-size: 9px;
-    }
-}
-
-/* =========================================
-   VOLA LANDING PAGE: EVENTS, CTA, FOOTER
-   ========================================= */
-
-.vola-events {
-    padding: 70px 0 86px;
-    background: #faf8ff;
-}
-
-.vola-events-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 30px;
-}
-
-.vola-events-heading .vola-section-label {
-    margin-bottom: 11px;
-}
-
-.vola-events-heading h2 {
-    margin: 0;
-    font-size: clamp(25px, 3vw, 32px);
-    line-height: 1.3;
-    letter-spacing: -1px;
-    font-weight: 800;
-}
-
-.vola-events-heading p {
-    margin: 9px 0 0;
-    color: var(--vola-muted);
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-.vola-event-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-}
-
-.vola-event-card {
-    display: flex;
-    flex-direction: column;
-    padding: 21px;
-    background: white;
-    border: 1px solid var(--vola-border);
-    border-radius: 18px;
-    transition: transform .2s, box-shadow .2s;
-}
-
-.vola-event-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 26px rgba(46, 38, 122, .08);
-}
-
-.vola-event-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 15px;
-}
-
-.vola-event-category,
-.vola-open-tag {
-    padding: 5px 8px;
-    border-radius: 99px;
-    font-size: 9px;
-    font-weight: 700;
-}
-
-.vola-event-category {
-    color: #5f6280;
-    background: #efefff;
-}
-
-.vola-open-tag {
-    color: #087a55;
-    background: #d9fbed;
-}
-
-.vola-event-card h3 {
-    margin: 0 0 9px;
-    font-size: 16px;
-    line-height: 1.55;
-    font-weight: 800;
-}
-
-.vola-event-organizer {
-    min-height: 36px;
-    margin: 0;
-    padding-bottom: 14px;
-    border-bottom: 1px solid #efedff;
-    color: var(--vola-muted);
-    font-size: 10px;
-    font-weight: 600;
-}
-
-.vola-event-info {
-    display: grid;
-    gap: 9px;
-    padding: 16px 0;
-}
-
-.vola-event-info p {
-    margin: 0;
-    color: var(--vola-muted);
-    font-size: 10px;
-    line-height: 1.6;
-}
-
-.vola-event-benefit {
-    margin-bottom: 17px;
-    padding: 10px;
-    border-radius: 10px;
-    background: #f0f0ff;
-    color: #464a6c;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.vola-event-button {
-    width: 100%;
-    min-height: 41px;
-    margin-top: auto;
-    border-radius: 10px;
-    background: #ecebff;
-    color: var(--vola-purple) !important;
-    font-size: 11px;
-}
-
-.vola-event-button:hover {
-    background: var(--vola-purple);
-    color: white !important;
-}
-
-/* CTA */
-
-.vola-cta-section {
-    padding: 0 0 32px;
-    background: #faf8ff;
-}
-
-.vola-cta-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-    padding: 42px;
-    border-radius: 23px;
-    background: linear-gradient(115deg, #5145ed, #6255ed);
-    box-shadow: 0 10px 24px rgba(67, 55, 205, .15);
-    color: white;
-}
-
-.vola-cta-content {
-    max-width: 720px;
-}
-
-.vola-cta-label {
-    display: inline-block;
-    margin-bottom: 12px;
-    padding: 5px 10px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, .2);
-    color: white;
-    font-size: 9px;
-    font-weight: 800;
-}
-
-.vola-cta-content h2 {
-    margin: 0;
-    font-size: clamp(23px, 3vw, 31px);
-    line-height: 1.35;
-    letter-spacing: -.7px;
-    font-weight: 800;
-}
-
-.vola-cta-content p {
-    margin: 10px 0 0;
-    color: #e5e3ff;
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-.vola-cta-button {
-    flex-shrink: 0;
-    background: white;
-    color: var(--vola-purple) !important;
-}
-
-.vola-cta-button:hover {
-    background: #f2f0ff;
-}
-
-/* FOOTER */
-
-.vola-footer {
-    padding: 22px 16px;
-    border-top: 1px solid var(--vola-border);
-    background: white;
-    color: #9698ae;
-    text-align: center;
-    font-size: 10px;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 900px) {
-    .vola-event-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .vola-cta-box {
-        padding: 30px;
-    }
-}
-
-@media (max-width: 700px) {
-    .vola-events {
-        padding: 48px 0 58px;
-    }
-
-    .vola-events-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .vola-event-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .vola-event-card {
-        padding: 20px;
-    }
-
-    .vola-cta-box {
-        align-items: flex-start;
-        flex-direction: column;
-        padding: 27px 22px;
-        border-radius: 19px;
-    }
-
-    .vola-cta-button {
-        width: 100%;
-    }
-}
-
-/* Jarak scroll untuk navigasi landing page */
-.vola-landing #beranda,
-.vola-landing #tentang,
-.vola-landing #event {
-    scroll-margin-top: 90px;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-/* Logo navbar VOLA */
-.vola-navbar .vola-nav-inner > a:first-child {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 27px;
-    font-weight: 900;
-    letter-spacing: -1.5px;
-    line-height: 1;
-    color: #171d32;
-}
-
-.vola-navbar .vola-nav-inner > a:first-child span {
-    font-weight: 900;
-}
-
-.vola-navbar .vola-nav-inner > a:first-child span span {
-    color: #5145ed;
-}
-
-/* Logo VOLA - tebal seperti logo autentikasi */
-.vola-navbar .vola-brand {
-    display: inline-block;
-    flex-shrink: 0;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 27px;
-    font-weight: 900 !important;
-    letter-spacing: -1.5px;
-    line-height: 1;
-    color: #171d32;
-    -webkit-font-smoothing: auto;
-    text-rendering: geometricPrecision;
-}
-
-.vola-navbar .vola-brand span {
-    color: #5145ed;
-    font-weight: 900 !important;
-}
-
-/* =========================================
    VOLA - PUBLIC EVENT DETAIL
    ========================================= */
 
@@ -1097,7 +204,7 @@ html {
 
 .vd-menu-label {
     margin: 0 0 12px;
-    color: #92a0b8;
+    color: #667085;
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 1px;
@@ -1154,7 +261,7 @@ html {
     border: 1px solid #e0e7f1;
     border-radius: 10px;
     background: #f8fafc;
-    color: #8b9ab2;
+    color: #667085;
     font-size: 11px;
 }
 
@@ -1170,7 +277,7 @@ html {
     border: 1px solid #a7f3d0;
     border-radius: 20px;
     background: #ecfdf5;
-    color: #059669;
+    color: #047857;
     font-size: 10px;
     font-weight: 700;
 }
@@ -1201,7 +308,7 @@ html {
     align-items: center;
     gap: 10px;
     margin-bottom: 20px;
-    color: #8190aa;
+    color: #667085;
     font-size: 10px;
 }
 
@@ -1215,8 +322,11 @@ html {
 }
 
 .vd-hero {
+    position: relative;
+    isolation: isolate;
     display: flex;
     min-height: 170px;
+    overflow: hidden;
     flex-direction: column;
     justify-content: space-between;
     gap: 30px;
@@ -1228,6 +338,27 @@ html {
     background-size: cover;
     color: white;
     box-shadow: 0 4px 12px rgba(15,23,42,.07);
+}
+
+.vd-hero-image {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vd-hero-overlay {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(9, 16, 39, .96), rgba(9, 16, 39, .65));
+}
+
+.vd-hero > :not(.vd-hero-image):not(.vd-hero-overlay) {
+    position: relative;
+    z-index: 2;
 }
 
 .vd-hero-top,
@@ -1353,7 +484,7 @@ html {
 
 .vd-info-deadline .vd-info-icon {
     background: #fff0f2;
-    color: #e64768;
+    color: #b91c1c;
 }
 
 .vd-info-item div {
@@ -1363,7 +494,7 @@ html {
 .vd-info-item small {
     display: block;
     margin-bottom: 4px;
-    color: #8b9ab2;
+    color: #667085;
     font-size: 8px;
     font-weight: 800;
     letter-spacing: .5px;
@@ -1379,7 +510,7 @@ html {
 
 .vd-info-item p {
     margin: 4px 0 0;
-    color: #71819c;
+    color: #667085;
     font-size: 10px;
 }
 
@@ -1436,7 +567,7 @@ html {
 
 .vd-section-heading p {
     margin: 6px 0 0;
-    color: #71819c;
+    color: #667085;
     font-size: 10px;
     line-height: 1.6;
 }
@@ -1447,7 +578,7 @@ html {
     border: 1px solid #a7f3d0;
     border-radius: 20px;
     background: #f0fdf4;
-    color: #059669;
+    color: #047857;
     font-size: 9px;
     font-weight: 700;
 }
@@ -1512,7 +643,7 @@ html {
 
 .vd-position-meta {
     gap: 8px 14px;
-    color: #71819c;
+    color: #667085;
     font-size: 10px;
 }
 
@@ -1573,7 +704,7 @@ html {
 .vd-check-list li::before {
     position: absolute;
     left: 0;
-    color: #10b981;
+    color: #047857;
     content: "✓";
     font-weight: 800;
 }
@@ -1609,7 +740,7 @@ html {
 .vd-selected-position small,
 .vd-selected-position p {
     margin: 0;
-    color: #8b9ab2;
+    color: #667085;
     font-size: 10px;
 }
 
@@ -1638,7 +769,7 @@ html {
 
 .vd-register-note {
     margin: 12px 0 0;
-    color: #8b9ab2;
+    color: #667085;
     font-size: 10px;
     line-height: 1.6;
     text-align: center;
@@ -1653,7 +784,7 @@ html {
 
 .vd-organizer-card .vd-muted,
 .vd-muted {
-    color: #8b9ab2;
+    color: #667085;
     font-size: 10px;
 }
 
@@ -1707,7 +838,7 @@ html {
     padding: 22px;
     border-top: 1px solid #e2e8f0;
     background: white;
-    color: #8b9ab2;
+    color: #667085;
     font-size: 10px;
     text-align: center;
 }
@@ -1906,647 +1037,6 @@ button.vd-select-position {
     border: 1px solid #fecaca;
     background: #fef2f2;
     color: #b91c1c;
-}
-
-/* ========================================
-   SEAMLESS INFINITE MARQUEE
-======================================== */
-
-.lp-marquee {
-    width: 100%;
-    overflow: hidden;
-    position: relative;
-}
-
-.lp-marquee-track {
-    display: flex;
-    width: max-content;
-    flex-wrap: nowrap;
-    animation: lp-marquee-scroll 35s linear infinite;
-    will-change: transform;
-}
-
-.lp-marquee-group {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 16px;
-    padding-right: 16px;
-}
-
-.lp-marquee-item {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-/* Animasi tanpa jeda */
-@keyframes lp-marquee-scroll {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-/* Berhenti sementara ketika diarahkan mouse */
-.lp-marquee:hover .lp-marquee-track {
-    animation-play-state: paused;
-}
-
-/* Aksesibilitas */
-@media (prefers-reduced-motion: reduce) {
-    .lp-marquee-track {
-        animation: none;
-    }
-}
-
-/* ---- 3. Hero Section Enhancements ---- */
-.vola-hero-visual {
-    position: relative;
-    transform: rotate(-3deg);
-    transition: transform 0.4s ease;
-}
-
-.vola-hero-visual:hover {
-    transform: rotate(0deg) scale(1.02);
-}
-
-.vola-hero-deco-circle {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.vola-hero-deco-star {
-    position: absolute;
-    pointer-events: none;
-    font-size: 22px;
-    animation: volaBounce 2.5s ease-in-out infinite;
-}
-
-.vola-floating-badge {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.12);
-    font-size: 11px;
-    font-weight: 700;
-    color: #2d2f4a;
-    white-space: nowrap;
-    z-index: 10;
-}
-
-/* ---- 4. Recruitment Section ---- */
-.vola-recruit-section {
-    padding: 72px 0;
-    background: #f8f7ff;
-    border-bottom: 1px solid #e8e5ff;
-}
-
-.vola-recruit-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-top: 40px;
-}
-
-.vola-recruit-card {
-    padding: 32px;
-    border-radius: 20px;
-    border: 1px solid transparent;
-    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
-}
-
-.vola-recruit-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 40px rgba(0,0,0,.1);
-}
-
-.vola-recruit-card.card-volunteer {
-    background: linear-gradient(135deg, #EEF8FF 0%, #DBEAFE 100%);
-    border-color: #BFDBFE;
-}
-
-.vola-recruit-card.card-volunteer:hover {
-    border-color: #0284C7;
-}
-
-.vola-recruit-card.card-eo {
-    background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-    border-color: #FDE68A;
-}
-
-.vola-recruit-card.card-eo:hover {
-    border-color: #FACC15;
-}
-
-.vola-recruit-card-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    margin-bottom: 20px;
-}
-
-.card-volunteer .vola-recruit-card-icon {
-    background: rgba(2, 132, 199, .12);
-}
-
-.card-eo .vola-recruit-card-icon {
-    background: rgba(250, 204, 21, .2);
-}
-
-.vola-recruit-card h3 {
-    font-size: 20px;
-    font-weight: 800;
-    margin: 0 0 8px;
-    color: #1e2140;
-}
-
-.vola-recruit-card p {
-    font-size: 13px;
-    color: #6b7280;
-    margin: 0 0 20px;
-    line-height: 1.7;
-}
-
-.vola-recruit-features {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 24px;
-    display: grid;
-    gap: 10px;
-}
-
-.vola-recruit-features li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
-}
-
-.vola-recruit-features li::before {
-    content: '';
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 11px;
-}
-
-.card-volunteer .vola-recruit-features li::before {
-    content: '✓';
-    background: #0284C7;
-    color: white;
-}
-
-.card-eo .vola-recruit-features li::before {
-    content: '✓';
-    background: #FACC15;
-    color: #1e2140;
-}
-
-.vola-recruit-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 22px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 700;
-    transition: transform 0.2s, box-shadow 0.2s;
-    text-decoration: none;
-}
-
-.vola-recruit-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0,0,0,.12);
-}
-
-.vola-recruit-btn.btn-volunteer {
-    background: #0284C7;
-    color: white !important;
-}
-
-.vola-recruit-btn.btn-eo {
-    background: #FACC15;
-    color: #1e2140 !important;
-}
-
-@media (max-width: 768px) {
-    .vola-recruit-grid { grid-template-columns: 1fr; }
-}
-
-/* ---- 5. Insights Section ---- */
-.vola-insights-section {
-    padding: 72px 0;
-    background: #FAFBFF;
-}
-
-.vola-insights-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-    margin-top: 40px;
-}
-
-.vola-insight-card {
-    background: white;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid #e8e5ff;
-    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
-}
-
-.vola-insight-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 16px 40px rgba(99,102,241,.1);
-    border-color: #6366F1;
-}
-
-.vola-insight-img {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-}
-
-.vola-insight-body {
-    padding: 20px;
-}
-
-.vola-insight-tag {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 700;
-    margin-bottom: 10px;
-    background: #EEF2FF;
-    color: #6366F1;
-}
-
-.vola-insight-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #1e2140;
-    margin: 0 0 8px;
-    line-height: 1.5;
-}
-
-.vola-insight-desc {
-    font-size: 12px;
-    color: #6b7280;
-    line-height: 1.7;
-    margin: 0 0 14px;
-}
-
-.vola-insight-link {
-    font-size: 12px;
-    font-weight: 700;
-    color: #6366F1;
-    text-decoration: none;
-}
-
-.vola-insight-link:hover { text-decoration: underline; }
-
-@media (max-width: 768px) {
-    .vola-insights-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 1024px) and (min-width: 769px) {
-    .vola-insights-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* ---- 6. Testimonials Section ---- */
-.vola-testimonials-section {
-    padding: 72px 0;
-    background: white;
-    border-top: 1px solid #e8e5ff;
-}
-
-.vola-testimonials-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-top: 40px;
-}
-
-.vola-testimonial-card {
-    padding: 28px;
-    background: white;
-    border: 1px solid #e8e5ff;
-    border-radius: 20px;
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.vola-testimonial-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(99,102,241,.08);
-}
-
-.vola-testimonial-stars {
-    display: flex;
-    gap: 2px;
-    margin-bottom: 14px;
-    color: #FACC15;
-    font-size: 16px;
-}
-
-.vola-testimonial-text {
-    font-size: 14px;
-    line-height: 1.8;
-    color: #374151;
-    margin: 0 0 20px;
-    font-style: italic;
-}
-
-.vola-testimonial-user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.vola-testimonial-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    font-weight: 800;
-    color: white;
-    flex-shrink: 0;
-}
-
-.vola-testimonial-name {
-    font-size: 14px;
-    font-weight: 700;
-    color: #1e2140;
-    margin: 0 0 2px;
-}
-
-.vola-testimonial-role {
-    font-size: 11px;
-    color: #9094ae;
-    margin: 0;
-}
-
-@media (max-width: 768px) {
-    .vola-testimonials-grid { grid-template-columns: 1fr; }
-}
-
-/* ---- 7. CTA Banner Upgrade ---- */
-.vola-cta-new {
-    padding: 72px 0;
-    background: #f8f7ff;
-}
-
-.vola-cta-banner {
-    position: relative;
-    overflow: hidden;
-    padding: 60px 48px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #0284C7 0%, #6366F1 50%, #4F46E5 100%);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-}
-
-.vola-cta-banner::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
-    pointer-events: none;
-}
-
-.vola-cta-banner-content {
-    position: relative;
-    z-index: 1;
-    max-width: 600px;
-}
-
-.vola-cta-banner-label {
-    display: inline-block;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.15);
-    color: white;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin-bottom: 16px;
-}
-
-.vola-cta-banner h2 {
-    font-size: clamp(24px, 3vw, 36px);
-    font-weight: 800;
-    line-height: 1.25;
-    margin: 0 0 12px;
-    letter-spacing: -0.5px;
-}
-
-.vola-cta-banner p {
-    font-size: 14px;
-    color: rgba(255,255,255,0.85);
-    line-height: 1.7;
-    margin: 0;
-}
-
-.vola-cta-banner-btn {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 28px;
-    background: #FACC15;
-    color: #1e2140 !important;
-    border-radius: 14px;
-    font-size: 14px;
-    font-weight: 800;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: transform 0.2s, box-shadow 0.2s;
-    text-decoration: none;
-}
-
-.vola-cta-banner-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px rgba(250,204,21,.4);
-}
-
-@media (max-width: 768px) {
-    .vola-cta-banner {
-        flex-direction: column;
-        padding: 36px 28px;
-    }
-    .vola-cta-banner-btn { width: 100%; justify-content: center; }
-}
-
-/* ---- 8. Footer Upgrade ---- */
-.vola-footer-new {
-    background: #0f1123;
-    color: white;
-    padding: 60px 0 24px;
-}
-
-.vola-footer-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 40px;
-    padding-bottom: 40px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-
-.vola-footer-brand .vola-brand-name {
-    font-size: 28px;
-    font-weight: 900;
-    letter-spacing: -1.5px;
-    margin-bottom: 12px;
-}
-
-.vola-footer-brand .vola-brand-name span {
-    color: #6366F1;
-}
-
-.vola-footer-brand p {
-    font-size: 13px;
-    color: rgba(255,255,255,0.55);
-    line-height: 1.7;
-    margin: 0 0 20px;
-    max-width: 260px;
-}
-
-.vola-footer-socials {
-    display: flex;
-    gap: 10px;
-}
-
-.vola-footer-social-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.08);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255,255,255,0.7);
-    font-size: 15px;
-    transition: background 0.2s, color 0.2s;
-    text-decoration: none;
-}
-
-.vola-footer-social-btn:hover {
-    background: #6366F1;
-    color: white;
-}
-
-.vola-footer-nav h4 {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: white;
-    margin: 0 0 16px;
-    text-transform: uppercase;
-}
-
-.vola-footer-nav ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 10px;
-}
-
-.vola-footer-nav ul li a {
-    font-size: 13px;
-    color: rgba(255,255,255,0.55);
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.vola-footer-nav ul li a:hover { color: white; }
-
-.vola-footer-bottom {
-    padding-top: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    font-size: 12px;
-    color: rgba(255,255,255,0.4);
-}
-
-@media (max-width: 768px) {
-    .vola-footer-grid { grid-template-columns: 1fr 1fr; }
-    .vola-footer-brand { grid-column: 1 / -1; }
-}
-
-@media (max-width: 480px) {
-    .vola-footer-grid { grid-template-columns: 1fr; }
-    .vola-footer-bottom { flex-direction: column; text-align: center; }
-}
-
-/* ---- 9. Scroll Reveal Animation ---- */
-.vola-reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
-}
-
-.vola-reveal.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.vola-reveal-delay-1 { transition-delay: 0.1s; }
-.vola-reveal-delay-2 { transition-delay: 0.2s; }
-.vola-reveal-delay-3 { transition-delay: 0.3s; }
-
-@media (prefers-reduced-motion: reduce) {
-    .vola-reveal { opacity: 1; transform: none; transition: none; }
-}
-
-/* ---- 10. Active Navigation Underline ---- */
-.vola-nav-links a {
-    position: relative;
-    padding-bottom: 3px;
-}
-
-.vola-nav-links a::after {
-    content: '';
-    position: absolute;
-    bottom: -3px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: #6366F1;
-    border-radius: 2px;
-    transition: width 0.25s ease;
-}
-
-.vola-nav-links a:hover::after,
-.vola-nav-links a.is-active::after {
-    width: 100%;
 }
 
 /* =========================================

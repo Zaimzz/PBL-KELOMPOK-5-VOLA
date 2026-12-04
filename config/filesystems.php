@@ -49,6 +49,9 @@ return [
             'use_path_style_endpoint' => true,
             'throw' => false,
             'report' => false,
+            'options' => [
+                'CacheControl' => 'public, max-age=31536000, immutable',
+            ],
             // Nonaktifkan SSL verify di local dev (Windows cURL tidak punya CA bundle lengkap).
             // Di production (APP_ENV=production) SSL tetap diverifikasi.
             'http' => [

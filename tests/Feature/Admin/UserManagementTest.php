@@ -62,6 +62,24 @@ class UserManagementTest extends TestCase
         $response->assertSee('Total Pengguna');
         $response->assertSee('Crew Aktif');
         $response->assertSee('Event Organizer');
+        $response->assertViewHas('stats', [
+            'total_users' => 2,
+            'active_volunteers' => 1,
+            'total_eos' => 1,
+            'suspended_users' => 0,
+        ]);
+    }
+
+    public function test_admin_users_page_renders_external_avatar_urls_without_storage_prefix(): void
+    {
+        $avatarUrl = 'https://lh3.googleusercontent.com/a/test-avatar';
+        $this->volunteerUser->update(['avatar_path' => $avatarUrl]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.users.index'));
+
+        $response->assertOk();
+        $response->assertSee($avatarUrl);
+        $response->assertDontSee('/storage/https://lh3.googleusercontent.com/', false);
     }
 
     public function test_non_admin_cannot_access_users_index(): void
@@ -119,6 +137,22 @@ class UserManagementTest extends TestCase
                 ],
             ],
         ]);
+    }
+
+    public function test_user_detail_renders_external_avatar_and_document_urls(): void
+    {
+        $avatarUrl = 'https://lh3.googleusercontent.com/a/test-avatar';
+        $this->volunteerUser->update(['avatar_path' => $avatarUrl]);
+        $this->volunteerUser->volunteerProfile->update([
+            'cv_path' => 'https://example.com/documents/cv-budi.pdf',
+        ]);
+
+        $response = $this->actingAs($this->admin)->getJson(route('admin.users.show', $this->volunteerUser));
+
+        $response->assertOk();
+        $response->assertJsonPath('data.avatar_url', $avatarUrl);
+        $response->assertJsonPath('data.details.cv_url', 'https://example.com/documents/cv-budi.pdf');
+        $response->assertDontSee('/storage/https://', false);
     }
 
     public function test_admin_can_toggle_user_status(): void

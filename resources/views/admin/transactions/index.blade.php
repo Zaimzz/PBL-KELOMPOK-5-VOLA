@@ -76,7 +76,7 @@
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="text-xs font-semibold text-gray-500">Total Volume Pembayaran</span>
-                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">{{ $stats['total_volume_formatted'] }}</h3>
+                        <h2 class="text-2xl font-extrabold text-gray-900 mt-1">{{ $stats['total_volume_formatted'] }}</h2>
                         <p class="text-xs text-emerald-600 font-semibold flex items-center gap-1 mt-2">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
@@ -97,7 +97,7 @@
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="text-xs font-semibold text-gray-500">Transaksi Berhasil</span>
-                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">{{ $stats['successful_count'] }} <span class="text-sm font-normal text-gray-500">Invoice</span></h3>
+                        <h2 class="text-2xl font-extrabold text-gray-900 mt-1">{{ $stats['successful_count'] }} <span class="text-sm font-normal text-gray-500">Invoice</span></h2>
                         <p class="text-xs text-gray-500 font-medium mt-2">
                             Tingkat keberhasilan pembayaran <span class="font-bold text-gray-700">{{ $stats['success_rate'] }}</span>
                         </p>
@@ -115,7 +115,7 @@
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="text-xs font-semibold text-gray-500">Menunggu Pembayaran</span>
-                        <h3 class="text-2xl font-extrabold text-gray-900 mt-1">{{ $stats['pending_count'] }} <span class="text-sm font-normal text-gray-500">Invoice</span></h3>
+                        <h2 class="text-2xl font-extrabold text-gray-900 mt-1">{{ $stats['pending_count'] }} <span class="text-sm font-normal text-gray-500">Invoice</span></h2>
                         <p class="text-xs text-amber-600 font-semibold flex items-center gap-1 mt-2">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>

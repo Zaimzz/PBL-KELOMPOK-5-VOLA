@@ -111,7 +111,7 @@
                          <span class="inline-flex items-center px-3 py-1.5 text-xs font-bold rounded-full shadow-lg"
                                :class="event.status_badge_type === 'warning' 
                                    ? 'bg-orange-500 text-white' 
-                                   : 'bg-emerald-500 text-white'">
+                                   : 'bg-emerald-700 text-white'">
                              <span x-text="event.status"></span>
                          </span>
                      </div>

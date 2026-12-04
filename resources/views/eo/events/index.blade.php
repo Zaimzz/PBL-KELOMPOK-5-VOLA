@@ -71,9 +71,16 @@
                         {{-- Poster --}}
                         <div class="w-32 sm:w-48 shrink-0 bg-gray-100 rounded-l-xl overflow-hidden min-h-[120px]">
                             @if ($event->poster_path)
-                                <img src="{{ $event->poster_url }}"
+                                <img src="{{ $event->poster_thumb_url }}"
+                                     @if ($event->poster_srcset)
+                                         srcset="{{ $event->poster_srcset }}"
+                                         sizes="(min-width: 640px) 192px, 128px"
+                                     @endif
                                      alt="Poster {{ $event->title }}"
-                                     loading="lazy"
+                                     width="400" height="300"
+                                     loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                     fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"
+                                     decoding="async"
                                      onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
                                      class="w-full h-full object-cover">
                             @else
@@ -98,7 +105,7 @@
                                 </div>
 
                                 {{-- Title --}}
-                                <h3 class="font-semibold text-gray-900 text-base sm:text-lg truncate">{{ $event->title }}</h3>
+                                <h2 class="font-semibold text-gray-900 text-base sm:text-lg truncate">{{ $event->title }}</h2>
 
                                 {{-- Meta info --}}
                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm text-gray-500">
@@ -195,7 +202,7 @@
                                         @csrf
                                         <button type="submit"
                                                 onclick="return confirm('Tutup pendaftaran event ini? Pendaftar baru tidak akan bisa melamar.')"
-                                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition-colors">
+                                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-700 text-white text-sm font-medium rounded-lg hover:bg-amber-800 transition-colors">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                             </svg>
