@@ -14,7 +14,7 @@
     <title>{{ $title ?? 'Vola' }} — Admin</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
     <style>
         [x-cloak] {
@@ -216,7 +216,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="antialiased bg-gray-50 text-gray-900 font-sans overscroll-none" x-data="adminNavbar({{ $adminUnreadInitial }})" :class="{ 'overflow-hidden': sidebarOpen || logoutModalOpen }">
+<body class="antialiased bg-gray-50 text-gray-900 font-sans overscroll-none overflow-x-clip" x-data="adminNavbar({{ $adminUnreadInitial }})" :class="{ 'overflow-hidden': sidebarOpen || logoutModalOpen }">
 
     <!-- Subtle Top Loading Bar -->
     <div id="admin-top-progress" class="fixed top-0 left-0 h-0.5 bg-gradient-to-r from-brand-600 via-indigo-500 to-[#4F46E5] z-[99999] transition-all duration-300 pointer-events-none opacity-0 w-0"></div>
@@ -233,7 +233,7 @@
             <!-- Logo -->
             <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
                 <a href="{{ route('home') }}" class="flex items-center gap-2">
-                    <span class="text-xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
+                    <x-vola-logo />
                     <span class="text-xs text-indigo-700 font-semibold bg-indigo-50 px-2.5 py-0.5 rounded-full">Admin</span>
                 </a>
             </div>
@@ -420,7 +420,7 @@
                             x-transition:leave="transition ease-in duration-100"
                             x-transition:leave-start="transform opacity-100 scale-100"
                             x-transition:leave-end="transform opacity-0 scale-95"
-                            class="absolute left-0 mt-2 w-full sm:w-[480px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 max-h-[460px] flex flex-col"
+                            class="fixed inset-x-4 top-[4.5rem] max-h-[calc(100dvh-5.5rem)] sm:absolute sm:inset-x-auto sm:top-auto sm:left-0 sm:mt-2 sm:w-[480px] sm:max-h-[460px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 flex flex-col"
                             x-cloak>
 
                             <!-- Search Result Header -->
@@ -512,11 +512,11 @@
                             x-transition:leave="transition ease-in duration-100"
                             x-transition:leave-start="transform opacity-100 scale-100"
                             x-transition:leave-end="transform opacity-0 scale-95"
-                            class="absolute right-0 mt-3 w-80 sm:w-96 md:w-[420px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 flex flex-col"
+                            class="fixed inset-x-4 top-[4.5rem] max-h-[calc(100dvh-5.5rem)] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-3 sm:w-96 md:w-[420px] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 flex flex-col"
                             x-cloak>
 
                             <!-- Dropdown Header -->
-                            <div class="px-5 pt-4 pb-3 flex items-center justify-between">
+                            <div class="px-4 sm:px-5 pt-4 pb-3 flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2">
                                     <h3 class="font-bold text-gray-900 text-base tracking-tight">Notifikasi</h3>
                                     <span x-show="unreadCount > 0"
@@ -678,7 +678,7 @@
                             x-transition:leave="transition ease-in duration-75"
                             x-transition:leave-start="transform opacity-100 scale-100"
                             x-transition:leave-end="transform opacity-0 scale-95"
-                            class="absolute right-0 mt-2 w-48 rounded-xl shadow-xl bg-white border border-gray-100 p-1.5 z-50"
+                            class="absolute right-0 mt-2 w-48 max-w-[calc(100vw-2rem)] rounded-xl shadow-xl bg-white border border-gray-100 p-1.5 z-50"
                             x-cloak>
                             <button type="button"
                                 x-on:click="logoutModalOpen = true; profileOpen = false"
@@ -727,7 +727,7 @@
             <footer class="shrink-0 mt-auto pt-5 pb-6 px-4 sm:px-6 lg:px-8 border-t border-gray-200/70 text-xs text-gray-400">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 text-center sm:text-left">
-                        <span class="font-bold text-gray-600">VOLA<span class="text-brand-600">.</span></span>
+                        <span class="font-bold text-slate-900">VOLA<span class="text-[#4F46E5]">.</span></span>
                         <span>&copy; {{ date('Y') }} Platform Manajemen & Rekrutmen Crew Indonesia.</span>
                     </div>
                     <div class="text-gray-400">

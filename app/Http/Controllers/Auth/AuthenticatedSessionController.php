@@ -28,27 +28,39 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        $guardName = $request->guardName();
+
         $request->session()->regenerate();
 
-        $user = Auth::user();
+        $user = Auth::guard($guardName)->user();
 
         if ($user->role === UserRole::Admin) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            Auth::guard($guardName)->logout();
 
             return redirect()->route('login')->withErrors(['email' => 'Email atau kata sandi tidak valid.']);
         }
 
         $remember = $request->boolean('remember');
-        $request->session()->put('auth_remember', $remember);
+        $request->session()->put("auth_remember_{$guardName}", $remember);
 
-        if ($remember) {
-            Cookie::queue('vola_remember', '1', 525600 * 5, '/', null, null, false, false, 'Lax');
-            Cookie::queue(Cookie::forget('vola_session_active'));
+        if ($guardName === 'web') {
+            $request->session()->put('auth_remember', $remember);
+
+            if ($remember) {
+                Cookie::queue('vola_remember', '1', 525600 * 5, '/', null, null, false, false, 'Lax');
+                Cookie::queue(Cookie::forget('vola_session_active'));
+            } else {
+                Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
+                Cookie::queue(Cookie::forget('vola_remember'));
+            }
         } else {
-            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
-            Cookie::queue(Cookie::forget('vola_remember'));
+            if ($remember) {
+                Cookie::queue('vola_remember_eo', '1', 525600 * 5, '/', null, null, false, false, 'Lax');
+                Cookie::queue(Cookie::forget('vola_session_active_eo'));
+            } else {
+                Cookie::queue('vola_session_active_eo', '1', 0, '/', null, null, false, false, 'Lax');
+                Cookie::queue(Cookie::forget('vola_remember_eo'));
+            }
         }
 
         $dashboardRoute = match ($user->role) {
@@ -60,19 +72,61 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Destroy an authenticated session.
+     * Destroy an authenticated Crew (or fallback web/eo) session.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        if (Auth::guard('web')->check()) {
+            Auth::guard('web')->logout();
+            $request->session()->forget(['auth_remember_web', 'auth_remember']);
 
-        $request->session()->invalidate();
+            Cookie::queue(Cookie::forget('vola_remember'));
+            Cookie::queue(Cookie::forget('vola_session_active'));
+        } elseif (Auth::guard('eo')->check()) {
+            Auth::guard('eo')->logout();
+            $request->session()->forget('auth_remember_eo');
 
-        $request->session()->regenerateToken();
+            Cookie::queue(Cookie::forget('vola_remember_eo'));
+            Cookie::queue(Cookie::forget('vola_session_active_eo'));
+        }
 
-        Cookie::queue(Cookie::forget('vola_remember'));
-        Cookie::queue(Cookie::forget('vola_session_active'));
+        if ($this->noGuardsAuthenticated()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect('/');
+    }
+
+    /**
+     * Destroy an authenticated Event Organizer session without affecting other role tabs.
+     */
+    public function destroyEo(Request $request): RedirectResponse
+    {
+        Auth::guard('eo')->logout();
+
+        if (Auth::guard('web')->user()?->role === UserRole::Eo) {
+            Auth::guard('web')->logout();
+            $request->session()->forget(['auth_remember_web', 'auth_remember']);
+        }
+
+        $request->session()->forget('auth_remember_eo');
+
+        Cookie::queue(Cookie::forget('vola_remember_eo'));
+        Cookie::queue(Cookie::forget('vola_session_active_eo'));
+
+        if ($this->noGuardsAuthenticated()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return redirect('/');
+    }
+
+    private function noGuardsAuthenticated(): bool
+    {
+        return ! Auth::guard('web')->check()
+            && ! Auth::guard('eo')->check()
+            && ! Auth::guard('admin')->check();
     }
 }

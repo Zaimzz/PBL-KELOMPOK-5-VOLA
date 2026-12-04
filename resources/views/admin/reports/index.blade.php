@@ -121,10 +121,10 @@
                             <th class="py-4 px-5 sm:px-6 w-[14%] whitespace-nowrap">ID Laporan</th>
                             <th class="py-4 px-5 w-[16%] whitespace-nowrap">Pelapor</th>
                             <th class="py-4 px-5 w-[16%] whitespace-nowrap">Terlapor</th>
-                            <th class="py-4 px-5 w-[18%] whitespace-nowrap">Alasan Laporan</th>
-                            <th class="py-4 px-6 w-[12%] text-center whitespace-nowrap">Bukti</th>
-                            <th class="py-4 px-6 w-[11%] text-center whitespace-nowrap">Status</th>
-                            <th class="py-4 px-6 sm:px-7 w-[13%] text-center whitespace-nowrap">Aksi</th>
+                            <th class="py-4 px-5 w-[17%] whitespace-nowrap">Alasan Laporan</th>
+                            <th class="py-4 px-5 w-[12%] text-center whitespace-nowrap">Bukti</th>
+                            <th class="py-4 px-3 w-[12%] text-center whitespace-nowrap">Status</th>
+                            <th class="py-4 px-3 w-[13%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-sm">
@@ -222,20 +222,22 @@
                                 </td>
 
                                 <!-- Status Badge -->
-                                <td class="py-4 px-6 text-center whitespace-nowrap">
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border {{ $statusBadgeClass }}">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $statusDotClass }} shrink-0"></span>
-                                        {{ $statusLabel }}
-                                    </span>
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
+                                    <div class="flex items-center justify-center">
+                                        <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border {{ $statusBadgeClass }}">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $statusDotClass }} shrink-0"></span>
+                                            {{ $statusLabel }}
+                                        </span>
+                                    </div>
                                 </td>
 
                                 <!-- Tindakan Admin -->
-                                <td class="py-4 px-6 sm:px-7 text-center whitespace-nowrap">
+                                <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         @if($isPending)
                                             <button type="button"
                                                     @click="openReportModal({{ $report->id }}, 'action')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                                                 </svg>
@@ -244,7 +246,7 @@
                                         @else
                                             <button type="button"
                                                     @click="openReportModal({{ $report->id }}, 'detail')"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -488,7 +490,7 @@
                                                             <!-- 1. Beri Peringatan -->
                                                             <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all"
                                                                    :class="selectedAction === 'warning' ? 'bg-amber-50/80 border-amber-400 ring-1 ring-amber-300' : 'bg-gray-50 hover:bg-gray-100/80 border-gray-200'">
-                                                                <input type="radio" name="action" value="warning" x-model="selectedAction" required class="text-amber-600 focus:ring-amber-500 mt-0.5">
+                                                                <input type="radio" name="action" value="warning" x-model="selectedAction" @change="clearValidationError()" required class="text-amber-600 focus:ring-amber-500 mt-0.5">
                                                                 <div class="min-w-0">
                                                                     <span class="text-xs font-bold text-amber-950 block">Beri Peringatan</span>
                                                                     <span class="text-[10px] text-gray-500 block leading-tight mt-0.5">Selesaikan aduan dan kirim peringatan resmi ke akun terlapor</span>
@@ -498,7 +500,7 @@
                                                             <!-- 2. Tangguhkan Akun Terlapor -->
                                                             <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all"
                                                                    :class="selectedAction === 'suspend' ? 'bg-rose-50/80 border-rose-400 ring-1 ring-rose-300' : 'bg-gray-50 hover:bg-gray-100/80 border-gray-200'">
-                                                                <input type="radio" name="action" value="suspend" x-model="selectedAction" required class="text-rose-600 focus:ring-rose-500 mt-0.5">
+                                                                <input type="radio" name="action" value="suspend" x-model="selectedAction" @change="clearValidationError()" required class="text-rose-600 focus:ring-rose-500 mt-0.5">
                                                                 <div class="min-w-0">
                                                                     <span class="text-xs font-bold text-rose-950 block">Tangguhkan Akun Terlapor</span>
                                                                     <span class="text-[10px] text-gray-500 block leading-tight mt-0.5">Selesaikan aduan dan bekukan akses akun terlapor ke seluruh platform</span>
@@ -508,7 +510,7 @@
                                                             <!-- 3. Tolak Laporan -->
                                                             <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all"
                                                                    :class="selectedAction === 'reject' ? 'bg-slate-100 border-slate-400 ring-1 ring-slate-300' : 'bg-gray-50 hover:bg-gray-100/80 border-gray-200'">
-                                                                <input type="radio" name="action" value="reject" x-model="selectedAction" required class="text-gray-600 focus:ring-gray-500 mt-0.5">
+                                                                <input type="radio" name="action" value="reject" x-model="selectedAction" @change="clearValidationError()" required class="text-gray-600 focus:ring-gray-500 mt-0.5">
                                                                 <div class="min-w-0">
                                                                     <span class="text-xs font-bold text-gray-800 block">Tolak Laporan (Aduan Tidak Terbukti / Gugur)</span>
                                                                     <span class="text-[10px] text-gray-500 block leading-tight mt-0.5">Tolak aduan karena bukti tidak memenuhi syarat atau tidak terbukti</span>
@@ -659,6 +661,17 @@
                 adminNotes: '',
                 hasError: false,
                 errorMessage: '',
+
+                init() {
+                    this.$watch('selectedAction', () => {
+                        this.clearValidationError();
+                    });
+                },
+
+                clearValidationError() {
+                    this.hasError = false;
+                    this.errorMessage = '';
+                },
 
                 openReportModal(reportId, mode = 'action') {
                     this.currentReportId = reportId;

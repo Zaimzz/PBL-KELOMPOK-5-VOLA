@@ -6,7 +6,7 @@
     <title>Laporan Rekapitulasi Transaksi {{ $monthLabel }} — VOLA</title>
     
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -38,7 +38,7 @@
         
         <div class="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-5 mb-5">
             <div class="mb-4 sm:mb-0">
-                <div class="text-2xl font-bold text-slate-900 tracking-tight leading-none">VOLA<span class="text-brand-600">.</span></div>
+                <x-vola-logo />
                 <p class="mt-1 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Portal Keuangan Platform</p>
             </div>
             <div class="sm:text-right">
@@ -86,9 +86,16 @@
                             </td>
                             <td class="py-3 px-4 text-slate-600">{{ $tx->created_at->translatedFormat('d M Y') }}</td>
                             <td class="py-3 px-4 text-slate-600">{{ strtoupper($tx->payment_type ?: 'Midtrans') }}</td>
+                            @php
+                                $txStatusBadge = match ($tx->status->value) {
+                                    'paid' => ['label' => 'LUNAS', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                                    'pending' => ['label' => 'MENUNGGU', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                                    default => ['label' => 'DIBATALKAN', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                                };
+                            @endphp
                             <td class="py-3 px-4 text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $tx->status->value === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
-                                    {{ $tx->status->value === 'paid' ? 'LUNAS' : 'MENUNGGU' }}
+                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $txStatusBadge['class'] }}">
+                                    {{ $txStatusBadge['label'] }}
                                 </span>
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-slate-900">

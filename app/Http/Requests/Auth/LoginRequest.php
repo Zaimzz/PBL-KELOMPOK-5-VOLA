@@ -72,6 +72,14 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Resolve the authentication guard based on selected login role.
+     */
+    public function guardName(): string
+    {
+        return ($this->role ?: 'volunteer') === 'eo' ? 'eo' : 'web';
+    }
+
+    /**
      * Attempt to authenticate the request's credentials.
      *
      * @throws ValidationException
@@ -81,11 +89,15 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $invalidCredentialsMessage = 'Email atau kata sandi tidak valid.';
+        $selectedRole = $this->role ?: 'volunteer';
+        $guardName = $this->guardName();
+        $guard = Auth::guard($guardName);
+        $provider = $guard->getProvider();
+        $credentials = $this->only('email', 'password');
 
-        if (! Auth::attempt(
-            $this->only('email', 'password'),
-            $this->boolean('remember')
-        )) {
+        $user = $provider->retrieveByCredentials($credentials);
+
+        if (! $user || ! $provider->validateCredentials($user, $credentials)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -93,12 +105,9 @@ class LoginRequest extends FormRequest
                 'password' => $invalidCredentialsMessage,
             ]);
         }
-
-        $user = Auth::user();
 
         // Admin tidak diperbolehkan masuk melalui halaman login Crew/EO.
         if ($user->role === UserRole::Admin) {
-            Auth::logout();
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -107,11 +116,8 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        $selectedRole = $this->role ?: 'volunteer';
-
         // Kredensial benar, tetapi role yang dipilih tidak sesuai.
         if ($user->role->value !== $selectedRole) {
-            Auth::logout();
             RateLimiter::clear($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -121,13 +127,15 @@ class LoginRequest extends FormRequest
 
         // Akun yang ditangguhkan tidak boleh melanjutkan login.
         if ($user->status === UserStatus::Suspended) {
-            Auth::logout();
             RateLimiter::clear($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'auth' => 'Akun ini ditangguhkan. Silakan hubungi administrator untuk informasi lebih lanjut.',
             ]);
         }
+
+        $guard->login($user, $this->boolean('remember'));
+        Auth::shouldUse($guardName);
 
         // Login berhasil, hapus hitungan percobaan login.
         RateLimiter::clear($this->throttleKey());

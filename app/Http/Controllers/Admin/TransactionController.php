@@ -163,9 +163,7 @@ class TransactionController extends Controller
         $statusLabel = match ($statusValue) {
             'paid' => 'Lunas',
             'pending' => 'Menunggu Pembayaran',
-            'failed' => 'Gagal',
-            'expired' => 'Kedaluwarsa',
-            'cancelled' => 'Dibatalkan',
+            'failed', 'expired', 'cancelled' => 'Dibatalkan',
             default => ucfirst($statusValue),
         };
 
@@ -275,6 +273,9 @@ class TransactionController extends Controller
             } elseif ($status === 'menunggu' || $status === 'pending') {
                 $query->where('status', PaymentStatus::Pending);
                 $fileSuffix .= '-Menunggu';
+            } elseif ($status === 'dibatalkan' || $status === 'failed' || $status === 'cancelled' || $status === 'expired' || $status === 'gagal') {
+                $query->whereIn('status', [PaymentStatus::Failed, PaymentStatus::Cancelled, PaymentStatus::Expired]);
+                $fileSuffix .= '-Dibatalkan';
             } else {
                 $query->where('status', $status);
                 $fileSuffix .= '-'.ucfirst($status);
@@ -347,6 +348,9 @@ class TransactionController extends Controller
             } elseif ($status === 'menunggu' || $status === 'pending') {
                 $query->where('status', PaymentStatus::Pending);
                 $fileSuffix .= '-Menunggu';
+            } elseif ($status === 'dibatalkan' || $status === 'failed' || $status === 'cancelled' || $status === 'expired' || $status === 'gagal') {
+                $query->whereIn('status', [PaymentStatus::Failed, PaymentStatus::Cancelled, PaymentStatus::Expired]);
+                $fileSuffix .= '-Dibatalkan';
             } else {
                 $query->where('status', $status);
                 $fileSuffix .= '-'.ucfirst($status);

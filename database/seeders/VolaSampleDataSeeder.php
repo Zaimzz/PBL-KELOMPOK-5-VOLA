@@ -36,7 +36,7 @@ class VolaSampleDataSeeder extends Seeder
         // 1. Ambil data master kategori dan admin (sudah disiapkan oleh seeder pendahulu)
         $categories = EventCategory::all();
         $admin = User::where('role', UserRole::Admin)->first()
-            ?? User::where('email', 'admin@vola.test')->first();
+            ?? User::where('email', 'admin@vola.id')->first();
 
         // 2. Buat Data Relawan (Crew / Volunteer) Realistis
         $cities = ['Malang', 'Surabaya', 'Bandung', 'Jakarta Selatan', 'Yogyakarta', 'Semarang', 'Denpasar', 'Surakarta'];

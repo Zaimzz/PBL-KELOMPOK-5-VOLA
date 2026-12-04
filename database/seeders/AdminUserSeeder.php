@@ -15,16 +15,33 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'admin@vola.test'],
-            [
+        $admin = User::where('email', 'admin@vola.id')->first()
+            ?? User::where('email', 'admin@vola.test')
+                ->where('role', UserRole::Admin)
+                ->first();
+
+        if ($admin) {
+            $admin->forceFill([
                 'name' => 'Admin Vola',
-                'email_verified_at' => now(),
+                'email' => 'admin@vola.id',
+                'email_verified_at' => $admin->email_verified_at ?? now(),
                 'password' => Hash::make('password'),
-                'phone' => '081234567890',
+                'phone' => $admin->phone ?? '081234567890',
                 'role' => UserRole::Admin,
                 'status' => UserStatus::Active,
-            ]
-        );
+            ])->save();
+
+            return;
+        }
+
+        User::create([
+            'name' => 'Admin Vola',
+            'email' => 'admin@vola.id',
+            'email_verified_at' => now(),
+            'password' => Hash::make('password'),
+            'phone' => '081234567890',
+            'role' => UserRole::Admin,
+            'status' => UserStatus::Active,
+        ]);
     }
 }

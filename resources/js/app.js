@@ -2,33 +2,44 @@ import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
 
-// Synchronize client storage state with session cookies
+// Synchronize client storage state with per-guard session cookies
 (function syncSessionState() {
-    // When user submits any logout form, clear remembered credentials and session storage
+    const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+    const guardStorageKeys = [
+        { remember: 'vola_remember', session: 'vola_session_active', match: (action) => action.includes('/logout') && !action.includes('/admin/logout') && !action.includes('/eo/logout') },
+        { remember: 'vola_remember_eo', session: 'vola_session_active_eo', match: (action) => action.includes('/eo/logout') },
+        { remember: 'vola_remember_admin', session: 'vola_session_active_admin', match: (action) => action.includes('/admin/logout') },
+    ];
+
+    // When user submits a role logout form, clear only that guard's cookies and storage
     document.addEventListener('submit', (e) => {
         const form = e.target.closest('form');
-        if (form && form.action && form.action.includes('logout')) {
-            localStorage.removeItem('vola_remember');
-            localStorage.removeItem('vola_remember_email');
-            sessionStorage.removeItem('vola_session_active');
-            document.cookie = 'vola_remember=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
-            document.cookie = 'vola_session_active=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        if (!form || !form.action || !form.action.includes('logout')) {
+            return;
         }
+
+        const matchedGuard = guardStorageKeys.find((g) => g.match(form.action)) || guardStorageKeys[0];
+
+        localStorage.removeItem(matchedGuard.remember);
+        localStorage.removeItem('vola_remember_email');
+        sessionStorage.removeItem(matchedGuard.session);
+        document.cookie = `${matchedGuard.remember}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
+        document.cookie = `${matchedGuard.session}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
     });
 
-    const isRemembered = localStorage.getItem('vola_remember') === 'true';
-    const hasSessionCookie = document.cookie
-        .split('; ')
-        .some((cookie) => cookie.trim() === 'vola_session_active=1');
+    const cookies = document.cookie.split('; ').map((cookie) => cookie.trim());
 
-    if (isRemembered) {
-        // Persistent cookie for 'Ingat saya'
-        document.cookie = 'vola_remember=1; path=/; max-age=157680000; SameSite=Lax';
-    } else if (hasSessionCookie || sessionStorage.getItem('vola_session_active') === 'true') {
-        // Session cookie for active browser session (keep sessionStorage synced across tabs)
-        sessionStorage.setItem('vola_session_active', 'true');
-        document.cookie = 'vola_session_active=1; path=/; SameSite=Lax';
-    }
+    guardStorageKeys.forEach(({ remember, session }) => {
+        const isRemembered = localStorage.getItem(remember) === 'true';
+        const hasSessionCookie = cookies.includes(`${session}=1`);
+
+        if (isRemembered) {
+            document.cookie = `${remember}=1; path=/; max-age=157680000; SameSite=Lax${secureAttr}`;
+        } else if (hasSessionCookie || sessionStorage.getItem(session) === 'true') {
+            sessionStorage.setItem(session, 'true');
+            document.cookie = `${session}=1; path=/; SameSite=Lax${secureAttr}`;
+        }
+    });
 })();
 
 Alpine.start();

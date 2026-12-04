@@ -6,7 +6,7 @@
     <title>Invoice #{{ $payment->invoice_number }} — VOLA</title>
     
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -45,15 +45,22 @@
         <!-- Header Kop Dokumen VOLA -->
         <div class="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-5 mb-6">
             <div class="mb-4 sm:mb-0">
-                <div class="text-2xl font-bold text-slate-900 tracking-tight leading-none">VOLA<span class="text-brand-600">.</span></div>
+                <x-vola-logo />
                 <p class="mt-1 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Platform Kolaborasi Crew & Event Indonesia</p>
             </div>
             <div class="sm:text-right">
                 <h1 class="text-lg font-bold text-slate-900 uppercase tracking-tight">INVOICE RESMI</h1>
                 <p class="mt-0.5 text-xs text-slate-500">Nomor Invoice: <strong class="text-slate-900 font-mono">#{{ $payment->invoice_number }}</strong></p>
+                @php
+                    $invoiceStatusBadge = match ($payment->status->value) {
+                        'paid' => ['label' => 'LUNAS', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                        'pending' => ['label' => 'MENUNGGU PEMBAYARAN', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                        default => ['label' => 'DIBATALKAN', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                    };
+                @endphp
                 <div class="mt-2">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $payment->status->value === 'paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
-                        {{ $payment->status->value === 'paid' ? 'LUNAS' : 'MENUNGGU PEMBAYARAN' }}
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $invoiceStatusBadge['class'] }}">
+                        {{ $invoiceStatusBadge['label'] }}
                     </span>
                 </div>
             </div>

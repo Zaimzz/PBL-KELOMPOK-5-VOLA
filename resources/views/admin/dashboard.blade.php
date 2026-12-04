@@ -15,8 +15,8 @@
                     </span>
                     <span>PUSAT KONTROL UTAMA</span>
                 </span>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                    Selamat {{ $greetingTime }}, {{ auth()->user()->name }}</span>! 👋
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    Selamat {{ $greetingTime }}, {{ auth()->user()->name }}! 👋
                 </h1>
                 <p class="text-indigo-100 text-sm mt-1.5 max-w-xl leading-relaxed">
                     Ada <strong class="text-white font-bold">{{ $pendingEoCount }} penyelenggara</strong> baru yang butuh verifikasi dan <strong class="text-white font-bold">{{ $pendingReviewEventCount }} event</strong> menanti kurasi kelayakan hari ini.
