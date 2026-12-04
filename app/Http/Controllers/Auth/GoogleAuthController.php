@@ -106,22 +106,7 @@ class GoogleAuthController extends Controller
                 $user->forceFill(['email_verified_at' => now()])->save();
             }
 
-            Auth::login($user);
-
-            if ($request->hasSession()) {
-                $request->session()->regenerate();
-                $request->session()->put('auth_remember', false);
-            }
-
-            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
-            Cookie::queue(Cookie::forget('vola_remember'));
-
-            $dashboardRoute = match ($user->role) {
-                UserRole::Eo => route('eo.dashboard', absolute: false),
-                default => route('dashboard', absolute: false),
-            };
-
-            return redirect()->intended($dashboardRoute);
+            return $this->loginAuthenticatedUser($request, $user);
         }
 
         // Store Google user info in session for the next step
@@ -190,22 +175,7 @@ class GoogleAuthController extends Controller
                 ]);
             }
 
-            Auth::login($existingUser);
-
-            if ($request->hasSession()) {
-                $request->session()->regenerate();
-                $request->session()->put('auth_remember', false);
-            }
-
-            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
-            Cookie::queue(Cookie::forget('vola_remember'));
-
-            $dashboardRoute = match ($existingUser->role) {
-                UserRole::Eo => route('eo.dashboard', absolute: false),
-                default => route('dashboard', absolute: false),
-            };
-
-            return redirect()->intended($dashboardRoute);
+            return $this->loginAuthenticatedUser($request, $existingUser);
         }
 
         $user = DB::transaction(function () use ($name, $email, $googleId, $googleData, $validated): User {
@@ -235,15 +205,33 @@ class GoogleAuthController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
+        return $this->loginAuthenticatedUser($request, $user);
+    }
+
+    private function loginAuthenticatedUser(Request $request, User $user): RedirectResponse
+    {
+        $guardName = $user->role === UserRole::Eo ? 'eo' : 'web';
+
+        Auth::guard($guardName)->login($user);
+        Auth::shouldUse($guardName);
 
         if ($request->hasSession()) {
             $request->session()->regenerate();
-            $request->session()->put('auth_remember', false);
+            $request->session()->put("auth_remember_{$guardName}", false);
+
+            if ($guardName === 'web') {
+                $request->session()->put('auth_remember', false);
+            }
         }
 
-        Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
-        Cookie::queue(Cookie::forget('vola_remember'));
+        if ($guardName === 'eo') {
+            Cookie::queue('vola_session_active_eo', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue(Cookie::forget('vola_remember_eo'));
+        } else {
+            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue(Cookie::forget('vola_remember'));
+        }
 
         $dashboardRoute = match ($user->role) {
             UserRole::Eo => route('eo.dashboard', absolute: false),

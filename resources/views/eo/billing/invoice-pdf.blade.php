@@ -30,8 +30,8 @@
         }
         .header-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
         .header-table td { vertical-align: top; }
-        .logo { font-size: 26px; font-weight: bold; color: #4f46e5; }
-        .logo span { color: #0f172a; }
+        .logo { font-size: 24px; font-weight: 900; color: #0F172A; letter-spacing: -0.7px; line-height: 1; }
+        .logo-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background-color: #4F46E5; margin-left: 3px; vertical-align: middle; }
         .logo-sub { color: #64748b; font-size: 10px; margin-top: 2px; }
         .invoice-title { text-align: right; }
         .invoice-title h1 { font-size: 20px; margin: 0; color: #0f172a; }
@@ -65,7 +65,7 @@
     <table class="header-table">
         <tr>
             <td>
-                <div class="logo">VOLA<span>.</span></div>
+                <div class="logo">VOLA<span class="logo-dot"></span></div>
                 <div class="logo-sub">Platform Kolaborasi Crew &amp; Event Indonesia</div>
             </td>
             <td class="invoice-title">

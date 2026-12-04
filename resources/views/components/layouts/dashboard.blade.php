@@ -11,9 +11,12 @@
     <meta name="description" content="{{ $description }}">
     <title>{{ $title ?? 'Vola' }}</title>
 
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="antialiased bg-gray-50 text-gray-900" x-data="{ sidebarOpen: false }">
+<body class="antialiased bg-gray-50 text-gray-900 overflow-x-clip" x-data="{ sidebarOpen: false }" :class="{ 'overflow-hidden': sidebarOpen }">
 
     <div class="min-h-screen flex">
 
@@ -23,8 +26,8 @@
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         >
             <div class="h-16 flex items-center px-6 border-b border-gray-100">
-                <a href="{{ route('home') }}" class="text-xl font-bold text-brand-600">
-                    VOLA<span class="text-gray-900">.</span>
+                <a href="{{ route('home') }}" class="inline-flex items-center">
+                    <x-vola-logo />
                 </a>
             </div>
 
@@ -42,7 +45,7 @@
         ></div>
 
         <!-- Main content -->
-        <div class="flex-1 lg:ml-64">
+        <div class="min-w-0 flex-1 lg:ml-64">
 
             <!-- Topbar -->
             <header class="h-16 bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-20">

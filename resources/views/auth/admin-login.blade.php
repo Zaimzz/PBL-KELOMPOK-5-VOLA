@@ -2,9 +2,7 @@
     <div class="w-full bg-white/90 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(69,52,230,0.08)] hover:shadow-[0_25px_60px_rgba(69,52,230,0.12)] p-6 sm:p-10 z-10 border border-white/80 transition-all duration-300 animate-card-entry">
         
         <div class="flex justify-center items-center mb-5 animate-stagger-item delay-50">
-            <div class="flex items-center space-x-1.5">
-                <span class="text-xl font-black tracking-tight text-gray-900">VOLA<span class="text-indigo-600">.</span></span>
-            </div>
+            <x-vola-logo />
         </div>
 
         <div class="text-center mb-7 animate-stagger-item delay-100">
@@ -58,16 +56,18 @@
 
                 this.isSubmitting = true;
 
+                const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+
                 if (this.remember) {
-                    localStorage.setItem('vola_remember', 'true');
-                    sessionStorage.removeItem('vola_session_active');
-                    document.cookie = 'vola_remember=1; path=/; max-age=157680000; SameSite=Lax';
-                    document.cookie = 'vola_session_active=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+                    localStorage.setItem('vola_remember_admin', 'true');
+                    sessionStorage.removeItem('vola_session_active_admin');
+                    document.cookie = `vola_remember_admin=1; path=/; max-age=157680000; SameSite=Lax${secureAttr}`;
+                    document.cookie = `vola_session_active_admin=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
                 } else {
-                    localStorage.removeItem('vola_remember');
-                    sessionStorage.setItem('vola_session_active', 'true');
-                    document.cookie = 'vola_session_active=1; path=/; SameSite=Lax';
-                    document.cookie = 'vola_remember=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+                    localStorage.removeItem('vola_remember_admin');
+                    sessionStorage.setItem('vola_session_active_admin', 'true');
+                    document.cookie = `vola_session_active_admin=1; path=/; SameSite=Lax${secureAttr}`;
+                    document.cookie = `vola_remember_admin=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
                 }
             }
         }" @submit="handleAdminSubmit($event)" novalidate>
@@ -132,7 +132,7 @@
                 <p x-show="errors.password" x-text="errors.password" class="mt-2 text-[13px] text-red-600 font-medium" x-cloak></p>
             </div>
 
-            <!-- Remember Me & Forgot Password -->
+            <!-- Remember Me -->
             <div class="flex items-center justify-between pt-1 animate-stagger-item delay-250">
                 <div class="flex items-center">
                     <input id="remember_me" 
@@ -142,10 +142,6 @@
                            x-model="remember"
                            class="h-4 w-4 text-[#4534E6] focus:ring-[#4534E6] border-gray-300 rounded cursor-pointer transition-transform duration-150 active:scale-95">
                     <label for="remember_me" class="ml-2 block text-sm font-medium text-gray-600 cursor-pointer select-none hover:text-gray-900 transition-colors">Ingat saya</label>
-                </div>
-
-                <div class="text-sm">
-                    <a href="{{ route('password.request') }}" class="font-semibold text-[#4534E6] hover:text-indigo-800 hover:underline transition-colors">Lupa kata sandi?</a>
                 </div>
             </div>
 

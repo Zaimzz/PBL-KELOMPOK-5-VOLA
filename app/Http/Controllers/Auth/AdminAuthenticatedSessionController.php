@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AdminLoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -30,32 +31,40 @@ class AdminAuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $remember = $request->boolean('remember');
-        $request->session()->put('auth_remember', $remember);
+        $request->session()->put('auth_remember_admin', $remember);
 
         if ($remember) {
-            Cookie::queue('vola_remember', '1', 525600 * 5, '/', null, null, false, false, 'Lax');
-            Cookie::queue(Cookie::forget('vola_session_active'));
+            Cookie::queue('vola_remember_admin', '1', 525600 * 5, '/', null, null, false, false, 'Lax');
+            Cookie::queue(Cookie::forget('vola_session_active_admin'));
         } else {
-            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
-            Cookie::queue(Cookie::forget('vola_remember'));
+            Cookie::queue('vola_session_active_admin', '1', 0, '/', null, null, false, false, 'Lax');
+            Cookie::queue(Cookie::forget('vola_remember_admin'));
         }
 
         return redirect()->intended(route('admin.dashboard', absolute: false));
     }
 
     /**
-     * Destroy an authenticated admin session.
+     * Destroy an authenticated admin session without affecting other role tabs.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::guard('web')->logout();
+        Auth::guard('admin')->logout();
 
-        $request->session()->invalidate();
+        if (Auth::guard('web')->user()?->role === UserRole::Admin) {
+            Auth::guard('web')->logout();
+            $request->session()->forget(['auth_remember_web', 'auth_remember']);
+        }
 
-        $request->session()->regenerateToken();
+        $request->session()->forget('auth_remember_admin');
 
-        Cookie::queue(Cookie::forget('vola_remember'));
-        Cookie::queue(Cookie::forget('vola_session_active'));
+        Cookie::queue(Cookie::forget('vola_remember_admin'));
+        Cookie::queue(Cookie::forget('vola_session_active_admin'));
+
+        if (! Auth::guard('web')->check() && ! Auth::guard('eo')->check() && ! Auth::guard('admin')->check()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return redirect()->route('admin.login');
     }

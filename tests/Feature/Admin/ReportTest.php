@@ -164,4 +164,26 @@ class ReportTest extends TestCase
         $this->assertEquals(ReportStatus::Rejected, $this->report->status);
         $this->assertEquals('Laporan Ditolak (Tidak Terbukti)', $this->report->action_taken);
     }
+
+    public function test_admin_can_suspend_without_admin_notes_and_modal_resets_validation_error_on_action_change(): void
+    {
+        $indexResponse = $this->actingAs($this->admin)->get(route('admin.reports.index'));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('clearValidationError()', false);
+        $indexResponse->assertSee("this.\$watch('selectedAction'", false);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.reports.action', $this->report), [
+            'action' => 'suspend',
+            'admin_notes' => '',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+
+        $this->report->refresh();
+        $this->reported->refresh();
+
+        $this->assertEquals(ReportStatus::Resolved, $this->report->status);
+        $this->assertEquals(UserStatus::Suspended, $this->reported->status);
+    }
 }
