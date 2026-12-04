@@ -40,6 +40,46 @@ class Event extends Model
     }
 
     /**
+     * URL thumbnail poster 400px untuk kartu event.
+     */
+    protected function posterThumbUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => MediaStorage::posterVariantUrl($this->poster_path, 400),
+        );
+    }
+
+    /**
+     * URL varian poster 800px untuk layar lebih besar.
+     */
+    protected function posterMediumUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => MediaStorage::posterVariantUrl($this->poster_path, 800),
+        );
+    }
+
+    /**
+     * Srcset poster WebP; null untuk media lama yang belum memiliki varian.
+     */
+    protected function posterSrcset(): Attribute
+    {
+        return Attribute::make(
+            get: function (): ?string {
+                if (MediaStorage::posterVariantPath($this->poster_path, 400) === null) {
+                    return null;
+                }
+
+                return implode(', ', [
+                    MediaStorage::posterVariantUrl($this->poster_path, 400).' 400w',
+                    MediaStorage::posterVariantUrl($this->poster_path, 800).' 800w',
+                    $this->poster_url.' 1200w',
+                ]);
+            },
+        );
+    }
+
+    /**
      * Alias untuk poster_url.
      */
     protected function bannerUrl(): Attribute

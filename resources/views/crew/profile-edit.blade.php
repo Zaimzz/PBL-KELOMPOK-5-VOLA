@@ -68,7 +68,7 @@
         </div>
 
         <div class="flex items-center justify-end gap-3 mt-8 pt-6 border-t border-gray-100">
-            <a href="{{ route('profile.show') }}" class="px-5 py-2.5 text-sm font-bold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">Batal</a>
+            <a href="{{ route('crew.profile.show') }}" class="px-5 py-2.5 text-sm font-bold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">Batal</a>
             <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-[#4F46E5] rounded-xl hover:bg-indigo-700 shadow-md">Simpan Perubahan</button>
         </div>
     </form>

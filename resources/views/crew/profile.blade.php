@@ -239,7 +239,7 @@
                                 <span class="px-3 py-1.5 text-xs font-bold text-gray-400 cursor-not-allowed">Lihat File</span>
                             </template>
                             
-                            <input type="file" id="upload-cv" class="hidden" accept=".pdf,.jpg,.jpeg,.png" @change="handleUpload('cv_path', 'upload-cv')">
+                            <input type="file" id="upload-cv" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.avif" @change="handleUpload('cv_path', 'upload-cv')">
                           
                             <template x-if="cvUrl">
                                 <label for="upload-cv" class="px-3 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-50 rounded-lg transition cursor-pointer">
@@ -287,7 +287,7 @@
                                 <span class="px-3 py-1.5 text-xs font-bold text-gray-400 cursor-not-allowed">Lihat File</span>
                             </template>
                             
-                            <input type="file" id="upload-portfolio" class="hidden" accept=".pdf,.jpg,.jpeg,.png" @change="handleUpload('portfolio_path', 'upload-portfolio')">
+                            <input type="file" id="upload-portfolio" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.avif" @change="handleUpload('portfolio_path', 'upload-portfolio')">
                            
                             <template x-if="portfolioUrl">
                                 <label for="upload-portfolio" class="px-3 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-50 rounded-lg transition cursor-pointer">

@@ -22,6 +22,23 @@ export default {
                     600: '#4f46e5',
                     700: '#4338ca',
                 },
+                // Rasio kontras minimum 4.5:1 untuk teks kecil di atas putih.
+                gray: {
+                    400: '#667085',
+                    500: '#596579',
+                },
+                emerald: {
+                    600: '#047857',
+                    700: '#065f46',
+                },
+                green: {
+                    600: '#15803d',
+                },
+                amber: {
+                    600: '#b45309',
+                    700: '#92400e',
+                    800: '#78350f',
+                },
             },
             keyframes: {
                 // Blob 1: Warna Ungu (Fokus muter di area Kiri Atas ke Tengah)

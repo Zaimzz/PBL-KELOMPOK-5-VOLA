@@ -233,10 +233,10 @@
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         @if($user->avatar_path)
                                             <button type="button"
-                                                    onclick="window.openAdminLightbox('{{ Storage::url($user->avatar_path) }}', '{{ addslashes($user->name) }}', 'Foto Profil • {{ $isVolunteer ? 'Crew' : 'Event Organizer' }}', 'image')"
+                                                    onclick="window.openAdminLightbox('{{ $user->avatar_url }}', '{{ addslashes($user->name) }}', 'Foto Profil • {{ $isVolunteer ? 'Crew' : 'Event Organizer' }}', 'image')"
                                                     class="w-10 h-10 rounded-xl bg-slate-900 overflow-hidden shrink-0 shadow-xs relative group/useravatar cursor-pointer ring-1 ring-black/5 hover:ring-2 hover:ring-brand-500 hover:scale-105 transition-all duration-150"
                                                     title="Lihat foto profil">
-                                                <img src="{{ Storage::url($user->avatar_path) }}" alt="{{ $user->name }}" class="w-full h-full object-cover group-hover/useravatar:brightness-90 transition-all duration-200">
+                                                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover group-hover/useravatar:brightness-90 transition-all duration-200">
                                                 <div class="absolute inset-0 bg-slate-950/25 opacity-0 group-hover/useravatar:opacity-100 flex items-center justify-center transition-opacity duration-150">
                                                     <svg class="w-4 h-4 text-white drop-shadow-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0M10 7v3m0 0v3m0-3h3m-3 0H7" />

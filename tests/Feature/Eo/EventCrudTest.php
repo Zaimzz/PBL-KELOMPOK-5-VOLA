@@ -273,8 +273,7 @@ test('upload poster valid berhasil', function () {
         'category_id' => $category->id,
     ]);
 
-    // Gunakan create() bukan image() karena GD extension mungkin tidak tersedia
-    $file = UploadedFile::fake()->create('poster.jpg', 500, 'image/jpeg');
+    $file = UploadedFile::fake()->image('poster.png', 1600, 900);
 
     $this->actingAs($eo)
         ->put(route('eo.events.update', $event), [
@@ -285,8 +284,12 @@ test('upload poster valid berhasil', function () {
         ->assertRedirect();
 
     $event->refresh();
-    expect($event->poster_path)->not->toBeNull();
+    expect($event->poster_path)->toEndWith('.webp');
     Storage::disk('public')->assertExists($event->poster_path);
+
+    $filename = pathinfo($event->poster_path, PATHINFO_FILENAME);
+    Storage::disk('public')->assertExists("posters/{$filename}-400.webp");
+    Storage::disk('public')->assertExists("posters/{$filename}-800.webp");
 });
 
 test('upload poster dengan tipe file tidak valid ditolak', function () {

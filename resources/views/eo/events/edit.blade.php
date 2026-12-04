@@ -71,11 +71,16 @@
                             {{-- Current poster display: shown when no new file is selected --}}
                             <div x-show="!posterPreview" style="display:block">
                                 <div class="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-50 mb-3">
-                                    <img src="{{ $event->poster_url }}"
+                                    <img src="{{ $event->poster_medium_url }}"
+                                         @if ($event->poster_srcset)
+                                             srcset="{{ $event->poster_srcset }}"
+                                             sizes="(min-width: 1024px) 640px, 100vw"
+                                         @endif
                                          alt="Poster event"
+                                         width="800" height="600"
                                          class="w-full max-h-64 object-contain mx-auto block"
                                          onerror="this.src='{{ asset('images/event-placeholder.svg') }}'">
-                                    <span class="absolute top-3 right-3 inline-flex items-center gap-1 bg-green-500 text-white text-xs font-medium px-2.5 py-1 rounded-full shadow">
+                                    <span class="absolute top-3 right-3 inline-flex items-center gap-1 bg-green-700 text-white text-xs font-medium px-2.5 py-1 rounded-full shadow">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                                         </svg>
@@ -96,7 +101,7 @@
                                  x-on:drop.prevent="handleDrop($event)"
                                  x-on:click="$refs.posterInput.click()">
 
-                                <input type="file" name="poster" id="poster" accept=".jpg,.jpeg,.png,.webp"
+                                <input type="file" name="poster" id="poster" accept=".jpg,.jpeg,.png,.webp,.avif"
                                        x-ref="posterInput"
                                        class="hidden"
                                        x-on:change="previewPoster($event)">
@@ -109,7 +114,7 @@
                                     <p class="text-sm text-gray-500">
                                         {{ $event->poster_path ? 'Klik untuk mengganti poster' : 'Klik atau tarik file ke sini' }}
                                     </p>
-                                    <p class="text-xs text-gray-400 mt-1">JPG, PNG, WEBP &mdash; maks 2 MB</p>
+                                    <p class="text-xs text-gray-400 mt-1">JPG, PNG, WEBP, atau AVIF &mdash; maks 2 MB</p>
                                 </div>
 
                                 {{-- Preview state (new file selected) --}}
@@ -489,11 +494,11 @@ function editEventForm() {
 
         _handleFile(file) {
             this.posterError = '';
-            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
             const maxBytes = 2 * 1024 * 1024;
 
             if (!allowedTypes.includes(file.type)) {
-                this.posterError = 'Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.';
+                this.posterError = 'Format file tidak didukung. Gunakan JPG, PNG, WEBP, atau AVIF.';
                 this.clearPoster();
                 return;
             }

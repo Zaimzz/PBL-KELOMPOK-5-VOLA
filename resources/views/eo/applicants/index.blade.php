@@ -168,29 +168,37 @@
                 </div>
 
                 {{-- Filter: Divisi --}}
-                <select
-                    name="position_id"
-                    class="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-                >
-                    <option value="">Semua Divisi</option>
-                    @foreach ($positions as $position)
-                        <option value="{{ $position->id }}" {{ request('position_id') == $position->id ? 'selected' : '' }}>
-                            {{ $position->name }}
-                        </option>
-                    @endforeach
-                </select>
+                <div>
+                    <label for="filter-position" class="sr-only">Filter divisi</label>
+                    <select
+                        id="filter-position"
+                        name="position_id"
+                        class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                    >
+                        <option value="">Semua Divisi</option>
+                        @foreach ($positions as $position)
+                            <option value="{{ $position->id }}" {{ request('position_id') == $position->id ? 'selected' : '' }}>
+                                {{ $position->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
                 {{-- Filter: Status --}}
-                <select
-                    name="status"
-                    class="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
-                >
-                    <option value="">Semua Status</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Review</option>
-                    <option value="accepted" {{ request('status') === 'accepted' ? 'selected' : '' }}>Diterima</option>
-                    <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
-                    <option value="withdrawn" {{ request('status') === 'withdrawn' ? 'selected' : '' }}>Dicabut</option>
-                </select>
+                <div>
+                    <label for="filter-status" class="sr-only">Filter status lamaran</label>
+                    <select
+                        id="filter-status"
+                        name="status"
+                        class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                    >
+                        <option value="">Semua Status</option>
+                        <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Review</option>
+                        <option value="accepted" {{ request('status') === 'accepted' ? 'selected' : '' }}>Diterima</option>
+                        <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
+                        <option value="withdrawn" {{ request('status') === 'withdrawn' ? 'selected' : '' }}>Dicabut</option>
+                    </select>
+                </div>
 
                 {{-- Submit & Reset --}}
                 <div class="flex gap-2">
@@ -223,7 +231,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                             </svg>
                         </div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Tidak Ada Hasil</h3>
+                        <h2 class="text-lg font-semibold text-gray-900 mb-2">Tidak Ada Hasil</h2>
                         <p class="text-gray-500 max-w-sm mx-auto mb-6">
                             Tidak ditemukan pendaftar yang sesuai dengan filter yang dipilih. Coba ubah atau hapus filter.
                         </p>
@@ -243,7 +251,7 @@
                                 <path d="M24 56h4M24 60h8M24 64h6" stroke="#DDD6FE" stroke-width="2" stroke-linecap="round"/>
                             </svg>
                         </div>
-                        <h3 class="text-xl font-semibold text-gray-900 mb-2">Belum Ada Pendaftar</h3>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">Belum Ada Pendaftar</h2>
                         <p class="text-gray-500 max-w-sm mx-auto mb-6">
                             Belum ada Crew yang mendaftar ke event ini. Pendaftar yang masuk akan muncul secara otomatis di halaman ini.
                         </p>

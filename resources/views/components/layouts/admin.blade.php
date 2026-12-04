@@ -1,3 +1,8 @@
+@props([
+    'title' => null,
+    'description' => 'Dashboard administrator VOLA untuk mengelola pengguna, event, transaksi, verifikasi EO, dan laporan.',
+])
+
 <!DOCTYPE html>
 <html lang="id" class="overscroll-none">
 
@@ -5,10 +10,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="{{ $description }}">
     <title>{{ $title ?? 'Vola' }} — Admin</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
     <style>
         [x-cloak] {
@@ -481,7 +487,10 @@
                         <button type="button"
                             x-on:click="notifOpen = !notifOpen; if(notifOpen && notifications.length === 0) fetchNotifications()"
                             class="relative p-2 text-gray-500 hover:text-gray-800 transition-colors rounded-full hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-                            aria-label="Buka notifikasi">
+                            :aria-label="unreadCount > 0
+                                ? 'Buka notifikasi, ' + unreadCount + ' belum dibaca'
+                                : 'Buka notifikasi'"
+                            :aria-expanded="notifOpen">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -489,6 +498,7 @@
                             <!-- Red pill unread count badge -->
                             <span x-show="unreadCount > 0"
                                 x-text="unreadCount"
+                                aria-hidden="true"
                                 class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 border-2 border-white shadow-sm"
                                 x-cloak></span>
                         </button>

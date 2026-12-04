@@ -64,6 +64,40 @@ class MediaStorage
     }
 
     /**
+     * Resolusi URL varian thumbnail poster WebP.
+     */
+    public static function posterVariantUrl(?string $path, int $width): string
+    {
+        $variantPath = self::posterVariantPath($path, $width);
+
+        return $variantPath === null
+            ? self::posterUrl($path)
+            : self::url($variantPath);
+    }
+
+    /**
+     * Path deterministik untuk varian thumbnail poster WebP.
+     */
+    public static function posterVariantPath(?string $path, int $width): ?string
+    {
+        if (blank($path) || Str::startsWith(trim($path), ['http://', 'https://', '//'])) {
+            return null;
+        }
+
+        $cleanPath = ltrim(preg_replace('#^storage/#', '', trim($path)), '/');
+        $extension = strtolower(pathinfo(parse_url($cleanPath, PHP_URL_PATH) ?? $cleanPath, PATHINFO_EXTENSION));
+
+        if ($extension !== 'webp') {
+            return null;
+        }
+
+        $directory = dirname($cleanPath);
+        $prefix = $directory === '.' ? '' : $directory.'/';
+
+        return $prefix.pathinfo($cleanPath, PATHINFO_FILENAME).'-'.$width.'.webp';
+    }
+
+    /**
      * Resolusi URL dokumen (PDF / legalitas EO / CV / Portfolio).
      */
     public static function documentUrl(?string $path, ?string $fallback = null): ?string
@@ -91,6 +125,38 @@ class MediaStorage
         $extension = strtolower(pathinfo(parse_url($path, PHP_URL_PATH) ?? $path, PATHINFO_EXTENSION));
 
         return in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'bmp', 'avif'], true);
+    }
+
+    /**
+     * Hapus poster beserta varian thumbnail-nya dari storage.
+     */
+    public static function deletePoster(?string $path, string $disk = 'public'): bool
+    {
+        if (blank($path) || Str::startsWith(trim($path), ['http://', 'https://', '//'])) {
+            return true;
+        }
+
+        $cleanPath = ltrim(preg_replace('#^storage/#', '', trim($path)), '/');
+        $paths = [$cleanPath];
+
+        foreach ([400, 800] as $width) {
+            $variantPath = self::posterVariantPath($cleanPath, $width);
+
+            if ($variantPath !== null) {
+                $paths[] = $variantPath;
+            }
+        }
+
+        try {
+            return Storage::disk($disk)->delete($paths);
+        } catch (\Throwable $e) {
+            Log::warning('MediaStorage::deletePoster gagal menghapus berkas di storage: '.$e->getMessage(), [
+                'path' => $cleanPath,
+                'disk' => $disk,
+            ]);
+
+            return false;
+        }
     }
 
     /**

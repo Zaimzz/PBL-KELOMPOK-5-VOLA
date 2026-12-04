@@ -65,7 +65,7 @@
                     @csrf
                     <button type="submit"
                             onclick="return confirm('Tutup pendaftaran event ini? Pendaftar baru tidak akan bisa melamar.')"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-500 text-white text-sm font-medium rounded-lg hover:bg-amber-600 transition-colors">
+                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-700 text-white text-sm font-medium rounded-lg hover:bg-amber-800 transition-colors">
                         Tutup Rekrutmen
                     </button>
                 </form>

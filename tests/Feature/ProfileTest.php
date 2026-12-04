@@ -21,6 +21,24 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_profile_edit_page_is_displayed(): void
+    {
+        $user = User::factory()->volunteer()->create();
+
+        $this->actingAs($user)
+            ->get(route('crew.profile.edit'))
+            ->assertOk();
+    }
+
+    public function test_account_profile_page_is_displayed(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk();
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
