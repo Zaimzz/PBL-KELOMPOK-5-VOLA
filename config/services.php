@@ -35,10 +35,9 @@ return [
         ],
     ],
 
-    'google' => [
-        'client_id' => env('GOOGLE_CLIENT_ID'),
-        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-        'redirect' => env('GOOGLE_REDIRECT_URI') ?: '/auth/google/callback',
+    'supabase' => [
+        'url' => rtrim((string) env('SUPABASE_URL', 'https://wumumuzcpelkqazhdkcx.supabase.co'), '/'),
+        'anon_key' => env('SUPABASE_ANON_KEY'),
     ],
 
     'midtrans' => [
