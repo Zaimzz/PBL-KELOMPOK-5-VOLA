@@ -6,56 +6,90 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Socialite\Facades\Socialite;
-use Laravel\Socialite\Two\User as SocialiteUser;
-use Mockery;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class GoogleAuthTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const VERIFIER = 'test-code-verifier';
+
     protected function setUp(): void
     {
         parent::setUp();
 
         config([
-            'services.google.client_id' => 'test-google-client-id',
-            'services.google.client_secret' => 'test-google-client-secret',
-            'services.google.redirect' => 'http://localhost/auth/google/callback',
+            'services.supabase.url' => 'https://testproject.supabase.co',
+            'services.supabase.anon_key' => 'test-anon-key',
         ]);
     }
 
-    private function mockSocialiteUser(string $id, string $name, string $email, ?string $avatar = 'https://example.com/avatar.jpg'): void
+    private function fakeSupabaseGoogleUser(string $googleId, string $name, string $email, ?string $avatar = 'https://example.com/avatar.jpg'): void
     {
-        $socialiteUser = Mockery::mock(SocialiteUser::class);
-        $socialiteUser->shouldReceive('getId')->andReturn($id);
-        $socialiteUser->shouldReceive('getName')->andReturn($name);
-        $socialiteUser->shouldReceive('getNickname')->andReturn($name);
-        $socialiteUser->shouldReceive('getEmail')->andReturn($email);
-        $socialiteUser->shouldReceive('getAvatar')->andReturn($avatar);
-
-        Socialite::shouldReceive('driver')
-            ->with('google')
-            ->andReturnSelf()
-            ->shouldReceive('user')
-            ->andReturn($socialiteUser);
+        Http::fake([
+            'https://testproject.supabase.co/auth/v1/token*' => Http::response([
+                'access_token' => 'test-access-token',
+                'refresh_token' => 'test-refresh-token',
+                'user' => [
+                    'id' => 'supabase-'.$googleId,
+                    'email' => $email,
+                    'user_metadata' => [
+                        'full_name' => $name,
+                        'avatar_url' => $avatar,
+                    ],
+                    'identities' => [
+                        [
+                            'provider' => 'google',
+                            'id' => $googleId,
+                            'identity_data' => [
+                                'email' => $email,
+                                'full_name' => $name,
+                                'avatar_url' => $avatar,
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
     }
 
-    public function test_google_redirect_sends_user_to_google_oauth(): void
+    private function getGoogleCallback(): TestResponse
+    {
+        return $this->withSession(['supabase_google_code_verifier' => self::VERIFIER])
+            ->get(route('auth.google.callback', ['code' => 'test-auth-code']));
+    }
+
+    public function test_google_redirect_sends_user_to_supabase_oauth(): void
     {
         $response = $this->get(route('auth.google.redirect'));
 
         $response->assertRedirect();
-        $this->assertStringContainsString('accounts.google.com', $response->headers->get('Location'));
+
+        $location = (string) $response->headers->get('Location');
+
+        $this->assertStringContainsString('testproject.supabase.co/auth/v1/authorize', $location);
+        $this->assertStringContainsString('provider=google', $location);
+        $this->assertStringContainsString('code_challenge=', $location);
+        $this->assertStringContainsString('code_challenge_method=s256', $location);
+        $response->assertSessionHas('supabase_google_code_verifier');
+    }
+
+    public function test_google_redirect_requires_supabase_configuration(): void
+    {
+        config(['services.supabase.anon_key' => null]);
+
+        $this->get(route('auth.google.redirect'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => 'Layanan masuk dengan Google belum dikonfigurasi.']);
     }
 
     public function test_new_google_user_is_redirected_to_choose_role_and_can_register_as_crew(): void
     {
-        $this->mockSocialiteUser('google-crew-123', 'New Crew User', 'newcrew@example.com');
+        $this->fakeSupabaseGoogleUser('google-crew-123', 'New Crew User', 'newcrew@example.com');
 
-        $callbackResponse = $this->get(route('auth.google.callback'));
-        $callbackResponse->assertRedirect(route('auth.google.chooseRole'));
+        $this->getGoogleCallback()->assertRedirect(route('auth.google.chooseRole'));
 
         $roleResponse = $this->post(route('auth.google.chooseRole.store'), [
             'role' => 'volunteer',
@@ -74,10 +108,9 @@ class GoogleAuthTest extends TestCase
 
     public function test_new_google_user_can_register_as_eo_with_organization_name(): void
     {
-        $this->mockSocialiteUser('google-eo-456', 'New EO User', 'neweo@example.com');
+        $this->fakeSupabaseGoogleUser('google-eo-456', 'New EO User', 'neweo@example.com');
 
-        $this->get(route('auth.google.callback'))
-            ->assertRedirect(route('auth.google.chooseRole'));
+        $this->getGoogleCallback()->assertRedirect(route('auth.google.chooseRole'));
 
         $roleResponse = $this->post(route('auth.google.chooseRole.store'), [
             'role' => 'eo',
@@ -99,7 +132,7 @@ class GoogleAuthTest extends TestCase
                 'name' => 'Attacker',
                 'email' => 'attacker@example.com',
                 'google_id' => 'google-attacker-999',
-                'avatar' => null,
+                'avatar_path' => null,
             ],
         ]);
 
@@ -120,9 +153,9 @@ class GoogleAuthTest extends TestCase
             'role' => UserRole::Volunteer,
         ]);
 
-        $this->mockSocialiteUser('google-linked-789', $user->name, 'linked@example.com');
+        $this->fakeSupabaseGoogleUser('google-linked-789', $user->name, 'linked@example.com');
 
-        $response = $this->get(route('auth.google.callback'));
+        $response = $this->getGoogleCallback();
 
         $response->assertRedirect(route('dashboard'));
         $response->assertCookie('vola_session_active');
@@ -137,9 +170,9 @@ class GoogleAuthTest extends TestCase
             'role' => UserRole::Volunteer,
         ]);
 
-        $this->mockSocialiteUser('google-unlinked-111', 'Password User', 'password-only@example.com');
+        $this->fakeSupabaseGoogleUser('google-unlinked-111', 'Password User', 'password-only@example.com');
 
-        $response = $this->get(route('auth.google.callback'));
+        $response = $this->getGoogleCallback();
 
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors(['email']);
@@ -155,9 +188,9 @@ class GoogleAuthTest extends TestCase
             'role' => UserRole::Admin,
         ]);
 
-        $this->mockSocialiteUser('google-admin-1', 'Super Admin', 'admin@vola.id');
+        $this->fakeSupabaseGoogleUser('google-admin-1', 'Super Admin', 'admin@vola.id');
 
-        $response = $this->get(route('auth.google.callback'));
+        $response = $this->getGoogleCallback();
 
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors(['email']);
@@ -173,9 +206,9 @@ class GoogleAuthTest extends TestCase
             'status' => UserStatus::Suspended,
         ]);
 
-        $this->mockSocialiteUser('google-suspended-1', 'Suspended User', 'suspended@example.com');
+        $this->fakeSupabaseGoogleUser('google-suspended-1', 'Suspended User', 'suspended@example.com');
 
-        $response = $this->get(route('auth.google.callback'));
+        $response = $this->getGoogleCallback();
 
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors([
@@ -191,6 +224,39 @@ class GoogleAuthTest extends TestCase
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors([
             'email' => 'Autentikasi Google dibatalkan.',
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_callback_without_session_verifier_is_rejected(): void
+    {
+        $response = $this->get(route('auth.google.callback', ['code' => 'test-auth-code']));
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors([
+            'email' => 'Sesi masuk Google tidak valid. Silakan coba lagi.',
+        ]);
+        $this->assertGuest();
+    }
+
+    public function test_callback_with_incomplete_google_identity_is_rejected(): void
+    {
+        Http::fake([
+            'https://testproject.supabase.co/auth/v1/token*' => Http::response([
+                'access_token' => 'test-access-token',
+                'user' => [
+                    'id' => 'supabase-unknown',
+                    'email' => '',
+                    'identities' => [],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->getGoogleCallback();
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors([
+            'email' => 'Informasi akun Google tidak lengkap. Silakan gunakan akun lain.',
         ]);
         $this->assertGuest();
     }

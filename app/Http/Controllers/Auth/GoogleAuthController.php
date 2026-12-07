@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\SupabaseAuthService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,44 +17,69 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 class GoogleAuthController extends Controller
 {
+    private const SESSION_VERIFIER_KEY = 'supabase_google_code_verifier';
+
+    public function __construct(private readonly SupabaseAuthService $supabase) {}
+
     public function redirect(): RedirectResponse
     {
-        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret'))) {
+        if (! $this->supabase->isConfigured()) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Layanan masuk dengan Google belum dikonfigurasi.',
             ]);
         }
 
-        return Socialite::driver('google')->with(['prompt' => 'select_account'])->redirect();
+        $codeVerifier = $this->supabase->newCodeVerifier();
+
+        session([self::SESSION_VERIFIER_KEY => $codeVerifier]);
+
+        return redirect()->away($this->supabase->authorizationUrl(
+            route('auth.google.callback'),
+            $this->supabase->codeChallenge($codeVerifier),
+        ));
     }
 
     public function callback(Request $request): RedirectResponse
     {
-        if (blank(config('services.google.client_id')) || blank(config('services.google.client_secret'))) {
+        if (! $this->supabase->isConfigured()) {
             return redirect()->route('login')->withErrors([
                 'email' => 'Layanan masuk dengan Google belum dikonfigurasi.',
             ]);
         }
 
         if ($request->filled('error')) {
-            $request->session()->forget('google_user');
+            $request->session()->forget([self::SESSION_VERIFIER_KEY, 'google_user']);
 
             return redirect()->route('login')->withErrors([
                 'email' => 'Autentikasi Google dibatalkan.',
             ]);
         }
 
+        $codeVerifier = (string) $request->session()->pull(self::SESSION_VERIFIER_KEY);
+        $authCode = trim((string) $request->query('code', ''));
+
+        if ($codeVerifier === '' || $authCode === '') {
+            $request->session()->forget('google_user');
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Sesi masuk Google tidak valid. Silakan coba lagi.',
+            ]);
+        }
+
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $supabaseSession = $this->supabase->exchangeCode($authCode, $codeVerifier);
+
+            $supabaseUser = is_array($supabaseSession['user'] ?? null)
+                ? $supabaseSession['user']
+                : $this->supabase->userFromAccessToken((string) ($supabaseSession['access_token'] ?? ''));
         } catch (Throwable $exception) {
             $request->session()->forget('google_user');
 
-            Log::warning('Google OAuth callback gagal.', [
+            Log::warning('Supabase Google OAuth callback gagal.', [
                 'error' => $exception->getMessage(),
             ]);
 
@@ -62,8 +88,7 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        $googleEmail = Str::lower(trim((string) $googleUser->getEmail()));
-        $googleId = (string) $googleUser->getId();
+        [$googleEmail, $googleId, $googleName, $googleAvatar] = $this->extractGoogleIdentity($supabaseUser);
 
         if ($googleEmail === '' || $googleId === '') {
             $request->session()->forget('google_user');
@@ -109,12 +134,11 @@ class GoogleAuthController extends Controller
             return $this->loginAuthenticatedUser($request, $user);
         }
 
-        // Store Google user info in session for the next step
         session(['google_user' => [
-            'name' => trim((string) ($googleUser->getName() ?: Str::before($googleEmail, '@'))),
+            'name' => $googleName !== '' ? $googleName : Str::before($googleEmail, '@'),
             'email' => $googleEmail,
             'google_id' => $googleId,
-            'avatar_path' => $googleUser->getAvatar(),
+            'avatar_path' => $googleAvatar,
         ]]);
 
         return redirect()->route('auth.google.chooseRole');
@@ -206,6 +230,53 @@ class GoogleAuthController extends Controller
         event(new Registered($user));
 
         return $this->loginAuthenticatedUser($request, $user);
+    }
+
+    /**
+     * @param  array<string, mixed>  $supabaseUser
+     * @return array{0: string, 1: string, 2: string, 3: ?string}
+     */
+    private function extractGoogleIdentity(array $supabaseUser): array
+    {
+        $email = Str::lower(trim((string) ($supabaseUser['email'] ?? '')));
+        $googleId = '';
+        $name = '';
+        $avatar = null;
+
+        foreach ((array) ($supabaseUser['identities'] ?? []) as $identity) {
+            if (! is_array($identity) || ($identity['provider'] ?? null) !== 'google') {
+                continue;
+            }
+
+            $googleId = trim((string) ($identity['id'] ?? ''));
+
+            $identityData = is_array($identity['identity_data'] ?? null) ? $identity['identity_data'] : [];
+            $name = trim((string) ($identityData['full_name'] ?? $identityData['name'] ?? ''));
+            $avatar = $identityData['avatar_url'] ?? $identityData['picture'] ?? null;
+
+            break;
+        }
+
+        $metadata = is_array($supabaseUser['user_metadata'] ?? null) ? $supabaseUser['user_metadata'] : [];
+
+        if ($name === '') {
+            $name = trim((string) ($metadata['full_name'] ?? $metadata['name'] ?? $metadata['display_name'] ?? ''));
+        }
+
+        if (blank($avatar)) {
+            $avatar = $metadata['avatar_url'] ?? $metadata['picture'] ?? null;
+        }
+
+        if ($googleId === '') {
+            $googleId = trim((string) ($supabaseUser['id'] ?? ''));
+        }
+
+        return [
+            $email,
+            $googleId,
+            $name,
+            is_string($avatar) && $avatar !== '' ? $avatar : null,
+        ];
     }
 
     private function loginAuthenticatedUser(Request $request, User $user): RedirectResponse
