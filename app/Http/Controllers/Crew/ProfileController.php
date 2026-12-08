@@ -45,6 +45,10 @@ class ProfileController extends Controller
             'Jayapura', 'Ambon', 'Sorong', 'Ternate', 'Banda Aceh',
         ];
 
+        if ($profile?->city && ! in_array($profile->city, $cities, true)) {
+            $cities[] = $profile->city;
+        }
+
         return view('crew.profile-edit', compact('user', 'profile', 'cities'));
     }
 
@@ -54,14 +58,37 @@ class ProfileController extends Controller
         $profile = $user->volunteerProfile;
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'bio' => 'nullable|string|max:1000',
-            'city' => 'nullable|string|max:255',
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'min:8', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
+            'institution' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:1000'],
+            'city' => ['nullable', 'string', 'max:255'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,avif', 'dimensions:max_width=4000,max_height=4000', 'max:2048'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'name.max' => 'Nama lengkap maksimal 255 karakter.',
+            'phone.min' => 'Nomor kontak minimal 8 karakter.',
+            'phone.max' => 'Nomor kontak maksimal 20 karakter.',
+            'phone.regex' => 'Format nomor kontak tidak valid.',
+            'institution.max' => 'Nama instansi maksimal 255 karakter.',
+            'bio.max' => 'Tentang saya maksimal 1000 karakter.',
+            'city.max' => 'Nama domisili maksimal 255 karakter.',
+            'photo.image' => 'Berkas foto harus berupa gambar yang valid.',
+            'photo.mimes' => 'Format foto harus JPG, PNG, WEBP, atau AVIF.',
+            'photo.dimensions' => 'Resolusi foto maksimal 4000x4000 piksel.',
+            'photo.max' => 'Ukuran foto maksimal 2MB.',
         ]);
 
+        $userUpdates = [];
         if ($validated['name'] !== $user->name) {
-            $user->update(['name' => $validated['name']]);
+            $userUpdates['name'] = $validated['name'];
+        }
+        $normalizedPhone = $validated['phone'] ?? null;
+        if ($normalizedPhone !== $user->phone) {
+            $userUpdates['phone'] = $normalizedPhone;
+        }
+        if (! empty($userUpdates)) {
+            $user->update($userUpdates);
         }
 
         if ($request->hasFile('photo')) {
@@ -75,7 +102,7 @@ class ProfileController extends Controller
         }
 
         $dataToUpdate = array_merge(
-            Arr::only($validated, ['bio', 'city']),
+            Arr::only($validated, ['bio', 'city', 'institution']),
             isset($validated['photo_path']) ? ['photo_path' => $validated['photo_path']] : []
         );
 
@@ -89,18 +116,26 @@ class ProfileController extends Controller
 
     public function updateSkills(Request $request): RedirectResponse
     {
-        $request->validate([
-            'skills' => 'nullable|array',
-            'custom_skill' => 'nullable|string|max:100',
+        $validated = $request->validate([
+            'skills' => ['nullable', 'array', 'max:20'],
+            'skills.*' => ['string', 'max:100'],
+            'custom_skill' => ['nullable', 'string', 'max:100'],
+        ], [
+            'skills.array' => 'Format daftar keahlian tidak valid.',
+            'skills.max' => 'Maksimal 20 keahlian dapat dipilih.',
+            'skills.*.string' => 'Setiap item keahlian harus berupa teks.',
+            'skills.*.max' => 'Nama keahlian maksimal 100 karakter.',
+            'custom_skill.max' => 'Keahlian tambahan maksimal 100 karakter.',
         ]);
 
         $user = Auth::user();
-        $profile = $user->volunteerProfile;
+        $selectedSkills = array_values(array_filter(array_map(
+            static fn (string $skill): string => trim($skill),
+            $validated['skills'] ?? []
+        )));
+        $customSkill = trim((string) ($validated['custom_skill'] ?? ''));
 
-        $selectedSkills = $request->input('skills', []);
-        $customSkill = trim($request->input('custom_skill'));
-
-        if (! empty($customSkill)) {
+        if ($customSkill !== '') {
             $selectedSkills[] = $customSkill;
         }
 
@@ -116,23 +151,31 @@ class ProfileController extends Controller
 
     public function uploadDocument(Request $request): JsonResponse
     {
-        $request->validate([
-            'file' => 'required|file|mimes:pdf,jpg,jpeg,png,webp,avif|max:5120',
-            'type' => 'required|in:cv_path,portfolio_path',
+        $validated = $request->validate([
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp,avif', 'max:5120'],
+            'type' => ['required', 'in:cv_path,portfolio_path'],
+        ], [
+            'file.required' => 'File dokumen wajib dipilih.',
+            'file.file' => 'Dokumen yang diunggah tidak valid.',
+            'file.mimes' => 'Format dokumen harus PDF, JPG, PNG, WEBP, atau AVIF.',
+            'file.max' => 'Ukuran dokumen maksimal 5MB.',
+            'type.required' => 'Tipe dokumen wajib ditentukan.',
+            'type.in' => 'Tipe dokumen tidak valid.',
         ]);
 
         $user = Auth::user();
         $profile = $user->volunteerProfile;
+        $documentType = $validated['type'];
 
         $path = $this->images->store($request->file('file'), 'documents');
 
-        if ($profile && $profile->{$request->type}) {
-            MediaStorage::deleteSafe($profile->{$request->type});
+        if ($profile && $profile->{$documentType}) {
+            MediaStorage::deleteSafe($profile->{$documentType});
         }
 
         $user->volunteerProfile()->updateOrCreate(
             ['user_id' => $user->id],
-            [$request->type => $path]
+            [$documentType => $path]
         );
 
         return response()->json([
@@ -145,7 +188,7 @@ class ProfileController extends Controller
 
     public function deleteDocument(string $type): RedirectResponse
     {
-        if (! in_array($type, ['cv_path', 'portfolio_path'])) {
+        if (! in_array($type, ['cv_path', 'portfolio_path'], true)) {
             abort(400, 'Tipe dokumen tidak valid.');
         }
 

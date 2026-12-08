@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Crew;
 
-use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Crew\ReportController as CrewReportController;
 use App\Models\Application;
 use App\Models\Event;
+use App\Models\Report;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class EventDetailController extends Controller
 {
-    public function show(int $event): View
+    public function show(Request $request, int $event): View
     {
         $userId = auth()->id();
 
@@ -26,13 +28,13 @@ class EventDetailController extends Controller
                 });
 
                 if ($userId !== null) {
-                    $query->orWhere(function ($acceptedEvent) use ($userId): void {
-                        $acceptedEvent->whereIn('status', [
+                    $query->orWhere(function ($appliedEvent) use ($userId): void {
+                        $appliedEvent->whereIn('status', [
                             EventStatus::Active->value,
+                            EventStatus::Closed->value,
                             EventStatus::Finished->value,
                         ])->whereHas('applications', function ($applications) use ($userId): void {
-                            $applications->where('status', ApplicationStatus::Accepted->value)
-                                ->whereHas('volunteerProfile', fn ($profile) => $profile->where('user_id', $userId));
+                            $applications->whereHas('volunteerProfile', fn ($profile) => $profile->where('user_id', $userId));
                         });
                     });
                 }
@@ -69,8 +71,44 @@ class EventDetailController extends Controller
             $shiftTime = substr((string) $model->start_time, 0, 5).' WIB';
         }
 
-        $location = trim(($model->location ?? '').($model->city ? ', '.$model->city : ''), ', ') ?: '-';
-        $locationCity = $model->city ?? $model->location ?? '-';
+        $rawLocation = trim((string) ($model->location ?? ''));
+        $rawCity = trim((string) ($model->city ?? ''));
+
+        if ($rawLocation !== '' && $rawCity !== '' && stripos($rawLocation, $rawCity) !== false) {
+            $location = $rawLocation;
+        } else {
+            $location = trim($rawLocation.($rawCity !== '' ? ', '.$rawCity : ''), ', ') ?: '-';
+        }
+
+        $locationCity = $rawCity !== '' ? $rawCity : ($rawLocation !== '' ? $rawLocation : '-');
+
+        $isSyntheticSampleVenue = $rawLocation !== '' && (
+            str_starts_with($rawLocation, 'Pusat Konvensi dan Gedung Serbaguna ')
+            || str_starts_with($rawLocation, 'Gedung Kesenian dan Balai Pertemuan Kota ')
+        );
+
+        $hasCoordinates = $rawLocation !== '' && preg_match('/^-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+$/', $rawLocation) === 1;
+        $externalMapsUrl = null;
+
+        if ($hasCoordinates) {
+            $mapQuery = preg_replace('/\s+/', '', $rawLocation);
+            $mapZoom = 16;
+        } elseif ($rawLocation !== '' && preg_match('/^https?:\/\/(www\.)?(google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i', $rawLocation) === 1) {
+            $externalMapsUrl = $rawLocation;
+            $mapQuery = $rawCity !== '' ? "{$rawCity}, Indonesia" : 'Indonesia';
+            $mapZoom = 13;
+        } elseif ($isSyntheticSampleVenue && $rawCity !== '') {
+            $mapQuery = "{$rawCity}, Indonesia";
+            $mapZoom = 13;
+        } else {
+            $cleanLocationParts = array_filter([
+                $rawLocation !== '' ? $rawLocation : null,
+                $rawCity !== '' && ($rawLocation === '' || stripos($rawLocation, $rawCity) === false) ? $rawCity : null,
+                stripos($rawLocation, 'Indonesia') === false ? 'Indonesia' : null,
+            ]);
+            $mapQuery = implode(', ', $cleanLocationParts) ?: 'Indonesia';
+            $mapZoom = $rawLocation !== '' ? 15 : 13;
+        }
 
         $imageUrl = $model->poster_url;
 
@@ -89,6 +127,13 @@ class EventDetailController extends Controller
                 'Networking dengan profesional di bidangnya',
             ];
 
+        $isFinished = $model->status === EventStatus::Finished;
+        $isRegistrationOpen = $model->status === EventStatus::Active
+            && (! $model->registration_deadline || ! $model->registration_deadline->lt(today()));
+        $eventStatusLabel = $isFinished
+            ? 'Event Selesai'
+            : ($isRegistrationOpen ? 'Open Volunteer' : 'Pendaftaran Ditutup');
+
         $eventData = [
             'id' => $model->id,
             'title' => $model->title,
@@ -100,9 +145,11 @@ class EventDetailController extends Controller
             'organizer_desc' => $organizer?->description ?? 'Penyelenggara event di Indonesia.',
             'organizer_verified' => $isVerified,
             'organizer_user_id' => $organizer?->user_id,
-            'status' => $model->status === EventStatus::Finished ? 'Event Selesai' : 'Open Volunteer',
-            'status_badge' => $model->status === EventStatus::Finished ? 'Event Selesai' : 'Open Volunteer',
-            'status_badge_type' => 'success',
+            'status' => $eventStatusLabel,
+            'status_badge' => $eventStatusLabel,
+            'status_badge_type' => $isRegistrationOpen ? 'success' : 'closed',
+            'is_registration_open' => $isRegistrationOpen,
+            'is_finished' => $isFinished,
             'days_left' => $daysLeft,
             'date' => $dateFormatted,
             'date_duration' => $dateDuration,
@@ -117,6 +164,9 @@ class EventDetailController extends Controller
             'total_positions' => $model->positions->count(),
             'total_quota' => $model->positions->sum('quota'),
             'address' => $location,
+            'map_query' => $mapQuery,
+            'map_zoom' => $mapZoom,
+            'maps_url' => $externalMapsUrl,
             'meeting_point' => $model->coordination_link
                 ? 'Lihat di: '.$model->coordination_link
                 : ($location !== '-' ? $location : 'Informasi meeting point akan diberikan saat briefing.'),
@@ -126,6 +176,19 @@ class EventDetailController extends Controller
 
         $user = auth()->user();
         $volunteerProfile = $user?->volunteerProfile;
+
+        $existingReport = null;
+        if ($user && $organizer?->user_id) {
+            $latestReport = Report::query()
+                ->where('reporter_id', $user->id)
+                ->where('reported_id', $organizer->user_id)
+                ->latest('id')
+                ->first();
+
+            if ($latestReport) {
+                $existingReport = CrewReportController::formatReportForCrew($latestReport);
+            }
+        }
         $appliedPositionIds = $volunteerProfile
             ? Application::where('volunteer_profile_id', $volunteerProfile->id)
                 ->pluck('position_id')
@@ -187,12 +250,67 @@ class EventDetailController extends Controller
             'Wajib mengikuti technical meeting dan briefing H-1 di lokasi',
         ];
 
+        $backNavigation = $this->resolveBackNavigation($request);
+
         return view('crew.event-detail', compact(
             'eventData',
             'positions',
             'recruitmentFlow',
             'benefits',
             'requirements',
+            'existingReport',
+            'backNavigation',
         ));
+    }
+
+    /**
+     * Resolve dynamic back link and sidebar source key based on the referring crew page.
+     *
+     * @return array{source: string, label: string, url: string}
+     */
+    private function resolveBackNavigation(Request $request): array
+    {
+        $allowedSources = ['dashboard', 'search', 'applications', 'my-events', 'history'];
+        $source = strtolower(trim((string) $request->query('from', '')));
+
+        if (! in_array($source, $allowedSources, true)) {
+            $previousPath = parse_url(url()->previous(), PHP_URL_PATH);
+
+            $source = match ($previousPath) {
+                '/dashboard' => 'dashboard',
+                '/lamaran-saya' => 'applications',
+                '/event-saya' => 'my-events',
+                '/riwayat' => 'history',
+                default => 'search',
+            };
+        }
+
+        return match ($source) {
+            'dashboard' => [
+                'source' => 'dashboard',
+                'label' => 'Kembali ke Beranda',
+                'url' => route('dashboard'),
+            ],
+            'applications' => [
+                'source' => 'applications',
+                'label' => 'Kembali ke Lamaran Saya',
+                'url' => route('applications.index'),
+            ],
+            'my-events' => [
+                'source' => 'my-events',
+                'label' => 'Kembali ke Event Saya',
+                'url' => route('my-events.index'),
+            ],
+            'history' => [
+                'source' => 'history',
+                'label' => 'Kembali ke Riwayat',
+                'url' => route('history.index'),
+            ],
+            default => [
+                'source' => 'search',
+                'label' => 'Kembali ke Cari Event',
+                'url' => route('search.index'),
+            ],
+        };
     }
 }

@@ -60,7 +60,7 @@ class MyEventController extends Controller
                     return [
                         'id' => $event->id,
                         'title' => $event->title,
-                        'url' => route('events.detail', $event->id),
+                        'url' => route('events.detail', ['event' => $event->id, 'from' => 'my-events']),
                         'image' => $event->poster_thumb_url,
                         'srcset' => $event->poster_srcset,
                         'organizer' => $event->organizer->organization_name ?? 'Penyelenggara',
