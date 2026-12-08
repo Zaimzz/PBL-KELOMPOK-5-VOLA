@@ -8,6 +8,7 @@ use App\Models\Application;
 use App\Models\Event;
 use App\Models\EventPosition;
 use App\Notifications\ApplicationDecided;
+use App\Support\EoNavigationCounts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -167,6 +168,7 @@ class ApplicantController extends Controller
 
         // Notify volunteer via Laravel notification system
         $application->load(['volunteerProfile.user', 'position.event']);
+        EoNavigationCounts::forget($application->position->event->organizer_id);
         $volunteer = $application->volunteerProfile?->user;
         if ($volunteer) {
             $volunteer->notify(new ApplicationDecided($application, 'accepted'));
@@ -202,6 +204,7 @@ class ApplicantController extends Controller
 
         // Notify volunteer via Laravel notification system
         $application->load(['volunteerProfile.user', 'position.event']);
+        EoNavigationCounts::forget($application->position->event->organizer_id);
         $volunteer = $application->volunteerProfile?->user;
         if ($volunteer) {
             $volunteer->notify(new ApplicationDecided($application, 'rejected'));

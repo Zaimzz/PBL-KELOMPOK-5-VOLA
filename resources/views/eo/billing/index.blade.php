@@ -24,8 +24,8 @@
              HEADER
         ============================================================ --}}
         <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900">Pembayaran & Tagihan</h1>
-            <p class="text-gray-500 mt-1">Kelola paket publikasi, invoice, dan riwayat pembayaran event.</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Pembayaran & Tagihan</h1>
+            <p class="text-sm text-gray-500 mt-1">Kelola paket publikasi, invoice, dan riwayat pembayaran event.</p>
         </div>
 
         {{-- ============================================================
@@ -34,58 +34,58 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
 
             {{-- Total Transaksi Berhasil --}}
-            <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-5 flex items-center gap-4">
-                <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="group bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 flex items-center gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-200/80">
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-xs text-gray-500 font-medium uppercase tracking-wide">Transaksi Berhasil</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ number_format($paidCount) }}</p>
+                    <p class="text-xs text-gray-500 font-semibold">Transaksi Berhasil</p>
+                    <p class="text-2xl font-extrabold text-slate-900">{{ number_format($paidCount) }}</p>
                     <p class="text-xs text-gray-400 truncate">Rp {{ number_format($totalPaid, 0, ',', '.') }}</p>
                 </div>
             </div>
 
             {{-- Tagihan Aktif --}}
-            <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-5 flex items-center gap-4">
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="group bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 flex items-center gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-amber-200/80">
+                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-xs text-gray-500 font-medium uppercase tracking-wide">Tagihan Aktif</p>
-                    <p class="text-2xl font-bold text-amber-600">{{ number_format($pendingCount) }}</p>
+                    <p class="text-xs text-gray-500 font-semibold">Tagihan Aktif</p>
+                    <p class="text-2xl font-extrabold text-amber-600">{{ number_format($pendingCount) }}</p>
                     <p class="text-xs text-gray-400 truncate">Rp {{ number_format($pendingAmount, 0, ',', '.') }}</p>
                 </div>
             </div>
 
             {{-- Total Event --}}
-            <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-5 flex items-center gap-4">
-                <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="group bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 flex items-center gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-200/80">
+                <div class="w-12 h-12 bg-indigo-50 text-brand-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-xs text-gray-500 font-medium uppercase tracking-wide">Total Event</p>
-                    <p class="text-2xl font-bold text-gray-900">{{ number_format($events->count()) }}</p>
+                    <p class="text-xs text-gray-500 font-semibold">Total Event</p>
+                    <p class="text-2xl font-extrabold text-slate-900">{{ number_format($events->count()) }}</p>
                     <p class="text-xs text-gray-400">Event terdaftar</p>
                 </div>
             </div>
 
             {{-- Info Paket --}}
-            <div class="bg-brand-600 rounded-xl shadow-sm p-5 flex items-center gap-4">
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+            <div class="bg-gradient-to-br from-brand-600 to-indigo-700 rounded-2xl shadow-md shadow-indigo-900/10 p-5 flex items-center gap-4">
+                <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <p class="text-xs text-white/90 font-medium uppercase tracking-wide">Paket Tersedia</p>
-                    <p class="text-2xl font-bold text-white">{{ count($packages) }}</p>
-                    <p class="text-xs text-white/90">Pilih sesuai kebutuhan</p>
+                    <p class="text-xs text-indigo-100 font-semibold">Paket Tersedia</p>
+                    <p class="text-2xl font-extrabold text-white">{{ count($packages) }}</p>
+                    <p class="text-xs text-indigo-100">Pilih sesuai kebutuhan</p>
                 </div>
             </div>
         </div>
@@ -93,7 +93,7 @@
         {{-- ============================================================
              PILIH PAKET PUBLIKASI
         ============================================================ --}}
-        <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6 mb-8"
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm p-6 mb-8"
              x-data="billingApp()"
              x-init="init()">
 

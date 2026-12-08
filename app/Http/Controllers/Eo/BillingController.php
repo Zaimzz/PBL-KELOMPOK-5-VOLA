@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\Payment;
+use App\Support\EoNavigationCounts;
 use App\Support\PublicationPackage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,7 @@ class BillingController extends Controller
     public function __construct()
     {
         // Configure Midtrans credentials from config/services.php (which reads .env).
-        // Server key NEVER reaches the browser — it is only used in backend calls.
+        // Server key NEVER reaches the browser â€” it is only used in backend calls.
         MidtransConfig::$serverKey = config('services.midtrans.server_key');
         MidtransConfig::$isProduction = (bool) config('services.midtrans.is_production', false);
         MidtransConfig::$isSanitized = (bool) config('services.midtrans.is_sanitized', true);
@@ -76,7 +77,7 @@ class BillingController extends Controller
                 ? $events->firstWhere('id', $selectedEventId)
                 : $events->first();
 
-            // Validate status filter — no "cancelled" option exposed to EO
+            // Validate status filter â€” no "cancelled" option exposed to EO
             $validStatuses = ['all', 'pending', 'paid', 'expired', 'failed'];
             if (! in_array($statusFilter, $validStatuses, true)) {
                 $statusFilter = 'all';
@@ -250,7 +251,7 @@ class BillingController extends Controller
                     'id' => $validated['package_slug'],
                     'price' => $amount,
                     'quantity' => 1,
-                    'name' => 'Paket Publikasi '.($package['name']).' — '.$event->title,
+                    'name' => 'Paket Publikasi '.($package['name']).' â€” '.$event->title,
                 ],
             ],
             'customer_details' => [
@@ -349,7 +350,7 @@ class BillingController extends Controller
      * Server-side payment finish handler.
      * Midtrans redirects the browser here after the user clicks "Return to merchant's page"
      * in the Snap popup. We verify the transaction status directly with Midtrans API
-     * before redirecting to the billing index — this is the reliable path because the
+     * before redirecting to the billing index â€” this is the reliable path because the
      * browser navigation cancels any in-flight JS fetch calls from onSuccess.
      */
     public function finishPayment(Request $request, Payment $payment): RedirectResponse
@@ -395,7 +396,7 @@ class BillingController extends Controller
     {
         $this->authorizePayment($request, $payment);
 
-        // Already in a terminal state — no need to query Midtrans
+        // Already in a terminal state â€” no need to query Midtrans
         if ($payment->status !== PaymentStatus::Pending) {
             return response()->json(['status' => $payment->status->value]);
         }
@@ -488,6 +489,8 @@ class BillingController extends Controller
         ]);
 
         Cache::forget('eo_dashboard_'.$event->organizer_id);
+
+        EoNavigationCounts::forget($event->organizer_id);
         Cache::forget('crew_recommended_events');
     }
 

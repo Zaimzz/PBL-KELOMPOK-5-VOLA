@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Eo;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Eo\StoreEventRequest;
@@ -9,6 +10,7 @@ use App\Http\Requests\Eo\UpdateEventRequest;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\PositionType;
+use App\Support\EoNavigationCounts;
 use App\Support\ImageUploadService;
 use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
@@ -35,11 +37,24 @@ class EventController extends Controller
                 'events' => collect(),
                 'organizerProfile' => null,
                 'statusFilter' => null,
+                'statusCounts' => [],
             ]);
         }
 
+        $statusCounts = Event::query()
+            ->where('organizer_id', $organizerProfile->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($count): int => (int) $count)
+            ->all();
+
         $query = Event::where('organizer_id', $organizerProfile->id)
-            ->with(['category', 'positions']);
+            ->with(['category', 'positions'])
+            ->withCount([
+                'applications',
+                'applications as accepted_applications_count' => fn ($q) => $q->where('status', ApplicationStatus::Accepted),
+            ]);
 
         // Filter by status if provided
         $statusFilter = $request->query('status');
@@ -47,9 +62,9 @@ class EventController extends Controller
             $query->where('status', $statusFilter);
         }
 
-        $events = $query->orderByDesc('created_at')->paginate(12);
+        $events = $query->orderByDesc('created_at')->paginate(12)->withQueryString();
 
-        return view('eo.events.index', compact('events', 'organizerProfile', 'statusFilter'));
+        return view('eo.events.index', compact('events', 'organizerProfile', 'statusFilter', 'statusCounts'));
     }
 
     /**
@@ -59,7 +74,13 @@ class EventController extends Controller
     {
         Gate::authorize('view', $event);
 
-        $event->load(['category', 'positions']);
+        $event->load([
+            'category',
+            'positions' => fn ($q) => $q->withCount([
+                'applications',
+                'applications as accepted_applications_count' => fn ($aq) => $aq->where('status', ApplicationStatus::Accepted),
+            ]),
+        ]);
 
         return view('eo.events.show', compact('event'));
     }
@@ -134,6 +155,8 @@ class EventController extends Controller
 
         Cache::forget('eo_dashboard_'.$organizerProfile->id);
 
+        EoNavigationCounts::forget($organizerProfile->id);
+
         return redirect()->route('eo.events.edit', $event)
             ->with('success', 'Event berhasil disimpan sebagai draft. Tambahkan posisi untuk melengkapi event Anda.');
     }
@@ -206,6 +229,8 @@ class EventController extends Controller
 
         Cache::forget('eo_dashboard_'.$event->organizer_id);
 
+        EoNavigationCounts::forget($event->organizer_id);
+
         return redirect()->route('eo.events.edit', $event)
             ->with('success', 'Event berhasil diperbarui.');
     }
@@ -226,13 +251,15 @@ class EventController extends Controller
 
         Cache::forget('eo_dashboard_'.$event->organizer_id);
 
+        EoNavigationCounts::forget($event->organizer_id);
+
         return redirect()->route('eo.events.index')
             ->with('success', 'Event berhasil dihapus.');
     }
 
     /**
      * Close event registration.
-     * Transitions: active → closed
+     * Transitions: active â†’ closed
      */
     public function close(Event $event): RedirectResponse
     {
@@ -242,12 +269,14 @@ class EventController extends Controller
 
         Cache::forget('eo_dashboard_'.$event->organizer_id);
 
+        EoNavigationCounts::forget($event->organizer_id);
+
         return back()->with('success', 'Pendaftaran event berhasil ditutup.');
     }
 
     /**
      * Mark the event as finished.
-     * Transitions: active|closed → finished
+     * Transitions: active|closed â†’ finished
      */
     public function finish(Event $event): RedirectResponse
     {
@@ -257,12 +286,14 @@ class EventController extends Controller
 
         Cache::forget('eo_dashboard_'.$event->organizer_id);
 
+        EoNavigationCounts::forget($event->organizer_id);
+
         return back()->with('success', 'Event berhasil ditandai selesai.');
     }
 
     /**
      * Submit event for admin review.
-     * Transitions: draft → pending_review
+     * Transitions: draft â†’ pending_review
      */
     public function submit(Request $request, Event $event): RedirectResponse
     {
@@ -316,6 +347,8 @@ class EventController extends Controller
         $event->update(['status' => EventStatus::PendingReview]);
 
         Cache::forget('eo_dashboard_'.$event->organizer_id);
+
+        EoNavigationCounts::forget($event->organizer_id);
 
         return redirect()->route('eo.events.index')
             ->with('success', 'Event berhasil diajukan untuk review admin. Kami akan menghubungi Anda setelah proses review selesai.');

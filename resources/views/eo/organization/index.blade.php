@@ -1,22 +1,22 @@
 <x-layouts.eo title="Profil Organisasi — Vola">
 
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <a href="{{ route('eo.dashboard') }}" class="hover:text-gray-700">Beranda EO</a>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-5">
+        <a href="{{ route('eo.dashboard') }}" class="hover:text-brand-600 font-medium transition-colors">Beranda EO</a>
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
         </svg>
-        <span class="text-gray-900 font-medium">Profil Organisasi</span>
+        <span class="text-slate-900 font-semibold">Profil Organisasi</span>
     </nav>
 
     {{-- Page Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-7">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Profil Organisasi</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Profil Organisasi</h1>
             <p class="text-gray-500 mt-1 text-sm">Kelola identitas resmi penyelenggara, kontak verifikasi, dan informasi organisasi.</p>
         </div>
         <a href="{{ route('eo.organization.edit') }}"
-           class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 text-white text-sm font-medium rounded-lg hover:bg-brand-700 transition-colors shrink-0">
+           class="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 shadow-sm shadow-brand-600/20 transition-all active:scale-95 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
             </svg>

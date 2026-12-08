@@ -27,6 +27,7 @@ use App\Http\Controllers\Eo\ApplicantController;
 use App\Http\Controllers\Eo\BillingController;
 use App\Http\Controllers\Eo\CrewCoordinationController;
 use App\Http\Controllers\Eo\EoDashboardController;
+use App\Http\Controllers\Eo\EoNavbarController;
 use App\Http\Controllers\Eo\EventController;
 use App\Http\Controllers\Eo\EventPositionController;
 use App\Http\Controllers\Eo\OrganizerProfileController;
@@ -284,6 +285,10 @@ Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
 
         Route::post('/billing/{payment}/verify', [BillingController::class, 'verify'])
             ->name('billing.verify');
+
+        // API Navbar EO (pencarian cepat topbar)
+        Route::get('/api/global-search', [EoNavbarController::class, 'globalSearch'])
+            ->name('api.global-search');
     });
 
 // Route Admin
