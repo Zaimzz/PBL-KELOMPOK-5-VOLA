@@ -103,6 +103,69 @@ class CrewDashboardTest extends TestCase
             ->assertDontSee('Acara Seminar Uji');
     }
 
+    public function test_dashboard_shows_upcoming_accepted_agenda_and_recent_applications_for_own_crew(): void
+    {
+        [$user, $profile] = $this->volunteer();
+        [, $otherProfile] = $this->volunteer();
+
+        $upcomingEvent = $this->openEvent([
+            'title' => 'Konser Musik Mendatang',
+            'start_date' => today()->addDays(5),
+            'end_date' => today()->addDays(6),
+        ]);
+        $upcomingPosition = EventPosition::factory()->create([
+            'event_id' => $upcomingEvent->id,
+            'name' => 'Stage Liaison',
+        ]);
+
+        $pastEvent = Event::factory()->active()->create([
+            'organizer_id' => OrganizerProfile::factory()->verified()->create()->id,
+            'title' => 'Festival Lampau Selesai',
+            'start_date' => today()->subDays(10),
+            'end_date' => today()->subDays(9),
+            'registration_deadline' => today()->subDays(15),
+        ]);
+        $pastPosition = EventPosition::factory()->create(['event_id' => $pastEvent->id]);
+
+        $otherEvent = Event::factory()->create([
+            'organizer_id' => OrganizerProfile::factory()->verified()->create()->id,
+            'title' => 'Acara Crew Lain Rahasia',
+            'start_date' => today()->addDays(3),
+            'end_date' => today()->addDays(4),
+        ]);
+        $otherPosition = EventPosition::factory()->create(['event_id' => $otherEvent->id]);
+
+        Application::factory()->create([
+            'volunteer_profile_id' => $profile->id,
+            'position_id' => $upcomingPosition->id,
+            'status' => 'accepted',
+        ]);
+        Application::factory()->create([
+            'volunteer_profile_id' => $profile->id,
+            'position_id' => $pastPosition->id,
+            'status' => 'accepted',
+        ]);
+        Application::factory()->create([
+            'volunteer_profile_id' => $otherProfile->id,
+            'position_id' => $otherPosition->id,
+            'status' => 'accepted',
+        ]);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertSee('Konser Musik Mendatang')
+            ->assertSee('Stage Liaison')
+            ->assertSee('Festival Lampau Selesai')
+            ->assertDontSee('Acara Crew Lain Rahasia');
+
+        $upcomingAgenda = $response->viewData('upcomingAcceptedEvents');
+        $recentApps = $response->viewData('recentApplications');
+
+        $this->assertCount(1, $upcomingAgenda);
+        $this->assertSame('Konser Musik Mendatang', $upcomingAgenda[0]['title']);
+        $this->assertCount(2, $recentApps);
+    }
+
     public function test_eo_and_guest_cannot_access_crew_dashboard(): void
     {
         $eo = User::factory()->create(['role' => UserRole::Eo]);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Crew;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
@@ -40,6 +41,8 @@ class CrewDashboardController extends Controller
         $activeApplicationsCount = 0;
         $pendingReviewCount = 0;
         $acceptedCount = 0;
+        $upcomingAcceptedEvents = collect();
+        $recentApplications = collect();
 
         if ($volunteerProfile !== null) {
             $counts = Application::where('volunteer_profile_id', $volunteerProfile->id)
@@ -53,6 +56,104 @@ class CrewDashboardController extends Controller
             $activeApplicationsCount = (int) ($counts->active_count ?? 0);
             $pendingReviewCount = (int) ($counts->pending_count ?? 0);
             $acceptedCount = (int) ($counts->accepted_count ?? 0);
+
+            $now = now();
+            $today = $now->toDateString();
+
+            $upcomingAcceptedEvents = Application::query()
+                ->where('volunteer_profile_id', $volunteerProfile->id)
+                ->where('status', ApplicationStatus::Accepted->value)
+                ->whereHas('position.event', function ($query) use ($today): void {
+                    $query->where(function ($dateQuery) use ($today): void {
+                        $dateQuery->whereDate('end_date', '>=', $today)
+                            ->orWhere(function ($fallbackQuery) use ($today): void {
+                                $fallbackQuery->whereNull('end_date')
+                                    ->whereDate('start_date', '>=', $today);
+                            });
+                    });
+                })
+                ->with(['position.event.organizer'])
+                ->get()
+                ->map(function (Application $application) use ($now): ?array {
+                    $event = $application->position?->event;
+                    if ($event === null) {
+                        return null;
+                    }
+
+                    $startDate = $event->start_date?->copy()->startOfDay();
+                    $endDate = ($event->end_date ?? $event->start_date)?->copy()->endOfDay();
+                    $isOngoing = $startDate !== null && $endDate !== null && $now->betweenIncluded($startDate, $endDate);
+
+                    $startText = $event->start_date?->translatedFormat('d M Y');
+                    $endText = $event->end_date?->translatedFormat('d M Y');
+                    $dateText = ($endText && $endText !== $startText)
+                        ? "{$startText} - {$endText}"
+                        : ($startText ?? '-');
+
+                    return [
+                        'event_id' => $event->id,
+                        'title' => $event->title,
+                        'organizer' => $event->organizer?->organization_name ?? 'Penyelenggara',
+                        'position' => $application->position?->name ?? 'Crew',
+                        'date' => $dateText,
+                        'start_timestamp' => $event->start_date?->getTimestamp() ?? PHP_INT_MAX,
+                        'location' => ($event->location && $event->city && stripos($event->location, $event->city) !== false)
+                            ? $event->location
+                            : (trim(($event->location ?? '').($event->city ? ', '.$event->city : ''), ', ') ?: 'Lokasi menyusul'),
+                        'status_label' => $isOngoing ? 'Sedang Berlangsung' : 'Akan Datang',
+                        'is_ongoing' => $isOngoing,
+                        'url' => route('events.detail', ['event' => $event->id, 'from' => 'dashboard']),
+                    ];
+                })
+                ->filter()
+                ->sortBy('start_timestamp')
+                ->take(3)
+                ->values();
+
+            $recentApplications = Application::query()
+                ->where('volunteer_profile_id', $volunteerProfile->id)
+                ->with(['position.event.organizer'])
+                ->latest('applied_at')
+                ->latest('id')
+                ->take(4)
+                ->get()
+                ->map(function (Application $application): array {
+                    $position = $application->position;
+                    $event = $position?->event;
+
+                    $statusValue = $application->status instanceof ApplicationStatus
+                        ? $application->status->value
+                        : (string) $application->status;
+
+                    $statusLabel = match ($statusValue) {
+                        'accepted' => 'Diterima',
+                        'rejected' => 'Tidak Lolos',
+                        'withdrawn' => 'Dibatalkan',
+                        default => 'Menunggu Seleksi',
+                    };
+
+                    $badgeClass = match ($statusValue) {
+                        'accepted' => 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+                        'rejected' => 'bg-rose-50 text-rose-700 border-rose-200/70',
+                        'withdrawn' => 'bg-slate-100 text-slate-600 border-slate-200',
+                        default => 'bg-amber-50 text-amber-700 border-amber-200/70',
+                    };
+
+                    $appliedAt = $application->applied_at ?? $application->created_at;
+
+                    return [
+                        'id' => $application->id,
+                        'event_title' => $event?->title ?? 'Event Tidak Ditemukan',
+                        'organizer' => $event?->organizer?->organization_name ?? 'Penyelenggara',
+                        'position' => $position?->name ?? 'Posisi Crew',
+                        'status' => $statusValue,
+                        'status_label' => $statusLabel,
+                        'badge_class' => $badgeClass,
+                        'time' => $appliedAt ? $appliedAt->locale('id')->diffForHumans() : 'Baru saja',
+                        'url' => $event ? route('events.detail', ['event' => $event->id, 'from' => 'dashboard']) : route('applications.index'),
+                    ];
+                })
+                ->values();
         }
 
         $selectedCategory = strtolower(
@@ -78,7 +179,6 @@ class CrewDashboardController extends Controller
 
                 $dbEvents = $query
                     ->latest('published_at')
-                    ->take(8)
                     ->get();
 
                 return $dbEvents->map(function (Event $event): array {
@@ -102,10 +202,13 @@ class CrewDashboardController extends Controller
                         'id' => $event->id,
                         'title' => $event->title,
                         'category' => $event->category?->name ?? 'Umum',
+                        'category_slug' => strtolower($event->category?->slug ?? 'umum'),
                         'filter_category' => strtolower($event->category?->name ?? 'umum'),
                         'organizer' => $event->organizer?->organization_name ?? '-',
                         'organizer_verified' => $isVerified,
-                        'location' => trim(($event->location ?? '').($event->city ? ', '.$event->city : ''), ', '),
+                        'location' => ($event->location && $event->city && stripos($event->location, $event->city) !== false)
+                            ? $event->location
+                            : trim(($event->location ?? '').($event->city ? ', '.$event->city : ''), ', '),
                         'date' => $dateFormatted,
                         'status' => 'Open Volunteer',
                         'status_badge_type' => 'success',
@@ -129,6 +232,8 @@ class CrewDashboardController extends Controller
             'activeApplicationsCount',
             'pendingReviewCount',
             'acceptedCount',
+            'upcomingAcceptedEvents',
+            'recentApplications',
             'recommendedEvents',
             'categories',
             'selectedCategory'

@@ -196,4 +196,83 @@ class SearchTest extends TestCase
         $responseTwo->assertOk();
         $responseTwo->assertSee('Jogja International Street Festival 2026');
     }
+
+    public function test_event_detail_builds_clean_map_query_without_duplicate_city(): void
+    {
+        $user = $this->volunteer();
+
+        $realVenueEvent = $this->createActiveEvent([
+            'title' => 'Konser Sabuga Bandung',
+            'location' => 'Sasana Budaya Ganesha (Sabuga)',
+            'city' => 'Bandung',
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get(route('events.detail', ['event' => $realVenueEvent->id]));
+
+        $response->assertOk();
+        $eventData = $response->viewData('eventData');
+        $this->assertSame('Sasana Budaya Ganesha (Sabuga), Bandung, Indonesia', $eventData['map_query']);
+        $this->assertSame(15, $eventData['map_zoom']);
+
+        $syntheticEvent = $this->createActiveEvent([
+            'title' => 'Event Lama Seeder',
+            'location' => 'Pusat Konvensi dan Gedung Serbaguna Bandung',
+            'city' => 'Bandung',
+        ]);
+
+        $responseSynthetic = $this->actingAs($user)
+            ->get(route('events.detail', ['event' => $syntheticEvent->id]));
+
+        $responseSynthetic->assertOk();
+        $syntheticData = $responseSynthetic->viewData('eventData');
+        $this->assertSame('Bandung, Indonesia', $syntheticData['map_query']);
+        $this->assertSame(13, $syntheticData['map_zoom']);
+
+        $coordEvent = $this->createActiveEvent([
+            'title' => 'Event Koordinat Persis',
+            'location' => '-6.8856, 107.6108',
+            'city' => 'Bandung',
+        ]);
+
+        $responseCoord = $this->actingAs($user)
+            ->get(route('events.detail', ['event' => $coordEvent->id]));
+
+        $responseCoord->assertOk();
+        $coordData = $responseCoord->viewData('eventData');
+        $this->assertSame('-6.8856,107.6108', $coordData['map_query']);
+        $this->assertSame(16, $coordData['map_zoom']);
+    }
+
+    public function test_event_detail_adjusts_back_navigation_based_on_referring_page(): void
+    {
+        $user = $this->volunteer();
+        $event = $this->createActiveEvent(['title' => 'Konser Musik Nusantara']);
+
+        $cases = [
+            ['from' => 'dashboard', 'label' => 'Kembali ke Beranda', 'url' => route('dashboard')],
+            ['from' => 'my-events', 'label' => 'Kembali ke Event Saya', 'url' => route('my-events.index')],
+            ['from' => 'applications', 'label' => 'Kembali ke Lamaran Saya', 'url' => route('applications.index')],
+            ['from' => 'history', 'label' => 'Kembali ke Riwayat', 'url' => route('history.index')],
+            ['from' => 'search', 'label' => 'Kembali ke Cari Event', 'url' => route('search.index')],
+            ['from' => 'unknown', 'label' => 'Kembali ke Cari Event', 'url' => route('search.index')],
+        ];
+
+        foreach ($cases as $case) {
+            $response = $this->actingAs($user)
+                ->get(route('events.detail', ['event' => $event->id, 'from' => $case['from']]));
+
+            $response->assertOk()
+                ->assertSee($case['label'])
+                ->assertSee($case['url'], false);
+        }
+
+        $refererResponse = $this->actingAs($user)
+            ->from(route('my-events.index'))
+            ->get(route('events.detail', ['event' => $event->id]));
+
+        $refererResponse->assertOk()
+            ->assertSee('Kembali ke Event Saya')
+            ->assertSee(route('my-events.index'), false);
+    }
 }

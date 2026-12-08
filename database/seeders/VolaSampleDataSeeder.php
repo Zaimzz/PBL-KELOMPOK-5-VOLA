@@ -334,6 +334,17 @@ class VolaSampleDataSeeder extends Seeder
             ['title' => 'Donor Darah Akbar Peduli Kemanusiaan', 'cat' => 'Sosial', 'status' => EventStatus::Finished, 'city' => 'Malang'],
         ];
 
+        $cityVenues = [
+            'Malang' => 'Graha Cakrawala Universitas Negeri Malang',
+            'Surabaya' => 'Grand City Convex Surabaya',
+            'Bandung' => 'Sasana Budaya Ganesha (Sabuga)',
+            'Jakarta Selatan' => 'Balai Kartini',
+            'Yogyakarta' => 'Jogja Expo Center (JEC)',
+            'Semarang' => 'Marina Convention Center',
+            'Denpasar' => 'Taman Budaya Art Centre Bali',
+            'Surakarta' => 'Taman Balekambang Surakarta',
+        ];
+
         $allCuratedEvents = collect();
         foreach ($curatedEventTitles as $cIdx => $cItem) {
             $cat = $categories->firstWhere('name', $cItem['cat']) ?? $categories->first();
@@ -348,7 +359,7 @@ class VolaSampleDataSeeder extends Seeder
                     'title' => $cItem['title'],
                     'description' => 'Event kolaborasi berskala besar yang membuka kesempatan bagi generasi muda untuk berkontribusi secara langsung dalam tim operasional.',
                     'poster_path' => ($cIdx % 2 === 0) ? 'posters/wlPPMC4NhaPWiMahkWBrEu7fjsb0kRvJoZUeo93S.jpg' : null,
-                    'location' => 'Gedung Kesenian dan Balai Pertemuan Kota '.$cItem['city'],
+                    'location' => $cityVenues[$cItem['city']] ?? ('Balai Pertemuan '.$cItem['city']),
                     'city' => $cItem['city'],
                     'start_date' => $startDate,
                     'end_date' => $startDate->copy()->addDays(2),
@@ -409,7 +420,7 @@ class VolaSampleDataSeeder extends Seeder
                     'title' => $aItem['title'],
                     'description' => 'Kegiatan tahunan unggulan yang menghadirkan ribuan peserta serta membutuhkan relawan muda penuh semangat untuk mengisi posisi strategis operasional acara.',
                     'poster_path' => ($aIdx % 2 === 0) ? 'posters/wlPPMC4NhaPWiMahkWBrEu7fjsb0kRvJoZUeo93S.jpg' : null,
-                    'location' => 'Pusat Konvensi dan Gedung Serbaguna '.$aItem['city'],
+                    'location' => $cityVenues[$aItem['city']] ?? ('Gedung Serbaguna '.$aItem['city']),
                     'city' => $aItem['city'],
                     'start_date' => $startDate,
                     'end_date' => $startDate->copy()->addDays(2),

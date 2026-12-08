@@ -19,10 +19,13 @@ class SearchController extends Controller
 
     public function index(Request $request): View
     {
-        $query = trim((string) $request->input('q', ''));
-        $category = $request->input('category', 'Semua');
-        $location = trim((string) $request->input('location', ''));
-        $position = (array) $request->input('position', []);
+        $query = mb_substr(trim((string) $request->input('q', '')), 0, 100);
+        $category = mb_substr(trim((string) $request->input('category', 'Semua')), 0, 100);
+        $location = mb_substr(trim((string) $request->input('location', '')), 0, 100);
+        $position = array_values(array_filter(array_map(
+            static fn (mixed $item): string => is_string($item) ? mb_substr(trim($item), 0, 100) : '',
+            (array) $request->input('position', [])
+        )));
         $sort = strtolower((string) $request->input('sort', 'terdekat'));
         $page = max(1, (int) $request->input('page', 1));
         $perPage = 6;
@@ -132,18 +135,52 @@ class SearchController extends Controller
                 $imageUrl = $event->poster_url;
                 $isVerified = $event->organizer?->verification_status === VerificationStatus::Verified;
 
+                $locationText = ($event->location && $event->city && stripos($event->location, $event->city) !== false)
+                    ? $event->location
+                    : trim(($event->location ?? '').($event->city ? ', '.$event->city : ''), ', ');
+                $categoryName = $event->category?->name ?? 'Umum';
+                $organizerName = $event->organizer?->organization_name ?? '-';
+
                 return [
-                    'id' => $event->id, 'title' => $event->title, 'category' => $event->category?->name ?? 'Umum',
-                    'filter_category' => strtolower($event->category?->name ?? 'umum'), 'organizer' => $event->organizer?->organization_name ?? '-',
-                    'is_verified' => $isVerified, 'status_badge' => 'Open Volunteer', 'status_badge_type' => 'success',
-                    'date' => $dateFormatted, 'location' => trim(($event->location ?? '').($event->city ? ', '.$event->city : ''), ', '),
-                    'positions' => $positionsText ?: 'Belum ada posisi', 'days_left' => $daysLeft, 'position_count' => $positionCount,
-                    'slot_label' => $slotLabel, 'slot_type' => $slotType, 'image' => $imageUrl,
+                    'id' => $event->id,
+                    'title' => $event->title,
+                    'category' => $categoryName,
+                    'filter_category' => strtolower($categoryName),
+                    'organizer' => $organizerName,
+                    'is_verified' => $isVerified,
+                    'status_badge' => 'Open Volunteer',
+                    'status_badge_type' => 'success',
+                    'date' => $dateFormatted,
+                    'location' => $locationText,
+                    'positions' => $positionsText ?: 'Belum ada posisi',
+                    'position_names' => $positionNames->map(fn ($p) => mb_strtolower((string) $p))->values()->all(),
+                    'days_left' => $daysLeft,
+                    'position_count' => $positionCount,
+                    'slot_label' => $slotLabel,
+                    'slot_type' => $slotType,
+                    'image' => $imageUrl,
+                    'detail_url' => route('events.detail', ['event' => $event->id, 'from' => 'search']),
+                    'published_ts' => $event->published_at?->timestamp ?? 0,
+                    'deadline_ts' => $event->registration_deadline?->timestamp ?? 0,
+                    'search_text' => mb_strtolower(trim(implode(' ', [
+                        $event->title,
+                        $organizerName,
+                        $categoryName,
+                        $locationText,
+                        $positionNames->implode(' '),
+                    ]))),
                 ];
             })->values()->all();
         });
 
         $allEvents = collect($allEvents);
+        $allEventsData = $allEvents->values()->all();
+        $hasServerFilters = $query !== ''
+            || ($category !== '' && ! in_array($category, ['Semua', 'Semua Kategori'], true))
+            || ($location !== '' && $location !== 'Semua Lokasi')
+            || ! empty($position)
+            || ! empty($status)
+            || $time !== '';
 
         $totalEvents = $allEvents->count();
         $totalPages = (int) ceil($totalEvents / $perPage);
@@ -154,6 +191,23 @@ class SearchController extends Controller
         $categories = ['Semua', 'Festival', 'Seminar', 'Musik', 'Olahraga', 'Sosial', 'Kampus', 'Komunitas'];
         $locations = ['Semua Lokasi', 'Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Bali'];
 
-        return view('crew.search', compact('paginatedEvents', 'totalEvents', 'totalPages', 'page', 'perPage', 'query', 'category', 'location', 'position', 'sort', 'status', 'time', 'categories', 'locations'));
+        return view('crew.search', compact(
+            'paginatedEvents',
+            'allEventsData',
+            'hasServerFilters',
+            'totalEvents',
+            'totalPages',
+            'page',
+            'perPage',
+            'query',
+            'category',
+            'location',
+            'position',
+            'sort',
+            'status',
+            'time',
+            'categories',
+            'locations',
+        ));
     }
 }
