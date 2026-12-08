@@ -65,11 +65,11 @@
         <div class="mb-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900">Seleksi Pendaftar Crew</h1>
-                    <p class="text-gray-500 mt-1">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Seleksi Pendaftar Crew</h1>
+                    <p class="text-sm text-gray-500 mt-1">
                         Lihat data dan berkas pendaftar untuk menentukan calon Crew.
                         @if ($selectedEvent)
-                            Event: <span class="font-semibold text-gray-700">{{ $selectedEvent->title }}</span>
+                            Event: <span class="font-semibold text-slate-700">{{ $selectedEvent->title }}</span>
                         @endif
                     </p>
                 </div>
@@ -83,7 +83,7 @@
                                 id="event_id"
                                 name="event_id"
                                 onchange="document.getElementById('event-selector-form').submit()"
-                                class="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                                class="text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2.5 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                             >
                                 @foreach ($events as $event)
                                     <option value="{{ $event->id }}" {{ $selectedEvent?->id === $event->id ? 'selected' : '' }}>
@@ -101,42 +101,42 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
 
             {{-- Total Pendaftar --}}
-            <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between shadow-sm">
+            <div class="group bg-white border border-slate-200/90 rounded-2xl p-5 flex items-center justify-between shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-indigo-200/80">
                 <div>
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Pendaftar</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($totalCount) }}</p>
-                    <p class="text-xs text-gray-400 mt-1">Crew</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Pendaftar</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ number_format($totalCount) }}</p>
+                    <p class="text-xs text-gray-400 mt-1">Pelamar masuk</p>
                 </div>
-                <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-indigo-50 text-brand-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
                 </div>
             </div>
 
             {{-- Menunggu Seleksi --}}
-            <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between shadow-sm">
+            <div class="group bg-white border border-slate-200/90 rounded-2xl p-5 flex items-center justify-between shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-amber-200/80">
                 <div>
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Menunggu Seleksi</p>
-                    <p class="text-3xl font-bold text-amber-600 mt-1">{{ number_format($pendingCount) }}</p>
-                    <p class="text-xs text-gray-400 mt-1">Berkas</p>
+                    <p class="text-xs font-semibold text-gray-500">Menunggu Seleksi</p>
+                    <p class="text-3xl font-extrabold text-amber-600 mt-1">{{ number_format($pendingCount) }}</p>
+                    <p class="text-xs text-gray-400 mt-1">Perlu ditinjau</p>
                 </div>
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
             </div>
 
             {{-- Diterima --}}
-            <div class="bg-white border border-gray-100 rounded-xl p-5 flex items-center justify-between shadow-sm">
+            <div class="group bg-white border border-slate-200/90 rounded-2xl p-5 flex items-center justify-between shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-emerald-200/80">
                 <div>
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Diterima</p>
-                    <p class="text-3xl font-bold text-green-600 mt-1">{{ number_format($acceptedCount) }}</p>
+                    <p class="text-xs font-semibold text-gray-500">Diterima</p>
+                    <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ number_format($acceptedCount) }}</p>
                     <p class="text-xs text-gray-400 mt-1">Crew Diterima</p>
                 </div>
-                <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
@@ -144,7 +144,7 @@
         </div>
 
         {{-- Search & Filter --}}
-        <div class="bg-white border border-gray-100 rounded-xl shadow-sm mb-4">
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm mb-5">
             <form method="GET" action="{{ route('eo.applicants.index') }}" class="p-4 flex flex-col sm:flex-row gap-3">
                 {{-- Keep selected event --}}
                 @if ($selectedEvent)
@@ -153,7 +153,7 @@
 
                 {{-- Search --}}
                 <div class="relative flex-1">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                         <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                         </svg>
@@ -163,7 +163,7 @@
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari nama pendaftar..."
-                        class="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent bg-gray-50"
+                        class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 bg-slate-50 focus:bg-white transition-colors"
                     >
                 </div>
 
@@ -173,7 +173,7 @@
                     <select
                         id="filter-position"
                         name="position_id"
-                        class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                        class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-colors"
                     >
                         <option value="">Semua Divisi</option>
                         @foreach ($positions as $position)
@@ -190,7 +190,7 @@
                     <select
                         id="filter-status"
                         name="status"
-                        class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                        class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-colors"
                     >
                         <option value="">Semua Status</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Review</option>
@@ -203,12 +203,12 @@
                 {{-- Submit & Reset --}}
                 <div class="flex gap-2">
                     <button type="submit"
-                            class="px-4 py-2 bg-brand-600 text-white text-sm font-medium rounded-lg hover:bg-brand-700 transition-colors">
+                            class="px-4 py-2.5 bg-brand-600 text-white text-sm font-semibold rounded-xl hover:bg-brand-700 transition-colors">
                         Cari
                     </button>
                     @if (request()->hasAny(['search', 'position_id', 'status']))
                         <a href="{{ route('eo.applicants.index', array_filter(['event_id' => $selectedEvent?->id])) }}"
-                           class="px-4 py-2 bg-gray-100 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                           class="px-4 py-2.5 bg-slate-100 text-slate-600 text-sm font-semibold rounded-xl hover:bg-slate-200 transition-colors">
                             Reset
                         </a>
                     @endif
@@ -217,7 +217,7 @@
         </div>
 
         {{-- Main Table Card --}}
-        <div class="bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
 
             @if ($applications->isEmpty())
                 {{-- ====================================================

@@ -27,11 +27,11 @@
 
     <div class="max-w-3xl">
         {{-- Header card --}}
-        <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-6 mb-5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm p-6 mb-5">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                 <div>
                     <div class="flex items-center gap-3 mb-1">
-                        <h1 class="text-xl font-bold text-gray-900">Invoice Resmi</h1>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Invoice Resmi</h1>
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $statusConfig['class'] }}">
                             {{ $statusConfig['label'] }}
                         </span>
@@ -41,7 +41,7 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <a href="{{ route('eo.billing.download', $payment) }}"
                        target="_blank"
-                       class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                       class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                         </svg>
@@ -51,7 +51,7 @@
                         <button
                             type="button"
                             onclick="reopenSnap('{{ $payment->snap_token }}')"
-                            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-colors">
+                            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700 shadow-sm transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
                             </svg>

@@ -1,18 +1,18 @@
 <x-layouts.eo title="Buat Event Baru — Vola">
 
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <a href="{{ route('eo.events.index') }}" class="hover:text-gray-700">Event Saya</a>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-5">
+        <a href="{{ route('eo.events.index') }}" class="hover:text-brand-600 font-medium transition-colors">Event Saya</a>
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
         </svg>
-        <span class="text-gray-900 font-medium">Buat Event Baru</span>
+        <span class="text-slate-900 font-semibold">Buat Event Baru</span>
     </nav>
 
     {{-- Page Header --}}
-    <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Buat Event & Rekrutmen Crew Baru</h1>
-        <p class="text-gray-500 mt-1">Lengkapi informasi kegiatan dan tentukan divisi Crew yang dibutuhkan.</p>
+    <div class="mb-7">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Buat Event & Rekrutmen Crew Baru</h1>
+        <p class="text-sm text-gray-500 mt-1">Lengkapi informasi kegiatan dan tentukan divisi Crew yang dibutuhkan.</p>
     </div>
 
     <form action="{{ route('eo.events.store') }}" method="POST" enctype="multipart/form-data"
@@ -173,19 +173,25 @@
                     {{-- Times --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="start_time" class="block text-sm font-medium text-gray-700 mb-1">Waktu Mulai</label>
+                            <label for="start_time" class="block text-sm font-medium text-gray-700 mb-1">
+                                Waktu Mulai <span class="text-xs font-normal text-gray-500">(Format 24 jam)</span>
+                            </label>
                             <input type="time" name="start_time" id="start_time"
                                    value="{{ old('start_time') }}"
                                    class="w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm @error('start_time') border-red-300 @enderror">
+                            <p class="mt-1 text-xs text-gray-500">Gunakan format 24 jam (WIB), contoh: 08:00</p>
                             @error('start_time')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
                         <div>
-                            <label for="end_time" class="block text-sm font-medium text-gray-700 mb-1">Waktu Selesai</label>
+                            <label for="end_time" class="block text-sm font-medium text-gray-700 mb-1">
+                                Waktu Selesai <span class="text-xs font-normal text-gray-500">(Format 24 jam)</span>
+                            </label>
                             <input type="time" name="end_time" id="end_time"
                                    value="{{ old('end_time') }}"
                                    class="w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm @error('end_time') border-red-300 @enderror">
+                            <p class="mt-1 text-xs text-gray-500">Gunakan format 24 jam (WIB), contoh: 17:00</p>
                             @error('end_time')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
@@ -207,10 +213,13 @@
                     {{-- City --}}
                     <div>
                         <label for="city" class="block text-sm font-medium text-gray-700 mb-1">Kota</label>
-                        <input type="text" name="city" id="city"
-                               value="{{ old('city') }}"
-                               placeholder="Contoh: Bandung"
-                               class="w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm @error('city') border-red-300 @enderror">
+                        <x-city-combobox
+                            name="city"
+                            id="city"
+                            :value="old('city', '')"
+                            placeholder="Pilih atau ketik nama kota (contoh: Bandung)"
+                            :has-error="$errors->has('city')"
+                        />
                         @error('city')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror

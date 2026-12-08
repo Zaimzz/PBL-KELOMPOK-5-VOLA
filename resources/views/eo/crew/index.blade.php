@@ -61,11 +61,11 @@
         <div class="mb-6">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900">Koordinasi Crew Diterima</h1>
-                    <p class="text-gray-500 mt-1">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Koordinasi Crew Diterima</h1>
+                    <p class="text-sm text-gray-500 mt-1">
                         Daftar resmi Crew yang telah lolos seleksi. Hubungi dan koordinasikan jadwal.
                         @if ($selectedEvent)
-                            Event: <span class="font-semibold text-gray-700">{{ $selectedEvent->title }}</span>
+                            Event: <span class="font-semibold text-slate-700">{{ $selectedEvent->title }}</span>
                         @endif
                     </p>
                 </div>
@@ -79,7 +79,7 @@
                                 id="event_id"
                                 name="event_id"
                                 onchange="document.getElementById('event-form').submit()"
-                                class="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                class="text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2.5 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                             >
                                 @foreach ($events as $evt)
                                     <option value="{{ $evt->id }}" {{ $selectedEvent?->id === $evt->id ? 'selected' : '' }}>
@@ -94,38 +94,38 @@
         </div>
 
         {{-- Stats + Download bar --}}
-        <div class="bg-white border border-gray-100 rounded-xl shadow-sm p-5 mb-6">
+        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 mb-6">
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
 
                 {{-- Total diterima --}}
                 <div class="flex items-center gap-4 flex-1">
-                    <div class="w-12 h-12 bg-brand-50 rounded-xl flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-12 h-12 bg-indigo-50 text-brand-600 rounded-2xl flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                     </div>
                     <div>
-                        <p class="text-xs text-gray-500 font-medium uppercase tracking-wide">Total Crew Diterima</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ number_format($totalAccepted) }}</p>
+                        <p class="text-xs text-gray-500 font-semibold">Total Crew Diterima</p>
+                        <p class="text-3xl font-extrabold text-slate-900">{{ number_format($totalAccepted) }}</p>
                         <p class="text-xs text-gray-400">Crew</p>
                     </div>
                 </div>
 
-                <div class="hidden sm:block w-px h-14 bg-gray-100"></div>
+                <div class="hidden sm:block w-px h-14 bg-slate-100"></div>
 
                 {{-- Sisa Kuota --}}
                 <div class="flex items-center gap-4 flex-1">
-                    <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center shrink-0">
-                        <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </div>
                     <div>
-                        <p class="text-xs text-gray-500 font-medium uppercase tracking-wide">Sisa Kuota Terbuka</p>
+                        <p class="text-xs text-gray-500 font-semibold">Sisa Kuota Terbuka</p>
                         @if ($positions->isEmpty())
-                            <p class="text-3xl font-bold text-gray-400">—</p>
+                            <p class="text-3xl font-extrabold text-gray-400">—</p>
                         @else
-                            <p class="text-3xl font-bold text-amber-600">{{ $openQuotaCount }} Posisi</p>
+                            <p class="text-3xl font-extrabold text-amber-600">{{ $openQuotaCount }} Posisi</p>
                             <p class="text-xs text-gray-400">
                                 @php
                                     $positionsDetail = $positions->filter(fn($p) => $p->quota !== null && ($p->quota - $p->accepted_count) > 0);
@@ -140,13 +140,13 @@
                     </div>
                 </div>
 
-                <div class="hidden sm:block w-px h-14 bg-gray-100"></div>
+                <div class="hidden sm:block w-px h-14 bg-slate-100"></div>
 
                 {{-- Download --}}
                 <div class="shrink-0">
                     @if ($selectedEvent && $totalAccepted > 0)
                         <a href="{{ route('eo.crew.export', array_filter(['event_id' => $selectedEvent->id, 'position_id' => $filterPositionId])) }}"
-                           class="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">
+                           class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 shadow-sm transition-all active:scale-95">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
@@ -154,7 +154,7 @@
                         </a>
                     @else
                         <button disabled
-                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-200 text-gray-400 text-sm font-medium rounded-lg cursor-not-allowed">
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-200 text-slate-400 text-sm font-semibold rounded-xl cursor-not-allowed">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
@@ -170,16 +170,16 @@
             <div class="flex flex-wrap gap-2 mb-6">
                 {{-- All filter --}}
                 <a href="{{ route('eo.crew.index', array_filter(['event_id' => $selectedEvent?->id])) }}"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-colors
-                       {{ ! $filterPositionId ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-300 hover:text-brand-600' }}">
+                   class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border transition-all
+                       {{ ! $filterPositionId ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-brand-600/20' : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-700' }}">
                     Semua Divisi
                     <span class="text-xs {{ ! $filterPositionId ? 'opacity-80' : 'text-gray-400' }}">({{ $totalAccepted }})</span>
                 </a>
 
                 @foreach ($positions as $pos)
                     <a href="{{ route('eo.crew.index', array_filter(['event_id' => $selectedEvent?->id, 'position_id' => $pos->id])) }}"
-                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-colors
-                           {{ (string) $filterPositionId === (string) $pos->id ? 'bg-brand-600 text-white border-brand-600' : 'bg-white text-gray-600 border-gray-200 hover:border-brand-300 hover:text-brand-600' }}">
+                       class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border transition-all
+                           {{ (string) $filterPositionId === (string) $pos->id ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-brand-600/20' : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-700' }}">
                         {{ $pos->name }}
                         <span class="text-xs {{ (string) $filterPositionId === (string) $pos->id ? 'opacity-80' : 'text-gray-400' }}">({{ $pos->accepted_count }})</span>
                     </a>

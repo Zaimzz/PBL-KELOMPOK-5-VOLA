@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventPosition;
+use App\Support\EoNavigationCounts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -23,10 +24,20 @@ class EoDashboardController extends Controller
 
         $events = collect();
         $totalEvents = 0;
+        $activeCount = 0;
         $draftCount = 0;
         $pendingReviewCount = 0;
         $awaitingPaymentCount = 0;
         $rejectedCount = 0;
+        $pendingApplicantsCount = EoNavigationCounts::for($organizerProfile)['pending_applicants'];
+
+        $hour = now()->hour;
+        $greetingTime = match (true) {
+            $hour < 11 => 'Pagi',
+            $hour < 15 => 'Siang',
+            $hour < 18 => 'Sore',
+            default => 'Malam',
+        };
 
         if ($organizerProfile) {
             // Cache hanya menyimpan array/scalar agar tidak bergantung pada
@@ -71,6 +82,7 @@ class EoDashboardController extends Controller
             $statusCounts = $payload['statusCounts'];
 
             $totalEvents = (int) array_sum($statusCounts);
+            $activeCount = (int) ($statusCounts[EventStatus::Active->value] ?? 0);
             $draftCount = (int) ($statusCounts[EventStatus::Draft->value] ?? 0);
             $pendingReviewCount = (int) ($statusCounts[EventStatus::PendingReview->value] ?? 0);
             $awaitingPaymentCount = (int) ($statusCounts[EventStatus::AwaitingPayment->value] ?? 0);
@@ -81,10 +93,13 @@ class EoDashboardController extends Controller
             'organizerProfile',
             'events',
             'totalEvents',
+            'activeCount',
             'draftCount',
             'pendingReviewCount',
             'awaitingPaymentCount',
             'rejectedCount',
+            'pendingApplicantsCount',
+            'greetingTime',
         ));
     }
 }

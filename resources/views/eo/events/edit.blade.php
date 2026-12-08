@@ -1,24 +1,24 @@
 <x-layouts.eo title="Edit Event — Vola">
 
     {{-- Breadcrumb --}}
-    <nav class="flex items-center gap-2 text-sm text-gray-500 mb-6">
-        <a href="{{ route('eo.events.index') }}" class="hover:text-gray-700">Event Saya</a>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <nav class="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-5">
+        <a href="{{ route('eo.events.index') }}" class="hover:text-brand-600 font-medium transition-colors">Event Saya</a>
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
         </svg>
-        <span class="text-gray-900 font-medium truncate max-w-xs">{{ $event->title }}</span>
+        <span class="text-slate-900 font-semibold truncate max-w-xs">{{ $event->title }}</span>
     </nav>
 
     {{-- Page Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-7">
         <div>
-            <div class="flex items-center gap-2 mb-2">
-                <h1 class="text-2xl font-bold text-gray-900">Edit Event</h1>
+            <div class="flex items-center gap-2.5 flex-wrap mb-1.5">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Edit Event</h1>
                 <x-badge-status :status="$event->status->value" />
             </div>
             @if ($event->status->value === 'rejected' && $event->rejection_reason)
-                <div class="mt-2 p-3 bg-red-50 border border-red-200 rounded-lg max-w-xl">
-                    <p class="text-sm text-red-700"><strong>Alasan Penolakan Admin:</strong> {{ $event->rejection_reason }}</p>
+                <div class="mt-2 p-3 bg-red-50 border border-red-200 rounded-xl max-w-xl">
+                    <p class="text-xs sm:text-sm text-red-700"><strong>Alasan Penolakan Admin:</strong> {{ $event->rejection_reason }}</p>
                 </div>
             @endif
             @if ($event->status->value === 'pending_review')
@@ -33,7 +33,7 @@
                 @csrf
                 <button type="submit"
                         onclick="return confirm('Kirim event ini untuk review admin?')"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors shrink-0">
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white text-sm font-semibold rounded-xl hover:bg-emerald-700 shadow-sm transition-all active:scale-95 shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
@@ -231,21 +231,27 @@
                         {{-- Times --}}
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label for="start_time" class="block text-sm font-medium text-gray-700 mb-1">Waktu Mulai</label>
+                                <label for="start_time" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Waktu Mulai <span class="text-xs font-normal text-gray-500">(Format 24 jam)</span>
+                                </label>
                                 <input type="time" name="start_time" id="start_time"
                                        value="{{ old('start_time', $event->start_time ? date('H:i', strtotime((string) $event->start_time)) : '') }}"
                                        {{ $isLocked ? 'disabled' : '' }}
                                        class="w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm {{ $isLocked ? 'bg-gray-50 text-gray-500' : '' }} @error('start_time') border-red-300 @enderror">
+                                <p class="mt-1 text-xs text-gray-500">Gunakan format 24 jam (WIB), contoh: 08:00</p>
                                 @error('start_time')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div>
-                                <label for="end_time" class="block text-sm font-medium text-gray-700 mb-1">Waktu Selesai</label>
+                                <label for="end_time" class="block text-sm font-medium text-gray-700 mb-1">
+                                    Waktu Selesai <span class="text-xs font-normal text-gray-500">(Format 24 jam)</span>
+                                </label>
                                 <input type="time" name="end_time" id="end_time"
                                        value="{{ old('end_time', $event->end_time ? date('H:i', strtotime((string) $event->end_time)) : '') }}"
                                        {{ $isLocked ? 'disabled' : '' }}
                                        class="w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm {{ $isLocked ? 'bg-gray-50 text-gray-500' : '' }} @error('end_time') border-red-300 @enderror">
+                                <p class="mt-1 text-xs text-gray-500">Gunakan format 24 jam (WIB), contoh: 17:00</p>
                                 @error('end_time')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
@@ -268,11 +274,14 @@
                         {{-- City --}}
                         <div>
                             <label for="city" class="block text-sm font-medium text-gray-700 mb-1">Kota</label>
-                            <input type="text" name="city" id="city"
-                                   value="{{ old('city', $event->city) }}"
-                                   {{ $isLocked ? 'disabled' : '' }}
-                                   placeholder="Nama kota"
-                                   class="w-full rounded-lg border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm {{ $isLocked ? 'bg-gray-50 text-gray-500' : '' }}">
+                            <x-city-combobox
+                                name="city"
+                                id="city"
+                                :value="old('city', $event->city ?? '')"
+                                placeholder="Pilih atau ketik nama kota"
+                                :disabled="$isLocked"
+                                :has-error="$errors->has('city')"
+                            />
                             @error('city')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
