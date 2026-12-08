@@ -1,59 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# VOLA
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**VOLA** adalah aplikasi web berbasis Laravel untuk menghubungkan **Event Organizer (EO)** dengan **Crew / Relawan** dalam pengelolaan event, rekrutmen posisi, koordinasi crew, pembayaran invoice (Midtrans), serta kurasi dan moderasi oleh **Admin**.
 
-## About Laravel
+## Prasyarat
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Pastikan perangkat Anda sudah terpasang:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **PHP** `>= 8.3`
+- **Composer**
+- **Node.js** & **npm**
+- **Database** (SQLite secara default, atau MySQL/PostgreSQL)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Cara Menjalankan Produk
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <url-repository>
+cd PBL-KELOMPOK-5-VOLA
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install Dependensi
 
-## Contributing
+```bash
+composer install
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Konfigurasi Environment
 
-## Code of Conduct
+Salin file `.env.example` menjadi `.env`, lalu buat application key:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+> **Windows (PowerShell):** gunakan `Copy-Item .env.example .env` sebagai pengganti `cp`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Sesuaikan konfigurasi di `.env` bila diperlukan:
 
-## License
+- **Database:** Secara default menggunakan `DB_CONNECTION=sqlite`. Pastikan file `database/database.sqlite` tersedia (buat file kosong jika belum ada), atau ubah konfigurasi `DB_*` jika menggunakan MySQL/PostgreSQL.
+- **Layanan Opsional:** Konfigurasikan variabel `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (login Google), `MIDTRANS_*` (pembayaran sandbox), `MAIL_*` (email), dan `SUPABASE_STORAGE_*` jika fitur tersebut digunakan.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4. Migrasi Database, Seeder, dan Storage Link
 
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
+
+### 5. Jalankan Aplikasi
+
+**Opsi A — Satu perintah (direkomendasikan):**
+
+```bash
+composer run dev
+```
+
+**Opsi B — Jalankan secara terpisah (dua terminal):**
+
+Terminal 1 (Backend Laravel):
+
+```bash
+php artisan serve
+```
+
+Terminal 2 (Frontend Vite):
+
+```bash
+npm run dev
+```
+
+Atau build aset frontend terlebih dahulu jika tidak menjalankan Vite dev server:
+
+```bash
+npm run build
+```
+
+Setelah berjalan, buka aplikasi di browser melalui:
+
+```text
+http://localhost:8000
+```
+
+## Akun Uji
+
+Gunakan akun berikut untuk menguji aplikasi sesuai perannya:
+
+| Role | Halaman Login | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Crew (Volunteer)** | `/login` | `ujicrew@gmail.com` | `ujicrew321` |
+| **Event Organizer (EO)** | `/login` | `ujieo@gmail.com` | `ujieo321` |
+| **Admin** *(dari seeder)* | `/admin/login` | `admin@vola.id` | `password` |
+
+> **Catatan:** Jika menjalankan seeder lokal (`php artisan migrate --seed`), tersedia pula akun contoh Crew dan EO tambahan yang didefinisikan pada `database/seeders/VolaSampleDataSeeder.php` dengan password default `password`.
+
+## Menjalankan Pengujian
+
+Untuk menjalankan suite pengujian otomatis (Pest):
+
+```bash
+php artisan test
+```
