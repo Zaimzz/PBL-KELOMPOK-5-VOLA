@@ -1,368 +1,158 @@
+@php
+    $docId = 'VOLA-RKP-'.strtoupper(substr(md5($displayName.date('Y-m-d')), 0, 10));
+    $issuedAt = \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <title>Ringkasan Riwayat - {{ $displayName }}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rekapitulasi Riwayat Volunteer — {{ $displayName }} — VOLA</title>
+
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #1f2937;
-            line-height: 1.6;
-            background: #ffffff;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
-            color: white;
-            padding: 40px 50px;
-            border-radius: 0 0 20px 20px;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
-
-        .logo {
-            font-size: 28px;
-            font-weight: 900;
-            letter-spacing: -1px;
-        }
-
-        .logo span {
-            color: #FDE68A;
-        }
-
-        .badge-crew {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            margin-left: 8px;
-            letter-spacing: 1px;
-        }
-
-        .doc-title {
-            font-size: 12px;
-            opacity: 0.9;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .header-content h1 {
-            font-size: 26px;
-            font-weight: 800;
-            margin-bottom: 8px;
-        }
-
-        .header-content p {
-            font-size: 13px;
-            opacity: 0.9;
-            margin-bottom: 4px;
-        }
-
-        .header-content .email {
-            font-size: 12px;
-            opacity: 0.75;
-        }
-
-        .content {
-            padding: 40px 50px;
-        }
-
-        .stats {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .stat-card {
-            flex: 1;
-            background: #F9FAFB;
-            border: 1px solid #E5E7EB;
-            border-radius: 12px;
-            padding: 20px;
-        }
-
-        .stat-label {
-            font-size: 10px;
-            font-weight: 700;
-            color: #6B7280;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 6px;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 800;
-            color: #4F46E5;
-        }
-
-        .stat-sub {
-            font-size: 10px;
-            color: #9CA3AF;
-            margin-top: 4px;
-        }
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: #111827;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #4F46E5;
-            display: inline-block;
-        }
-
-        .event-list {
-            margin-bottom: 30px;
-        }
-
-        .event-card {
-            background: #ffffff;
-            border: 1px solid #E5E7EB;
-            border-radius: 10px;
-            padding: 18px 20px;
-            margin-bottom: 14px;
-            page-break-inside: avoid;
-        }
-
-        .event-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 10px;
-        }
-
-        .event-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #111827;
-            flex: 1;
-        }
-
-        .event-status {
-            background: #D1FAE5;
-            color: #047857;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-            margin-left: 10px;
-        }
-
-        .event-organizer {
-            font-size: 11px;
-            color: #4F46E5;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .event-details {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .event-detail-item {
-            flex: 1;
-            min-width: 150px;
-        }
-
-        .event-detail-label {
-            font-size: 9px;
-            font-weight: 700;
-            color: #9CA3AF;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
-        }
-
-        .event-detail-value {
-            font-size: 11px;
-            color: #374151;
-            font-weight: 500;
-        }
-
-        .footer {
-            padding: 30px 50px;
-            border-top: 1px solid #E5E7EB;
-            text-align: center;
-        }
-
-        .footer p {
-            font-size: 10px;
-            color: #9CA3AF;
-            margin-bottom: 4px;
-        }
-
-        .footer .brand {
-            font-weight: 700;
-            color: #4F46E5;
-        }
-
-        .page-break {
-            page-break-before: always;
-        }
-
-        .certificate-note {
-            background: #FEF3C7;
-            border-left: 4px solid #F59E0B;
-            padding: 15px 20px;
-            border-radius: 6px;
-            margin-top: 30px;
-        }
-
-        .certificate-note h3 {
-            font-size: 12px;
-            font-weight: 700;
-            color: #92400E;
-            margin-bottom: 6px;
-        }
-
-        .certificate-note p {
-            font-size: 11px;
-            color: #78350F;
-            line-height: 1.5;
-        }
-
-        .signature-section {
-            margin-top: 50px;
-            display: flex;
-            justify-content: flex-end;
-        }
-
-        .signature-box {
-            text-align: center;
-            width: 200px;
-        }
-
-        .signature-box p {
-            font-size: 10px;
-            color: #6B7280;
-            margin-bottom: 60px;
-        }
-
-        .signature-line {
-            border-top: 1px solid #374151;
-            padding-top: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            color: #111827;
-        }
-
-        .signature-role {
-            font-size: 10px;
-            color: #6B7280;
-            margin-top: 2px;
+        body { font-family: 'Poppins', sans-serif; }
+        @media print {
+            @page { margin: 1cm; size: A4 portrait; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-100 print:bg-white text-slate-800 p-4 sm:p-10 print:p-0 antialiased selection:bg-brand-200 selection:text-brand-900">
 
-    <div class="header">
-        <div class="header-top">
-            <div class="logo">VOLA<span>.</span><span class="badge-crew">CREW</span></div>
-            <div class="doc-title">Ringkasan Riwayat Volunteer</div>
-        </div>
-        <div class="header-content">
-            <h1>{{ $displayName }}</h1>
-            <p>📍 {{ $displayCity }}, Indonesia</p>
-            <p class="email">✉️ {{ $displayEmail }}</p>
-        </div>
+    <!-- Bilah Aksi Cetak -->
+    <div class="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden no-print">
+        <button type="button"
+                onclick="if (window.history.length > 1) { window.history.back(); } else { window.close(); }"
+                class="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-all shadow-xs flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Kembali
+        </button>
+        <button type="button"
+                onclick="window.print()"
+                class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 rounded-lg hover:bg-brand-700 transition-all shadow-xs flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            Cetak PDF
+        </button>
     </div>
 
-    <div class="content">
-
-        <div class="stats">
-            <div class="stat-card">
-                <div class="stat-label">Total Event</div>
-                <div class="stat-value">{{ $totalEvents }}</div>
-                <div class="stat-sub">Event telah diselesaikan</div>
+    <!-- Kontainer Dokumen A4 -->
+    <div class="max-w-4xl mx-auto bg-white rounded-xl print:rounded-none border border-slate-200 print:border-none p-8 print:p-0 shadow-sm print:shadow-none print:max-w-full relative overflow-hidden">
+        <!-- Kop Dokumen -->
+        <div class="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-5 mb-5">
+            <div class="mb-4 sm:mb-0">
+                <x-vola-logo />
+                <p class="mt-1 text-[10px] text-slate-500 font-semibold uppercase tracking-wider">Portofolio Kontribusi Volunteer</p>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">Estimasi Jam</div>
-                <div class="stat-value">{{ $totalHours }}+</div>
-                <div class="stat-sub">Jam kontribusi</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Kategori</div>
-                <div class="stat-value">{{ $totalCategories }}</div>
-                <div class="stat-sub">Jenis event berbeda</div>
+            <div class="sm:text-right">
+                <h1 class="text-lg font-bold text-slate-900 uppercase tracking-tight">REKAPITULASI RIWAYAT VOLUNTEER</h1>
+                <p class="mt-0.5 text-xs text-slate-500">ID Dokumen: <strong class="text-slate-900 font-mono">{{ $docId }}</strong></p>
+                <p class="mt-0.5 text-[11px] text-slate-500">Dicetak pada: {{ $issuedAt }} WIB</p>
             </div>
         </div>
 
-        <h2 class="section-title">📋 Riwayat Event yang Diikuti</h2>
-        
-        <div class="event-list">
-            @foreach($allHistories as $index => $event)
-            <div class="event-card">
-                <div class="event-header">
-                    <div class="event-title">
-                        {{ $index + 1 }}. {{ $event['event_title'] }}
-                    </div>
-                    <div class="event-status">{{ $event['status_label'] }}</div>
+        <!-- Identitas Pemilik Portofolio -->
+        <div class="bg-slate-50/70 print:bg-transparent border border-slate-200 rounded-lg print:rounded-none p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <span class="text-[10px] font-semibold uppercase text-slate-400 tracking-wider block">Nama Volunteer</span>
+                <p class="text-base font-bold text-slate-900">{{ $displayName }}</p>
+            </div>
+            <div class="flex flex-wrap gap-6 text-xs">
+                <div>
+                    <span class="text-[10px] font-semibold uppercase text-slate-400 tracking-wider block">Domisili</span>
+                    <span class="font-semibold text-slate-800">{{ $displayCity }}, Indonesia</span>
                 </div>
-                <div class="event-organizer">{{ $event['organizer'] }}</div>
-                <div class="event-details">
-                    <div class="event-detail-item">
-                        <div class="event-detail-label">Posisi</div>
-                        <div class="event-detail-value">{{ $event['position'] }}</div>
-                    </div>
-                    <div class="event-detail-item">
-                        <div class="event-detail-label">Tanggal</div>
-                        <div class="event-detail-value">{{ $event['date'] }}</div>
-                    </div>
-                    <div class="event-detail-item">
-                        <div class="event-detail-label">Lokasi</div>
-                        <div class="event-detail-value">{{ $event['location'] }}</div>
-                    </div>
-                    <div class="event-detail-item">
-                        <div class="event-detail-label">Kategori</div>
-                        <div class="event-detail-value">{{ $event['category'] }}</div>
-                    </div>
+                <div>
+                    <span class="text-[10px] font-semibold uppercase text-slate-400 tracking-wider block">Email</span>
+                    <span class="font-semibold text-slate-800">{{ $displayEmail }}</span>
                 </div>
             </div>
-            @endforeach
         </div>
 
-        <div class="certificate-note">
-            <h3>📜 Tentang Sertifikat</h3>
-            <p>
-                Seluruh event di atas telah diverifikasi dan sertifikat resmi telah diterbitkan oleh masing-masing penyelenggara. 
-                Sertifikat dapat diunduh kapan saja melalui dashboard VOLA pada menu <strong>Riwayat Pengalaman</strong>.
-                Setiap sertifikat memiliki kode verifikasi unik yang dapat divalidasi oleh pihak ketiga.
-            </p>
-        </div>
+        <!-- Ringkasan Statistik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="bg-white border border-slate-200 rounded-lg print:rounded-none p-4 print:p-3">
+                <span class="text-[10px] font-semibold uppercase text-slate-500 tracking-wider">Total Riwayat</span>
+                <h3 class="text-xl font-bold text-slate-900 mt-1">{{ $totalEvents }} <span class="text-xs font-normal text-slate-500">Event</span></h3>
+            </div>
 
-        <div class="signature-section">
-            <div class="signature-box">
-                <p>Jakarta, {{ date('d F Y') }}</p>
-                <div class="signature-line">VOLA Platform</div>
-                <div class="signature-role">Sistem Terverifikasi Otomatis</div>
+            <div class="bg-white border border-slate-200 rounded-lg print:rounded-none p-4 print:p-3">
+                <span class="text-[10px] font-semibold uppercase text-slate-500 tracking-wider">Selesai &amp; Sertifikat</span>
+                <h3 class="text-xl font-bold text-emerald-700 mt-1">{{ $totalAccepted }} <span class="text-xs font-normal text-slate-500">Berkas</span></h3>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-lg print:rounded-none p-4 print:p-3">
+                <span class="text-[10px] font-semibold uppercase text-slate-500 tracking-wider">Ragam Kategori</span>
+                <h3 class="text-xl font-bold text-brand-700 mt-1">{{ $totalCategories }} <span class="text-xs font-normal text-slate-500">Bidang</span></h3>
             </div>
         </div>
 
+        <!-- Tabel Rekapitulasi Riwayat -->
+        <div class="border border-slate-200 rounded-lg print:rounded-none overflow-hidden mb-6">
+            <table class="w-full text-left border-collapse text-xs print:text-[11px]">
+                <thead>
+                    <tr class="bg-slate-50 print:bg-transparent text-slate-600 border-b border-slate-200">
+                        <th class="py-2.5 px-3 font-semibold uppercase tracking-wider w-10 text-center">No</th>
+                        <th class="py-2.5 px-3 font-semibold uppercase tracking-wider">Event &amp; Penyelenggara</th>
+                        <th class="py-2.5 px-3 font-semibold uppercase tracking-wider">Posisi</th>
+                        <th class="py-2.5 px-3 font-semibold uppercase tracking-wider">Tanggal</th>
+                        <th class="py-2.5 px-3 font-semibold uppercase tracking-wider">Lokasi</th>
+                        <th class="py-2.5 px-3 font-semibold uppercase tracking-wider text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 print:divide-slate-200">
+                    @forelse($allHistories as $index => $event)
+                        <tr>
+                            <td class="py-3 px-3 text-center font-semibold text-slate-500">{{ $index + 1 }}</td>
+                            <td class="py-3 px-3">
+                                <div class="font-bold text-slate-900">{{ $event['event_title'] }}</div>
+                                <div class="text-[10px] text-slate-500 mt-0.5">{{ $event['organizer'] }} &bull; {{ $event['category'] }}</div>
+                            </td>
+                            <td class="py-3 px-3 font-semibold text-slate-700">{{ $event['position'] }}</td>
+                            <td class="py-3 px-3 text-slate-600 whitespace-nowrap">{{ $event['date'] }}</td>
+                            <td class="py-3 px-3 text-slate-600">{{ $event['location'] }}</td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border {{ $event['status'] === 'accepted' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200' }}">
+                                    {{ $event['status_label'] }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-6 text-center text-slate-500">
+                                Belum ada riwayat pengalaman volunteer yang tercatat.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Catatan Verifikasi & Tanda Tangan -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 pt-2">
+            <div class="max-w-md bg-slate-50/80 border border-slate-200/80 rounded-lg p-3.5 text-[11px] text-slate-600 leading-relaxed">
+                <p class="font-bold text-slate-800 mb-1">Catatan Verifikasi Sertifikat</p>
+                <p>Sertifikat resmi untuk setiap kegiatan berstatus <strong>Selesai</strong> dapat dicetak atau diunduh secara terpisah melalui menu <strong>Riwayat Pengalaman</strong> di portal VOLA.</p>
+            </div>
+
+            <div class="text-center sm:text-right shrink-0">
+                <p class="text-[11px] text-slate-500 mb-10">Indonesia, {{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}</p>
+                <div class="border-t border-slate-300 pt-1.5 min-w-[180px]">
+                    <p class="text-xs font-bold text-brand-700">VOLA Platform</p>
+                    <p class="text-[10px] text-slate-500">Sistem Terverifikasi Otomatis</p>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="footer">
-        <p>Dokumen ini digenerate secara otomatis oleh <span class="brand">VOLA Platform</span></p>
-        <p>© 2026 VOLA Platform Relawan Indonesia. All rights reserved.</p>
-        <p style="margin-top: 8px; font-size: 9px; color: #D1D5DB;">
-            ID Dokumen: VOLA-{{ strtoupper(substr(md5($displayName . date('Y-m-d')), 0, 12)) }} | 
-            Generated: {{ date('d/m/Y H:i') }} WIB
-        </p>
-    </div>
 </body>
 </html>

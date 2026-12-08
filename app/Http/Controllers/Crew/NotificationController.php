@@ -3,25 +3,24 @@
 namespace App\Http\Controllers\Crew;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
 class NotificationController extends Controller
 {
-    // Mengambil daftar notifikasi
-    public function index()
+    public function index(): JsonResponse
     {
         $user = Auth::user();
 
-        // Ambil 20 notifikasi terbaru dari tabel 'notifications' milik user ini
-        $notifications = $user->notifications()->latest()->take(20)->get()->map(function ($notif) {
+        $notifications = $user->notifications()->latest()->take(20)->get()->map(function ($notif): array {
             return [
                 'id' => $notif->id,
                 'type' => $notif->data['type'] ?? 'info',
                 'title' => $notif->data['title'] ?? 'Notifikasi',
                 'message' => $notif->data['message'] ?? '',
-                'time' => $notif->created_at->diffForHumans(), // "2 jam yang lalu"
-                'read' => ! is_null($notif->read_at), // true jika sudah dibaca
+                'time' => $notif->created_at->diffForHumans(),
+                'read' => ! is_null($notif->read_at),
                 'link' => $notif->data['link'] ?? '#',
             ];
         });
@@ -29,8 +28,7 @@ class NotificationController extends Controller
         return response()->json($notifications);
     }
 
-    // Menandai satu notifikasi sebagai sudah dibaca
-    public function markAsRead($id)
+    public function markAsRead(string $id): JsonResponse
     {
         $user = Auth::user();
         $notification = $user->notifications()->findOrFail($id);
@@ -40,8 +38,7 @@ class NotificationController extends Controller
         return response()->json(['success' => true]);
     }
 
-    // Menandai semua notifikasi sebagai sudah dibaca
-    public function markAllAsRead()
+    public function markAllAsRead(): JsonResponse
     {
         $user = Auth::user();
         $user->unreadNotifications()->update(['read_at' => now()]);

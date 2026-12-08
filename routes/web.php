@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Crew\ApplicationController;
 use App\Http\Controllers\Crew\CrewDashboardController;
+use App\Http\Controllers\Crew\CrewNavbarController;
 use App\Http\Controllers\Crew\EventDetailController;
 use App\Http\Controllers\Crew\HistoryController;
 use App\Http\Controllers\Crew\MyEventController;
@@ -130,7 +131,9 @@ Route::middleware(['auth:web,eo,admin', 'verified', 'role:volunteer'])->group(fu
         ->whereNumber('event')
         ->name('events.detail');
 
-    // Route Notifikasi Volunteer
+    // Route Notifikasi & Global Search Volunteer
+    Route::get('/api/crew/global-search', [CrewNavbarController::class, 'globalSearch'])
+        ->name('crew.api.global-search');
     Route::get('/api/notifications', [NotificationController::class, 'index'])
         ->name('api.notifications.index');
     Route::post('/api/notifications/{id}/read', [NotificationController::class, 'markAsRead'])

@@ -1,3 +1,7 @@
+@props([
+    'variant' => 'public',
+])
+
 @php
     $isHomePage = request()->routeIs('home');
     $sectionHref = static fn (string $hash): string => $isHomePage ? "#{$hash}" : route('home')."#{$hash}";
@@ -5,55 +9,108 @@
     $createEventUrl = auth('eo')->check() ? route('eo.events.create') : route('register', ['role' => 'eo']);
 @endphp
 
-<footer {{ $attributes->merge(['class' => 'bg-white border-t border-slate-100 pt-10 sm:pt-14 pb-7 sm:pb-8 font-sans']) }}>
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-[1.15fr_0.9fr_1.15fr_0.85fr] lg:grid-cols-12 gap-x-2.5 sm:gap-x-6 lg:gap-x-10 pb-8 sm:pb-12 text-left">
-            <!-- Brand -->
-            <div class="lg:col-span-4 min-w-0">
-                <a href="{{ route('home') }}" class="inline-flex items-center origin-left scale-[0.76] sm:scale-100" aria-label="VOLA Beranda">
+@if ($variant === 'crew')
+    @php
+        $crewLinks = [
+            ['label' => 'Cari Event', 'href' => route('search.index')],
+            ['label' => 'Lamaran Saya', 'href' => route('applications.index')],
+            ['label' => 'Event Saya', 'href' => route('my-events.index')],
+        ];
+    @endphp
+
+    <footer {{ $attributes->merge(['class' => 'border-t border-gray-200/70 bg-white/85 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-4 sm:py-5 font-sans']) }}>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <a href="{{ route('dashboard') }}" class="inline-flex items-center origin-left scale-90 shrink-0" aria-label="VOLA Beranda Crew">
                     <x-vola-logo />
                 </a>
-                <p class="mt-2.5 sm:mt-4 text-[10px] sm:text-xs lg:text-sm text-slate-500 leading-snug sm:leading-relaxed max-w-xs">
-                    Sentralisasi informasi dan rekrutmen Crew event untuk seluruh Indonesia.
-                </p>
-                <p class="mt-2 sm:mt-3 text-[9px] sm:text-xs font-semibold text-slate-400 leading-snug">
-                    Temukan peluang. Bangun pengalaman.
-                </p>
+                <span class="text-slate-300 hidden sm:inline" aria-hidden="true">&bull;</span>
+                <span class="text-xs font-medium text-slate-500 truncate">Portal Event Crew Indonesia</span>
             </div>
 
-            <!-- Untuk Crew -->
-            <div class="lg:col-span-3 min-w-0">
-                <h3 class="text-[9px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase text-slate-900 leading-tight">Untuk Crew</h3>
-                <ul class="mt-2.5 sm:mt-4 space-y-1.5 sm:space-y-2.5 text-[10px] sm:text-xs lg:text-sm text-slate-500">
-                    <li><a href="{{ $exploreEventsUrl }}" class="hover:text-brand-600 transition-colors">Cari Event</a></li>
-                    <li><a href="{{ route('register', ['role' => 'volunteer']) }}" class="hover:text-brand-600 transition-colors">Daftar Crew</a></li>
-                    <li><a href="{{ $sectionHref('wawasan') }}" class="hover:text-brand-600 transition-colors">Pusat Wawasan</a></li>
-                </ul>
-            </div>
-
-            <!-- Untuk Penyelenggara -->
-            <div class="lg:col-span-3 min-w-0">
-                <h3 class="text-[9px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase text-slate-900 leading-tight">Untuk Penyelenggara</h3>
-                <ul class="mt-2.5 sm:mt-4 space-y-1.5 sm:space-y-2.5 text-[10px] sm:text-xs lg:text-sm text-slate-500">
-                    <li><a href="{{ $createEventUrl }}" class="hover:text-brand-600 transition-colors">Pasang Lowongan Event</a></li>
-                    <li><a href="{{ route('login') }}" class="hover:text-brand-600 transition-colors">Kelola Rekrutmen</a></li>
-                    <li><a href="{{ $sectionHref('tentang') }}" class="hover:text-brand-600 transition-colors">Cara Kerja VOLA</a></li>
-                </ul>
-            </div>
-
-            <!-- Perusahaan -->
-            <div class="lg:col-span-2 min-w-0">
-                <h3 class="text-[9px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase text-slate-900 leading-tight">Perusahaan</h3>
-                <ul class="mt-2.5 sm:mt-4 space-y-1.5 sm:space-y-2.5 text-[10px] sm:text-xs lg:text-sm text-slate-500">
-                    <li><a href="{{ $sectionHref('tentang') }}" class="hover:text-brand-600 transition-colors">Tentang VOLA</a></li>
-                    <li><a href="{{ $sectionHref('wawasan') }}" class="hover:text-brand-600 transition-colors">Edukasi Crew</a></li>
-                    <li><a href="{{ $sectionHref('beranda') }}" class="hover:text-brand-600 transition-colors">Kembali ke Atas ↑</a></li>
-                </ul>
-            </div>
+            <nav aria-label="Navigasi cepat footer" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-500">
+                @foreach ($crewLinks as $link)
+                    <a href="{{ $link['href'] }}" class="hover:text-brand-600 transition-colors whitespace-nowrap">{{ $link['label'] }}</a>
+                @endforeach
+                <button type="button"
+                        onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+                        class="inline-flex items-center gap-1 text-slate-500 hover:text-brand-600 transition-colors cursor-pointer whitespace-nowrap">
+                    <span>Ke Atas &uarr;</span>
+                </button>
+            </nav>
         </div>
 
-        <div class="pt-5 sm:pt-6 border-t border-slate-100 text-center text-[10px] sm:text-xs text-slate-400">
-            <p>© {{ date('Y') }} VOLA Platform Rekrutmen Crew Indonesia. All rights reserved.</p>
+        <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400">
+            <p>&copy; {{ date('Y') }} VOLA Platform Rekrutmen Crew Indonesia. All rights reserved.</p>
+            <p class="font-medium text-slate-400">Temukan peluang. Bangun pengalaman.</p>
         </div>
-    </div>
-</footer>
+    </footer>
+@else
+    @php
+        $publicColumns = [
+            [
+                'span' => 'lg:col-span-3',
+                'heading' => 'Untuk Crew',
+                'links' => [
+                    ['label' => 'Cari Event', 'href' => $exploreEventsUrl],
+                    ['label' => 'Daftar Crew', 'href' => route('register', ['role' => 'volunteer'])],
+                    ['label' => 'Pusat Wawasan', 'href' => $sectionHref('wawasan')],
+                ],
+            ],
+            [
+                'span' => 'lg:col-span-3',
+                'heading' => 'Untuk Penyelenggara',
+                'links' => [
+                    ['label' => 'Pasang Lowongan Event', 'href' => $createEventUrl],
+                    ['label' => 'Kelola Rekrutmen', 'href' => route('login')],
+                    ['label' => 'Cara Kerja VOLA', 'href' => $sectionHref('tentang')],
+                ],
+            ],
+            [
+                'span' => 'lg:col-span-2',
+                'heading' => 'Perusahaan',
+                'links' => [
+                    ['label' => 'Tentang VOLA', 'href' => $sectionHref('tentang')],
+                    ['label' => 'Edukasi Crew', 'href' => $sectionHref('wawasan')],
+                    ['label' => 'Kembali ke Atas ↑', 'href' => $sectionHref('beranda')],
+                ],
+            ],
+        ];
+    @endphp
+
+    <footer {{ $attributes->merge(['class' => 'bg-white border-t border-slate-100 pt-10 sm:pt-14 pb-7 sm:pb-8 font-sans']) }}>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-[1.15fr_0.9fr_1.15fr_0.85fr] lg:grid-cols-12 gap-x-2.5 sm:gap-x-6 lg:gap-x-10 pb-8 sm:pb-12 text-left">
+                <!-- Brand -->
+                <div class="lg:col-span-4 min-w-0">
+                    <a href="{{ route('home') }}" class="inline-flex items-center origin-left scale-[0.76] sm:scale-100" aria-label="VOLA Beranda">
+                        <x-vola-logo />
+                    </a>
+                    <p class="mt-2.5 sm:mt-4 text-[10px] sm:text-xs lg:text-sm text-slate-500 leading-snug sm:leading-relaxed max-w-xs">
+                        Sentralisasi informasi dan rekrutmen Crew event untuk seluruh Indonesia.
+                    </p>
+                    <p class="mt-2 sm:mt-3 text-[9px] sm:text-xs font-semibold text-slate-400 leading-snug">
+                        Temukan peluang. Bangun pengalaman.
+                    </p>
+                </div>
+
+                @foreach ($publicColumns as $column)
+                    <div class="{{ $column['span'] }} min-w-0">
+                        <h3 class="text-[9px] sm:text-xs font-bold tracking-wide sm:tracking-wider uppercase text-slate-900 leading-tight">{{ $column['heading'] }}</h3>
+                        <ul class="mt-2.5 sm:mt-4 space-y-1.5 sm:space-y-2.5 text-[10px] sm:text-xs lg:text-sm text-slate-500">
+                            @foreach ($column['links'] as $link)
+                                <li>
+                                    <a href="{{ $link['href'] }}" class="hover:text-brand-600 transition-colors">{{ $link['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="pt-5 sm:pt-6 border-t border-slate-100 text-center text-[10px] sm:text-xs text-slate-400">
+                <p>© {{ date('Y') }} VOLA Platform Rekrutmen Crew Indonesia. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+@endif

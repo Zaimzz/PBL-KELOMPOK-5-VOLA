@@ -117,4 +117,93 @@ class CrewReportTest extends TestCase
         $response->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_event_detail_shows_existing_report_status_only_to_reporting_crew(): void
+    {
+        $crewA = $this->createVolunteer();
+        $crewB = $this->createVolunteer();
+        [$eoUser, $organizer, $event] = $this->createEoWithEvent();
+
+        $report = Report::create([
+            'ticket_number' => 'REP-20261206-TEST1',
+            'reporter_id' => $crewA->id,
+            'reported_id' => $eoUser->id,
+            'reason' => 'Penipuan / Ketidaksesuaian Informasi Event',
+            'description' => 'Informasi jadwal dan lokasi event tidak sesuai dengan kenyataan.',
+            'status' => ReportStatus::Pending,
+        ]);
+
+        $responseA = $this->actingAs($crewA)->get(route('events.detail', $event));
+        $responseA->assertOk();
+        $responseA->assertSee('Laporan Diproses');
+        $responseA->assertSee($report->ticket_number);
+
+        $responseB = $this->actingAs($crewB)->get(route('events.detail', $event));
+        $responseB->assertOk();
+        $responseB->assertSee('Laporkan EO / Event');
+        $responseB->assertDontSee($report->ticket_number);
+    }
+
+    public function test_crew_cannot_submit_duplicate_active_report_against_same_eo(): void
+    {
+        $crew = $this->createVolunteer();
+        [$eoUser, $organizer, $event] = $this->createEoWithEvent();
+
+        Report::create([
+            'ticket_number' => 'REP-20261206-ACTV1',
+            'reporter_id' => $crew->id,
+            'reported_id' => $eoUser->id,
+            'reason' => 'Lainnya',
+            'description' => 'Laporan aktif pertama yang masih menunggu peninjauan tim admin.',
+            'status' => ReportStatus::Pending,
+        ]);
+
+        $response = $this->actingAs($crew)->postJson(route('crew.reports.store'), [
+            'event_id' => $event->id,
+            'reported_id' => $eoUser->id,
+            'reason' => 'Lainnya',
+            'description' => 'Mencoba mengirim laporan kedua saat laporan pertama masih diproses.',
+        ]);
+
+        $response->assertStatus(422)
+            ->assertJsonPath('success', false);
+
+        $this->assertSame(1, Report::where('reporter_id', $crew->id)->count());
+    }
+
+    public function test_crew_can_submit_new_report_after_previous_report_is_resolved(): void
+    {
+        $crew = $this->createVolunteer();
+        [$eoUser, $organizer, $event] = $this->createEoWithEvent();
+
+        Report::create([
+            'ticket_number' => 'REP-20261206-RSLV1',
+            'reporter_id' => $crew->id,
+            'reported_id' => $eoUser->id,
+            'reason' => 'Lainnya',
+            'description' => 'Laporan sebelumnya yang sudah selesai ditindaklanjuti oleh admin.',
+            'status' => ReportStatus::Resolved,
+            'action_taken' => 'Diberikan Peringatan Resmi',
+            'admin_notes' => 'Penyelenggara telah diberikan peringatan.',
+            'resolved_at' => now(),
+        ]);
+
+        $detailResponse = $this->actingAs($crew)->get(route('events.detail', $event));
+        $detailResponse->assertOk();
+        $detailResponse->assertSee('Laporan Selesai');
+
+        $response = $this->actingAs($crew)->postJson(route('crew.reports.store'), [
+            'event_id' => $event->id,
+            'reported_id' => $eoUser->id,
+            'reason' => 'Pembatalan Sepihak Tanpa Kejelasan',
+            'description' => 'Kejadian pelanggaran baru terjadi setelah laporan sebelumnya selesai.',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('report.status', ReportStatus::Pending->value)
+            ->assertJsonPath('report.is_active', true);
+
+        $this->assertSame(2, Report::where('reporter_id', $crew->id)->count());
+    }
 }

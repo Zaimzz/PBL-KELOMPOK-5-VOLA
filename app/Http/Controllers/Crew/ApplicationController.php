@@ -7,10 +7,10 @@ use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\EventPosition;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -113,10 +113,18 @@ class ApplicationController extends Controller
         }
 
         $validated = $request->validate([
-            'position_id' => 'required|exists:event_positions,id',
-            'motivation' => 'required|string|min:20',
-            'experience' => 'nullable|string',
-            'availability' => 'nullable|string',
+            'position_id' => ['required', 'integer', 'exists:event_positions,id'],
+            'motivation' => ['required', 'string', 'min:20', 'max:2000'],
+            'experience' => ['nullable', 'string', 'max:1000'],
+            'availability' => ['nullable', 'string', 'max:500'],
+        ], [
+            'position_id.required' => 'Posisi volunteer wajib dipilih.',
+            'position_id.exists' => 'Posisi volunteer tidak ditemukan.',
+            'motivation.required' => 'Motivasi melamar wajib diisi.',
+            'motivation.min' => 'Motivasi melamar minimal 20 karakter.',
+            'motivation.max' => 'Motivasi melamar maksimal 2000 karakter.',
+            'experience.max' => 'Pengalaman relevan maksimal 1000 karakter.',
+            'availability.max' => 'Keterangan ketersediaan maksimal 500 karakter.',
         ]);
 
         $position = EventPosition::with('event')->findOrFail($validated['position_id']);
@@ -140,6 +148,19 @@ class ApplicationController extends Controller
             return back()->withErrors(['event' => $msg]);
         }
 
+        $acceptedCount = Application::where('position_id', $position->id)
+            ->where('status', ApplicationStatus::Accepted->value)
+            ->count();
+
+        if ($position->quota > 0 && $acceptedCount >= $position->quota) {
+            $msg = 'Kuota untuk posisi ini sudah terpenuhi.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+
+            return back()->withErrors(['position_id' => $msg]);
+        }
+
         $existing = Application::where('volunteer_profile_id', $profile->id)
             ->where('position_id', $position->id)
             ->first();
@@ -160,11 +181,11 @@ class ApplicationController extends Controller
             'volunteer_profile_id' => $profile->id,
             'position_id' => $position->id,
             'status' => ApplicationStatus::Pending,
-            'cover_letter' => $request->motivation,
+            'cover_letter' => trim($validated['motivation']),
             'applied_at' => now(),
         ]);
 
-        Cache::forget('crew_application_counts_'.$profile->id);
+        Cache::forget("crew_nav_counts_{$profile->id}");
 
         $successMsg = 'Lamaran berhasil diajukan! Silakan pantau status di menu "Lamaran Saya".';
         if ($request->expectsJson()) {
@@ -177,7 +198,7 @@ class ApplicationController extends Controller
         return redirect()->route('applications.index')->with('success', $successMsg);
     }
 
-    public function downloadAcceptanceLetter(int $id)
+    public function downloadAcceptanceLetter(int $id): Response|RedirectResponse
     {
         $user = Auth::user();
         $profile = $user?->volunteerProfile;
@@ -206,31 +227,37 @@ class ApplicationController extends Controller
 
         $appliedAt = $application->applied_at ?? $application->created_at;
         $appliedAtFormatted = $appliedAt ? $appliedAt->translatedFormat('d F Y') : '-';
+        $startDate = $event?->start_date?->translatedFormat('d M Y');
+        $endDate = $event?->end_date?->translatedFormat('d M Y');
+        $eventDateFormatted = $startDate;
+        if ($endDate && $endDate !== $startDate) {
+            $eventDateFormatted .= ' – '.$endDate;
+        }
 
         $locationParts = array_filter([$event?->location, $event?->city]);
         $location = ! empty($locationParts) ? implode(', ', $locationParts) : 'Lokasi belum ditentukan';
 
         $applicationData = [
             'id' => $application->id,
+            'crew_id' => 'CRW-'.str_pad((string) $application->id, 5, '0', STR_PAD_LEFT),
             'event_title' => $event?->title ?? 'Event',
             'event_organizer' => $organizer?->organization_name ?? 'Panitia Event',
             'position' => $position?->name ?? 'Volunteer',
             'event_category' => $category?->name ?? 'Umum',
+            'event_date' => $eventDateFormatted ?: '-',
             'location' => $location,
             'applied_at' => $appliedAtFormatted,
         ];
 
         $displayName = $user->name ?? 'Volunteer';
+        $filename = 'Bukti-Penerimaan-'.str_replace(' ', '-', $event?->title ?? 'Event').'-'.str_replace(' ', '-', $displayName).'.html';
 
-        $pdf = Pdf::loadView('crew.bukti-penerimaan', [
+        return response()->view('crew.bukti-penerimaan', [
             'application' => $applicationData,
             'displayName' => $displayName,
-        ]);
-        $pdf->setPaper('A4', 'landscape');
-
-        $filename = 'Bukti-Penerimaan-'.str_replace(' ', '-', $event?->title ?? 'Event').'-'.str_replace(' ', '-', $displayName).'.pdf';
-
-        return $pdf->download($filename);
+        ])
+            ->header('Content-Type', 'text/html')
+            ->header('Content-Disposition', 'inline; filename="'.$filename.'"');
     }
 
     public function downloadCertificate(int $id): RedirectResponse

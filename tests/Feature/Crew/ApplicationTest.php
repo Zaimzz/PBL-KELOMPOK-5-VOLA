@@ -199,7 +199,9 @@ test('volunteer dapat mengunduh bukti penerimaan saat lamaran diterima', functio
     $response = $this->actingAs($volunteer)->get(route('applications.download-acceptance', $application->id));
 
     $response->assertOk()
-        ->assertHeader('content-type', 'application/pdf');
+        ->assertSee('BUKTI PENERIMAAN LAMARAN')
+        ->assertSee('Cetak PDF')
+        ->assertSee($volunteer->name);
 });
 
 test('volunteer tidak dapat mengunduh bukti penerimaan saat lamaran masih pending', function () {
@@ -307,4 +309,44 @@ test('halaman detail event menandai posisi yang sudah dilamar', function () {
     $response->assertOk()
         ->assertSee('Sudah Dilamar')
         ->assertSee('Anda sudah melamar posisi ini');
+});
+
+test('crew yang sudah melamar tetap dapat membuka detail event walau deadline lewat atau ditutup', function () {
+    [$volunteer, $volProfile, $position, $event] = setupVolunteerWithEvent();
+    $event->update([
+        'status' => EventStatus::Active,
+        'published_at' => now()->subMonth(),
+        'registration_deadline' => now()->subDays(3),
+    ]);
+
+    Application::factory()->create([
+        'volunteer_profile_id' => $volProfile->id,
+        'position_id' => $position->id,
+        'status' => ApplicationStatus::Pending,
+        'applied_at' => now()->subDays(5),
+    ]);
+
+    $response = $this->actingAs($volunteer)
+        ->get(route('events.detail', ['event' => $event->id, 'from' => 'applications']));
+
+    $response->assertOk()
+        ->assertSee('Pendaftaran Ditutup')
+        ->assertSee('Kembali ke Lamaran Saya')
+        ->assertSee('Sudah Dilamar');
+
+    $event->update(['status' => EventStatus::Closed]);
+
+    $closedResponse = $this->actingAs($volunteer)
+        ->get(route('events.detail', ['event' => $event->id, 'from' => 'applications']));
+
+    $closedResponse->assertOk()
+        ->assertSee('Pendaftaran Ditutup')
+        ->assertSee($event->title);
+
+    $otherVolunteer = User::factory()->volunteer()->create();
+    VolunteerProfile::factory()->create(['user_id' => $otherVolunteer->id]);
+
+    $this->actingAs($otherVolunteer)
+        ->get(route('events.detail', $event->id))
+        ->assertNotFound();
 });

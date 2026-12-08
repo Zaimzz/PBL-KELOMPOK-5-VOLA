@@ -31,11 +31,14 @@
     flex-shrink: 0;
 }
 
-html, body {
-    /* Allow transparent / subtle layout backgrounds */
+html,
+body {
+    overscroll-behavior: none;
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: none;
 }
 
-/* Sembunyikan icon mata bawaan browser (seperti di MS Edge/Chromium) agar tidak double dengan custom icon */
+/* Sembunyikan tombol bawaan browser pada input password dan search */
 input::-ms-reveal,
 input::-ms-clear {
     display: none !important;
@@ -58,6 +61,7 @@ input::-webkit-credentials-auto-fill-button {
         opacity: 0;
         transform: translateY(16px);
     }
+
     100% {
         opacity: 1;
         transform: translateY(0);
@@ -65,10 +69,13 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 @keyframes authAmbientPulse1 {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translate3d(0, 0, 0) scale(1);
         opacity: 0.45;
     }
+
     50% {
         transform: translate3d(24px, -20px, 0) scale(1.08);
         opacity: 0.65;
@@ -76,10 +83,13 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 @keyframes authAmbientPulse2 {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translate3d(0, 0, 0) scale(1);
         opacity: 0.55;
     }
+
     50% {
         transform: translate3d(-20px, 20px, 0) scale(1.1);
         opacity: 0.75;
@@ -94,16 +104,45 @@ input::-webkit-credentials-auto-fill-button {
     animation: authFadeInUp 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.delay-50  { animation-delay: 50ms; }
-.delay-100 { animation-delay: 100ms; }
-.delay-150 { animation-delay: 150ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-250 { animation-delay: 250ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-350 { animation-delay: 350ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-450 { animation-delay: 450ms; }
-.delay-500 { animation-delay: 500ms; }
+.delay-50 {
+    animation-delay: 50ms;
+}
+
+.delay-100 {
+    animation-delay: 100ms;
+}
+
+.delay-150 {
+    animation-delay: 150ms;
+}
+
+.delay-200 {
+    animation-delay: 200ms;
+}
+
+.delay-250 {
+    animation-delay: 250ms;
+}
+
+.delay-300 {
+    animation-delay: 300ms;
+}
+
+.delay-350 {
+    animation-delay: 350ms;
+}
+
+.delay-400 {
+    animation-delay: 400ms;
+}
+
+.delay-450 {
+    animation-delay: 450ms;
+}
+
+.delay-500 {
+    animation-delay: 500ms;
+}
 
 .animate-ambient-1 {
     animation: authAmbientPulse1 12s ease-in-out infinite;
@@ -114,6 +153,7 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     .animate-auth-card,
     .animate-stagger-item,
     .animate-ambient-1,
@@ -135,16 +175,20 @@ input::-webkit-credentials-auto-fill-button {
 .custom-scrollbar::-webkit-scrollbar {
     width: 5px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-track {
     background: transparent;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
     background: rgba(148, 163, 184, 0.25);
     border-radius: 9999px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgba(99, 102, 241, 0.5);
 }
+
 .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
@@ -248,7 +292,7 @@ input::-webkit-credentials-auto-fill-button {
     justify-content: space-between;
     gap: 20px;
     padding: 10px 26px;
-    background: rgba(255,255,255,.97);
+    background: rgba(255, 255, 255, .97);
     border-bottom: 1px solid #e6ebf3;
 }
 
@@ -337,7 +381,7 @@ input::-webkit-credentials-auto-fill-button {
     background-position: center;
     background-size: cover;
     color: white;
-    box-shadow: 0 4px 12px rgba(15,23,42,.07);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .07);
 }
 
 .vd-hero-image {
@@ -356,7 +400,7 @@ input::-webkit-credentials-auto-fill-button {
     background: linear-gradient(90deg, rgba(9, 16, 39, .96), rgba(9, 16, 39, .65));
 }
 
-.vd-hero > :not(.vd-hero-image):not(.vd-hero-overlay) {
+.vd-hero> :not(.vd-hero-image):not(.vd-hero-overlay) {
     position: relative;
     z-index: 2;
 }
@@ -436,7 +480,7 @@ input::-webkit-credentials-auto-fill-button {
 
 .vd-button-outline {
     border-color: #64748b;
-    background: rgba(255,255,255,.12);
+    background: rgba(255, 255, 255, .12);
     color: white;
 }
 
@@ -453,7 +497,7 @@ input::-webkit-credentials-auto-fill-button {
     border: 1px solid #e2e8f0;
     border-radius: 13px;
     background: white;
-    box-shadow: 0 2px 4px rgba(15,23,42,.02);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, .02);
 }
 
 .vd-info-item {
@@ -591,7 +635,7 @@ input::-webkit-credentials-auto-fill-button {
     border: 1px solid #e2e8f0;
     border-radius: 13px;
     background: white;
-    box-shadow: 0 2px 4px rgba(15,23,42,.025);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, .025);
 }
 
 .vd-position-card {
@@ -604,7 +648,7 @@ input::-webkit-credentials-auto-fill-button {
 
 .vd-position-card:first-of-type {
     border-color: #8179ff;
-    box-shadow: 0 0 0 1px rgba(81,69,245,.12);
+    box-shadow: 0 0 0 1px rgba(81, 69, 245, .12);
 }
 
 .vd-position-content {
@@ -677,7 +721,7 @@ input::-webkit-credentials-auto-fill-button {
 }
 
 .vd-description,
-.vd-content-card > p {
+.vd-content-card>p {
     color: #586985;
     font-size: 11px;
     line-height: 1.9;
@@ -822,7 +866,7 @@ input::-webkit-credentials-auto-fill-button {
     font-size: 10px;
 }
 
-.vd-location-card > p {
+.vd-location-card>p {
     margin-bottom: 0;
 }
 
@@ -906,7 +950,7 @@ input::-webkit-credentials-auto-fill-button {
     }
 
     .vd-menu-label,
-    .vd-sidebar > .vd-navigation:last-child {
+    .vd-sidebar>.vd-navigation:last-child {
         display: none;
     }
 
@@ -1010,6 +1054,7 @@ input::-webkit-credentials-auto-fill-button {
         grid-column: auto;
     }
 }
+
 .vd-position-card form {
     flex-shrink: 0;
 }
@@ -1019,6 +1064,7 @@ button.vd-select-position {
     cursor: pointer;
     font-family: inherit;
 }
+
 .vd-alert {
     margin-bottom: 16px;
     padding: 13px 16px;
@@ -1070,8 +1116,9 @@ html.lp-html {
     pointer-events: none;
 }
 
-/* Directional Scroll Reveal States */
-.lp-reveal {
+/* Scroll reveal terpadu untuk Landing Page dan Portal Crew */
+.lp-reveal,
+.crew-reveal {
     opacity: 0;
     transform: translate3d(0, 34px, 0);
     filter: blur(4px);
@@ -1082,19 +1129,23 @@ html.lp-html {
     will-change: opacity, transform, filter;
 }
 
-.lp-reveal[data-reveal="left"] {
+.lp-reveal[data-reveal="left"],
+.crew-reveal[data-reveal="left"] {
     transform: translate3d(-34px, 0, 0);
 }
 
-.lp-reveal[data-reveal="right"] {
+.lp-reveal[data-reveal="right"],
+.crew-reveal[data-reveal="right"] {
     transform: translate3d(34px, 0, 0);
 }
 
-.lp-reveal[data-reveal="scale"] {
+.lp-reveal[data-reveal="scale"],
+.crew-reveal[data-reveal="scale"] {
     transform: translate3d(0, 24px, 0) scale(0.94);
 }
 
-.lp-reveal.is-visible {
+.lp-reveal.is-visible,
+.crew-reveal.is-visible {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     filter: blur(0);
@@ -1102,23 +1153,51 @@ html.lp-html {
 
 /* Floating Ambient & Hero Motion */
 @keyframes lpFloatY {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-9px); }
+
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-9px);
+    }
 }
 
 @keyframes lpFloatAlt {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(8px) rotate(-4deg); }
+
+    0%,
+    100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(8px) rotate(-4deg);
+    }
 }
 
 @keyframes lpGlowPulse {
-    0%, 100% { transform: scale(1); opacity: 0.65; }
-    50% { transform: scale(1.08); opacity: 0.9; }
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.65;
+    }
+
+    50% {
+        transform: scale(1.08);
+        opacity: 0.9;
+    }
 }
 
 @keyframes lpMarqueeScroll {
-    from { transform: translate3d(0, 0, 0); }
-    to { transform: translate3d(-50%, 0, 0); }
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
 }
 
 .lp-float {
@@ -1199,6 +1278,54 @@ html.lp-html {
     font-weight: 700;
 }
 
+/* Komponen interaktif Portal Crew */
+@keyframes crewBarGrow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.crew-bar-grow {
+    transform-origin: left center;
+    animation: crewBarGrow 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes crewSpinSlow {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.crew-spin-slow {
+    animation: crewSpinSlow 24s linear infinite;
+}
+
+.crew-card-interactive {
+    position: relative;
+    transition:
+        transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 300ms ease,
+        background-color 300ms ease;
+}
+
+.crew-card-interactive:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+    border-color: rgba(199, 210, 254, 0.9);
+}
+
+.crew-shine {
+    position: relative;
+    overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html.lp-html {
         scroll-behavior: auto;
@@ -1207,7 +1334,11 @@ html.lp-html {
     .lp-reveal,
     .lp-reveal[data-reveal="left"],
     .lp-reveal[data-reveal="right"],
-    .lp-reveal[data-reveal="scale"] {
+    .lp-reveal[data-reveal="scale"],
+    .crew-reveal,
+    .crew-reveal[data-reveal="left"],
+    .crew-reveal[data-reveal="right"],
+    .crew-reveal[data-reveal="scale"] {
         opacity: 1 !important;
         transform: none !important;
         filter: none !important;
@@ -1217,7 +1348,13 @@ html.lp-html {
     .lp-float,
     .lp-float-alt,
     .lp-glow-pulse,
-    .lp-marquee-track {
+    .lp-marquee-track,
+    .crew-bar-grow,
+    .crew-spin-slow {
         animation: none !important;
+    }
+
+    .crew-card-interactive:hover {
+        transform: none !important;
     }
 }
