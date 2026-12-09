@@ -63,7 +63,7 @@
                 }
             });
         },
-        submitApplication() {
+        submitApplication(event) {
             if (!this.applicationData.agree) {
                 this.modalMessage = 'Harap centang persetujuan syarat & komitmen terlebih dahulu.';
                 this.showErrorModal = true;
@@ -72,10 +72,14 @@
 
             this.isSubmitting = true;
 
+            const formEl = event?.target;
+            const motivationVal = (this.applicationData.motivation || formEl?.elements?.motivation?.value || '').trim();
+            const experienceVal = (this.applicationData.experience || formEl?.elements?.experience?.value || '').trim();
+
             const formData = new FormData();
             formData.append('position_id', this.selectedPositionId);
-            formData.append('motivation', this.applicationData.motivation);
-            formData.append('experience', this.applicationData.experience);
+            formData.append('motivation', motivationVal);
+            formData.append('experience', experienceVal);
             formData.append('availability', this.applicationData.availability);
             formData.append('agree', this.applicationData.agree ? '1' : '0');
             formData.append('_token', '{{ csrf_token() }}');
@@ -673,7 +677,7 @@
                         </div>
                     </template>
 
-                    <form @submit.prevent="submitApplication" method="POST" data-no-swap="true" class="space-y-5">
+                    <form @submit.prevent="submitApplication($event)" method="POST" data-no-swap="true" class="space-y-5">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <label class="block text-sm font-bold text-slate-900">
@@ -681,7 +685,8 @@
                                 </label>
                                 <span class="text-xs text-slate-400" x-text="(applicationData.motivation || '').length + ' karakter'"></span>
                             </div>
-                            <textarea x-model="applicationData.motivation"
+                            <textarea name="motivation"
+                                      x-model="applicationData.motivation"
                                       required
                                       rows="4"
                                       class="w-full px-4 py-3 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-brand-600 resize-none transition"
@@ -693,7 +698,8 @@
                             <label class="block text-sm font-bold text-slate-900 mb-2">
                                 Pengalaman Relevan <span class="text-slate-400 font-normal">(Opsional)</span>
                             </label>
-                            <textarea x-model="applicationData.experience"
+                            <textarea name="experience"
+                                      x-model="applicationData.experience"
                                       rows="3"
                                       class="w-full px-4 py-3 text-sm bg-slate-50/60 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-brand-600 resize-none transition"
                                       placeholder="Pengalaman kepanitiaan, volunteer, atau organisasi sebelumnya (jika ada)..."></textarea>

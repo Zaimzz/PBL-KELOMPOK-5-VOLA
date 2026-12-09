@@ -83,7 +83,7 @@
                                 id="event_id"
                                 name="event_id"
                                 onchange="document.getElementById('event-selector-form').submit()"
-                                class="text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2.5 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                                class="text-sm font-medium border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                             >
                                 @foreach ($events as $event)
                                     <option value="{{ $event->id }}" {{ $selectedEvent?->id === $event->id ? 'selected' : '' }}>
@@ -173,7 +173,7 @@
                     <select
                         id="filter-position"
                         name="position_id"
-                        class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-colors"
+                        class="w-full text-sm border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-colors"
                     >
                         <option value="">Semua Divisi</option>
                         @foreach ($positions as $position)
@@ -190,7 +190,7 @@
                     <select
                         id="filter-status"
                         name="status"
-                        class="w-full text-sm border border-slate-200 rounded-xl px-3.5 py-2.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-colors"
+                        class="w-full text-sm border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-colors"
                     >
                         <option value="">Semua Status</option>
                         <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Review</option>
@@ -287,6 +287,8 @@
                                     $volunteer = $application->volunteerProfile;
                                     $user = $volunteer?->user;
                                     $initials = strtoupper(substr($user?->name ?? 'V', 0, 2));
+                                    $crewPhotoPath = $volunteer?->photo_path ?: $user?->avatar_path;
+                                    $crewAvatarUrl = $crewPhotoPath ? \App\Support\MediaStorage::avatarUrl($crewPhotoPath) : null;
                                     $colors = ['bg-brand-100 text-brand-700', 'bg-amber-100 text-amber-700', 'bg-green-100 text-green-700', 'bg-rose-100 text-rose-700', 'bg-indigo-100 text-indigo-700'];
                                     $color = $colors[$application->id % count($colors)];
                                 @endphp
@@ -295,16 +297,31 @@
                                     {{-- Relawan --}}
                                     <td class="px-5 py-4">
                                         <div class="flex items-center gap-3">
-                                            <div class="w-10 h-10 rounded-full {{ $color }} flex items-center justify-center shrink-0 text-sm font-semibold">
-                                                {{ $initials }}
+                                            <div class="w-10 h-10 rounded-full {{ $color }} flex items-center justify-center shrink-0 text-sm font-semibold overflow-hidden border border-slate-200/70">
+                                                @if ($crewAvatarUrl)
+                                                    <img src="{{ $crewAvatarUrl }}" alt="Foto {{ $user?->name ?? 'Crew' }}" class="w-full h-full object-cover" width="40" height="40" loading="lazy">
+                                                @else
+                                                    {{ $initials }}
+                                                @endif
                                             </div>
-                                            <div class="min-w-0">
-                                                <p class="font-medium text-gray-900 truncate max-w-[160px]">{{ $user?->name ?? '—' }}</p>
+                                            <div class="min-w-0 space-y-0.5">
+                                                <p class="font-semibold text-slate-900 truncate max-w-[200px]" title="{{ $user?->name ?? '—' }}">{{ $user?->name ?? '—' }}</p>
                                                 @if ($volunteer?->institution)
-                                                    <p class="text-xs text-gray-400 truncate max-w-[160px]">{{ $volunteer->institution }}</p>
+                                                    <p class="flex items-center gap-1 text-xs text-gray-500 truncate max-w-[220px]" title="Instansi: {{ $volunteer->institution }}">
+                                                        <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                                        </svg>
+                                                        <span class="truncate"><span class="text-gray-400">Instansi:</span> {{ $volunteer->institution }}</span>
+                                                    </p>
                                                 @endif
                                                 @if ($volunteer?->city)
-                                                    <p class="text-xs text-gray-400">{{ $volunteer->city }}</p>
+                                                    <p class="flex items-center gap-1 text-xs text-gray-500 truncate max-w-[220px]" title="Domisili: {{ $volunteer->city }}">
+                                                        <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        </svg>
+                                                        <span class="truncate"><span class="text-gray-400">Domisili:</span> {{ $volunteer->city }}</span>
+                                                    </p>
                                                 @endif
                                             </div>
                                         </div>
@@ -378,21 +395,28 @@
                                     {{-- Action Buttons --}}
                                     <td class="px-5 py-4">
                                         <div class="flex items-center justify-end gap-2"
-                                             x-data="{ showRejectModal: false }">
+                                             x-data="{ showAcceptModal: false, showRejectModal: false, showDetailModal: false }">
+
+                                            {{-- Detail Lamaran (Motivasi & Pengalaman Relevan) --}}
+                                            <button
+                                                type="button"
+                                                x-on:click="showDetailModal = true"
+                                                class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-brand-700 text-xs font-semibold rounded-lg border border-indigo-200 hover:bg-indigo-100 transition-colors whitespace-nowrap">
+                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                </svg>
+                                                Detail Lamaran
+                                            </button>
 
                                             @if ($statusValue === 'pending')
                                                 {{-- Accept --}}
-                                                <form method="POST"
-                                                      action="{{ route('eo.applicants.accept', $application) }}"
-                                                      x-data
-                                                      x-on:submit.prevent="if(confirm('Terima pendaftaran {{ addslashes($user?->name ?? 'Crew ini') }}?')) $el.submit()">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button type="submit"
-                                                            class="px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors">
-                                                        Terima
-                                                    </button>
-                                                </form>
+                                                <button
+                                                    type="button"
+                                                    x-on:click="showAcceptModal = true"
+                                                    class="px-3 py-1.5 bg-green-600 text-white text-xs font-medium rounded-lg hover:bg-green-700 transition-colors">
+                                                    Terima
+                                                </button>
 
                                                 {{-- Reject --}}
                                                 <button
@@ -403,25 +427,164 @@
                                                 </button>
 
                                             @elseif ($statusValue === 'accepted')
-                                                {{-- Revert: cancel acceptance --}}
-                                                <form method="POST"
-                                                      action="{{ route('eo.applicants.reject', $application) }}"
-                                                      x-data
-                                                      x-on:submit.prevent="if(confirm('Batalkan penerimaan {{ addslashes($user?->name ?? 'Crew ini') }}? Status akan berubah menjadi Ditolak.')) $el.submit()">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <input type="hidden" name="decision_note" value="Penerimaan dibatalkan oleh EO.">
-                                                    <button type="submit"
-                                                            class="px-3 py-1.5 bg-gray-100 text-gray-700 text-xs font-medium rounded-lg hover:bg-gray-200 transition-colors border border-gray-200">
-                                                        Batal Terima
-                                                    </button>
-                                                </form>
+                                                <span class="text-xs text-gray-400 italic whitespace-nowrap">Keputusan final</span>
 
                                             @elseif ($statusValue === 'rejected')
-                                                <span class="text-xs text-gray-400 italic">Keputusan final</span>
+                                                <span class="text-xs text-gray-400 italic whitespace-nowrap">Keputusan final</span>
 
                                             @elseif ($statusValue === 'withdrawn')
-                                                <span class="text-xs text-gray-400 italic">Dicabut oleh Crew</span>
+                                                <span class="text-xs text-gray-400 italic whitespace-nowrap">Dicabut oleh Crew</span>
+                                            @endif
+
+                                            {{-- Detail Lamaran Modal (Motivasi & Pengalaman Relevan) --}}
+                                            <div
+                                                x-show="showDetailModal"
+                                                x-cloak
+                                                class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                                                x-on:keydown.escape.window="showDetailModal = false"
+                                            >
+                                                <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" x-on:click="showDetailModal = false"></div>
+                                                <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden text-left"
+                                                     x-transition:enter="transition ease-out duration-200"
+                                                     x-transition:enter-start="opacity-0 scale-95"
+                                                     x-transition:enter-end="opacity-100 scale-100">
+                                                    {{-- Modal Header --}}
+                                                    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                                                        <div class="flex items-center gap-3 min-w-0">
+                                                            <div class="w-10 h-10 rounded-full {{ $color }} flex items-center justify-center shrink-0 text-sm font-bold overflow-hidden border border-slate-200/70">
+                                                                @if ($crewAvatarUrl)
+                                                                    <img src="{{ $crewAvatarUrl }}" alt="Foto {{ $user?->name ?? 'Crew' }}" class="w-full h-full object-cover" width="40" height="40" loading="lazy">
+                                                                @else
+                                                                    {{ $initials }}
+                                                                @endif
+                                                            </div>
+                                                            <div class="min-w-0">
+                                                                <h3 class="text-base font-bold text-slate-900 truncate">{{ $user?->name ?? '—' }}</h3>
+                                                                <p class="text-xs text-gray-500 truncate">
+                                                                    {{ $application->position?->name ?? '—' }}
+                                                                    @if ($volunteer?->city)
+                                                                        &bull; {{ $volunteer->city }}
+                                                                    @endif
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <button type="button" x-on:click="showDetailModal = false" class="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-slate-100" aria-label="Tutup">
+                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+
+                                                    {{-- Modal Body --}}
+                                                    <div class="p-6 overflow-y-auto space-y-5">
+                                                        @if ($volunteer?->institution || (is_array($volunteer?->skills) && count($volunteer->skills) > 0))
+                                                            <div class="space-y-2">
+                                                                @if ($volunteer?->institution)
+                                                                    <p class="text-xs text-gray-500">
+                                                                        Instansi / Kampus: <strong class="text-slate-800">{{ $volunteer->institution }}</strong>
+                                                                    </p>
+                                                                @endif
+                                                                @if (is_array($volunteer?->skills) && count($volunteer->skills) > 0)
+                                                                    <div class="flex flex-wrap gap-1.5">
+                                                                        @foreach ($volunteer->skills as $skill)
+                                                                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">{{ $skill }}</span>
+                                                                        @endforeach
+                                                                    </div>
+                                                                @endif
+                                                            </div>
+                                                        @endif
+
+                                                        {{-- Motivasi Bergabung --}}
+                                                        <div>
+                                                            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Motivasi Bergabung</h4>
+                                                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                                                                @if (filled($application->cover_letter))
+                                                                    {{ $application->cover_letter }}
+                                                                @else
+                                                                    <span class="text-gray-400 italic">Tidak ada catatan motivasi yang dilampirkan.</span>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+
+                                                        {{-- Pengalaman Relevan --}}
+                                                        <div>
+                                                            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Pengalaman Relevan</h4>
+                                                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                                                                @if (filled($application->experience))
+                                                                    {{ $application->experience }}
+                                                                @else
+                                                                    <span class="text-gray-400 italic">Belum ada pengalaman relevan yang dicantumkan.</span>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+
+                                                        {{-- Berkas --}}
+                                                        @if ($volunteer?->cv_path || $volunteer?->portfolio_path)
+                                                            <div>
+                                                                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Berkas Crew</h4>
+                                                                <div class="flex flex-wrap gap-2">
+                                                                    @if ($volunteer?->cv_path)
+                                                                        <a href="{{ $volunteer->cv_url }}" target="_blank" rel="noopener noreferrer"
+                                                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-brand-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100 transition-colors">
+                                                                            Lihat CV.pdf
+                                                                        </a>
+                                                                    @endif
+                                                                    @if ($volunteer?->portfolio_path)
+                                                                        <a href="{{ $volunteer->portfolio_url }}" target="_blank" rel="noopener noreferrer"
+                                                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold hover:bg-slate-200 transition-colors">
+                                                                            Lihat Portofolio
+                                                                        </a>
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+
+                                                    {{-- Modal Footer --}}
+                                                    <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex justify-end">
+                                                        <button type="button"
+                                                                x-on:click="showDetailModal = false"
+                                                                class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors">
+                                                            Tutup
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {{-- Accept Modal --}}
+                                            @if ($statusValue === 'pending')
+                                                <div
+                                                    x-show="showAcceptModal"
+                                                    x-cloak
+                                                    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+                                                    x-on:keydown.escape.window="showAcceptModal = false"
+                                                >
+                                                    <div class="absolute inset-0 bg-black/40" x-on:click="showAcceptModal = false"></div>
+                                                    <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6 text-left"
+                                                         x-transition:enter="transition ease-out duration-200"
+                                                         x-transition:enter-start="opacity-0 scale-95"
+                                                         x-transition:enter-end="opacity-100 scale-100">
+                                                        <h3 class="text-lg font-semibold text-gray-900 mb-1">Terima Pendaftar</h3>
+                                                        <p class="text-sm text-gray-500 mb-6">
+                                                            Anda akan menerima pendaftaran <strong>{{ $user?->name }}</strong> untuk posisi <strong>{{ $application->position?->name ?? '—' }}</strong>. Tindakan ini tidak dapat dibatalkan.
+                                                        </p>
+                                                        <form method="POST" action="{{ route('eo.applicants.accept', $application) }}">
+                                                            @csrf
+                                                            @method('PATCH')
+                                                            <div class="flex justify-end gap-2">
+                                                                <button type="button"
+                                                                        x-on:click="showAcceptModal = false"
+                                                                        class="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
+                                                                    Batal
+                                                                </button>
+                                                                <button type="submit"
+                                                                        class="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors">
+                                                                    Ya, Terima
+                                                                </button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
                                             @endif
 
                                             {{-- Reject Modal --}}

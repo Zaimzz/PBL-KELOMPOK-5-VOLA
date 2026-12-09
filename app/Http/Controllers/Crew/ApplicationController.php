@@ -7,6 +7,7 @@ use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\EventPosition;
+use App\Support\EoNavigationCounts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -177,15 +178,19 @@ class ApplicationController extends Controller
             return back()->withErrors(['position_id' => $msg]);
         }
 
+        $experienceText = isset($validated['experience']) ? trim($validated['experience']) : null;
+
         Application::create([
             'volunteer_profile_id' => $profile->id,
             'position_id' => $position->id,
             'status' => ApplicationStatus::Pending,
             'cover_letter' => trim($validated['motivation']),
+            'experience' => $experienceText !== '' ? $experienceText : null,
             'applied_at' => now(),
         ]);
 
         Cache::forget("crew_nav_counts_{$profile->id}");
+        EoNavigationCounts::forget($event->organizer_id);
 
         $successMsg = 'Lamaran berhasil diajukan! Silakan pantau status di menu "Lamaran Saya".';
         if ($request->expectsJson()) {

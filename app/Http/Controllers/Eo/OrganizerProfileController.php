@@ -54,16 +54,34 @@ class OrganizerProfileController extends Controller
         $user = $request->user();
         $validated = $request->validated();
 
-        // Handle document upload ke Supabase Storage (public disk subfolder documents)
-        if ($request->hasFile('document')) {
+        // Handle foto profil / logo EO ke Supabase Storage (subfolder profiles)
+        if ($request->hasFile('avatar')) {
+            $avatarPath = $this->images->store($request->file('avatar'), 'profiles', 640);
+
+            if ($user->avatar_path && ! str_starts_with($user->avatar_path, 'http')) {
+                MediaStorage::deleteSafe($user->avatar_path);
+            }
+
+            $user->update(['avatar_path' => $avatarPath]);
+        } elseif ($request->boolean('remove_avatar') && $user->avatar_path) {
+            if (! str_starts_with($user->avatar_path, 'http')) {
+                MediaStorage::deleteSafe($user->avatar_path);
+            }
+
+            $user->update(['avatar_path' => null]);
+        }
+
+        $profile = $user->organizerProfile;
+        $isDocumentLocked = in_array($profile?->verification_status, [VerificationStatus::Pending, VerificationStatus::Verified], true);
+
+        // Handle document upload ke Supabase Storage hanya jika belum pending/verified
+        if (! $isDocumentLocked && $request->hasFile('document')) {
             $path = $this->images->store($request->file('document'), 'documents');
             $validated['document_path'] = $path;
         }
 
-        // Hapus key 'document' dari validated agar tidak masuk fillable
-        unset($validated['document']);
-
-        $profile = $user->organizerProfile;
+        // Hapus key file/helper dari validated agar tidak masuk fillable organizer_profiles
+        unset($validated['document'], $validated['avatar'], $validated['remove_avatar']);
 
         if ($profile) {
             // Hapus dokumen lama jika ada dokumen baru secara aman

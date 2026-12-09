@@ -19,6 +19,7 @@ class Application extends Model
         'position_id',
         'status',
         'cover_letter',
+        'experience',
         'motivation',
         'applied_at',
         'decided_at',

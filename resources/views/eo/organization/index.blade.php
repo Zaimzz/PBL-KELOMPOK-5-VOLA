@@ -129,11 +129,18 @@
             {{-- Profile Card --}}
             <x-card>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
-                    {{-- Avatar inisial --}}
-                    <div class="w-16 h-16 rounded-2xl bg-brand-100 flex items-center justify-center shrink-0">
-                        <span class="text-2xl font-bold text-brand-700">
-                            {{ strtoupper(substr($profile->organization_name, 0, 2)) }}
-                        </span>
+                    {{-- Foto Profil / Avatar inisial --}}
+                    @php
+                        $eoAvatarUrl = auth()->user()?->avatar_path ? auth()->user()->avatar_url : null;
+                    @endphp
+                    <div class="w-16 h-16 rounded-2xl bg-brand-100 flex items-center justify-center shrink-0 overflow-hidden border border-slate-200/80">
+                        @if ($eoAvatarUrl)
+                            <img src="{{ $eoAvatarUrl }}" alt="Foto profil {{ $profile->organization_name }}" class="w-full h-full object-cover" width="64" height="64">
+                        @else
+                            <span class="text-2xl font-bold text-brand-700">
+                                {{ strtoupper(substr($profile->organization_name, 0, 2)) }}
+                            </span>
+                        @endif
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2 mb-1">
@@ -214,33 +221,69 @@
             </div>
 
             {{-- Dokumen Legal --}}
+            @php
+                $isDocumentLocked = in_array($vs, [\App\Enums\VerificationStatus::Pending, \App\Enums\VerificationStatus::Verified], true);
+            @endphp
             <x-card>
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center justify-between gap-3 mb-4">
                     <h3 class="text-sm font-semibold text-gray-700 flex items-center gap-2">
                         <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
                         Dokumen Legal
                     </h3>
-                    <a href="{{ route('eo.organization.edit') }}"
-                       class="text-xs text-brand-600 hover:text-brand-700 font-medium">Ganti Dokumen</a>
+                    @if (! $isDocumentLocked)
+                        <a href="{{ route('eo.organization.edit') }}"
+                           class="text-xs text-brand-600 hover:text-brand-700 font-semibold">
+                            {{ $profile->document_path ? 'Ganti Dokumen' : 'Unggah Dokumen' }}
+                        </a>
+                    @else
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full {{ $vs === \App\Enums\VerificationStatus::Verified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                            {{ $vs === \App\Enums\VerificationStatus::Verified ? 'Terverifikasi & Terkunci' : 'Terkunci Selama Verifikasi' }}
+                        </span>
+                    @endif
                 </div>
 
                 @if ($profile->document_path)
-                    <div class="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                        <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-green-50 border border-green-200 rounded-xl">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-green-800">Dokumen sudah diunggah</p>
+                                <p class="text-xs text-green-700 mt-0.5">
+                                    @if ($vs === \App\Enums\VerificationStatus::Verified)
+                                        Dokumen telah disetujui Admin dan tidak dapat diganti.
+                                    @elseif ($vs === \App\Enums\VerificationStatus::Pending)
+                                        Dokumen sedang diperiksa Admin dan hanya dapat dilihat.
+                                    @else
+                                        Format PDF / JPG / PNG — maks. 5 MB
+                                    @endif
+                                </p>
+                            </div>
                         </div>
-                        <div>
-                            <p class="text-sm font-medium text-green-800">Dokumen sudah diunggah</p>
-                            <p class="text-xs text-green-600">Format PDF / JPG / PNG — maks. 5 MB</p>
-                        </div>
+                        @if ($profile->document_url)
+                            <a href="{{ $profile->document_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white border border-green-200 text-green-800 hover:bg-green-100/70 text-xs font-semibold rounded-xl transition-colors shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                                Lihat Dokumen
+                            </a>
+                        @endif
                     </div>
                 @else
-                    <div class="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                        <div class="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center shrink-0">
+                    <div class="flex items-center gap-3 p-3.5 bg-yellow-50 border border-yellow-200 rounded-xl">
+                        <div class="w-9 h-9 bg-yellow-100 rounded-xl flex items-center justify-center shrink-0">
                             <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.19 2.5 1.732 2.5z"/>
                             </svg>
@@ -334,43 +377,79 @@
                             Lihat Semua →
                         </a>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         @foreach ($events as $event)
-                            <x-card>
-                                <div class="flex items-start justify-between gap-2 mb-2">
-                                    @if ($event->category)
-                                        <span class="text-xs font-medium text-brand-600 uppercase tracking-wide">{{ $event->category->name }}</span>
-                                    @endif
-                                    <x-badge-status :status="$event->status->value" />
-                                </div>
-                                <h4 class="text-sm font-semibold text-gray-900 mb-2 leading-tight">{{ $event->title }}</h4>
-                                <div class="space-y-1 text-xs text-gray-500">
-                                    @if ($event->start_date)
-                                        <div class="flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            @php
+                                $eventDetailUrl = in_array($event->status->value, ['draft', 'rejected'], true)
+                                    ? route('eo.events.edit', $event)
+                                    : route('eo.events.show', $event);
+                            @endphp
+                            <div class="group bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden flex flex-col sm:flex-row transition-all duration-200 hover:border-indigo-200 hover:shadow-md">
+                                {{-- Foto / Poster Event (Full tanpa terpotong) --}}
+                                <div class="w-full sm:w-44 shrink-0 bg-slate-50 border-b sm:border-b-0 sm:border-r border-slate-100 p-2.5 flex items-center justify-center">
+                                    @if ($event->poster_path)
+                                        <img src="{{ $event->poster_thumb_url }}"
+                                             @if ($event->poster_srcset)
+                                                 srcset="{{ $event->poster_srcset }}"
+                                                 sizes="(min-width: 640px) 176px, 100vw"
+                                             @endif
+                                             alt="Poster {{ $event->title }}"
+                                             width="400" height="300"
+                                             loading="lazy"
+                                             decoding="async"
+                                             onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
+                                             class="w-full h-48 sm:h-40 object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.03]">
+                                    @else
+                                        <div class="w-full h-36 sm:h-40 flex flex-col items-center justify-center gap-1.5 text-slate-400">
+                                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                             </svg>
-                                            {{ \Carbon\Carbon::parse($event->start_date)->translatedFormat('d M Y') }}
+                                            <span class="text-xs font-medium">Tanpa Poster</span>
                                         </div>
                                     @endif
-                                    @if ($event->location)
-                                        <div class="flex items-center gap-1.5">
-                                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                            </svg>
-                                            {{ $event->location }}
+                                </div>
+
+                                {{-- Konten --}}
+                                <div class="p-4 sm:p-5 flex-1 min-w-0 flex flex-col justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                                            @if ($event->category)
+                                                <span class="inline-block text-[11px] font-bold text-brand-600 uppercase tracking-wider truncate">{{ $event->category->name }}</span>
+                                            @else
+                                                <span></span>
+                                            @endif
+                                            <x-badge-status :status="$event->status->value" />
                                         </div>
-                                    @endif
+                                        <h4 class="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2">{{ $event->title }}</h4>
+                                        <div class="mt-2.5 space-y-1 text-xs text-gray-500">
+                                            @if ($event->start_date)
+                                                <div class="flex items-center gap-1.5">
+                                                    <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                                    </svg>
+                                                    {{ \Carbon\Carbon::parse($event->start_date)->translatedFormat('d M Y') }}
+                                                </div>
+                                            @endif
+                                            @if ($event->location)
+                                                <div class="flex items-center gap-1.5">
+                                                    <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                                    </svg>
+                                                    <span class="truncate">{{ $event->location }}</span>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                                        <span class="text-xs font-medium text-gray-400">
+                                            {{ $event->positions_count ?? 0 }} Posisi
+                                        </span>
+                                        <a href="{{ $eventDetailUrl }}" class="text-xs text-brand-600 hover:text-brand-700 font-semibold">
+                                            Detail Event →
+                                        </a>
+                                    </div>
                                 </div>
-                                <div class="mt-3 flex items-center justify-between">
-                                    <span class="text-xs text-gray-400">
-                                        {{ $event->positions_count ?? 0 }} Posisi
-                                    </span>
-                                    <a href="{{ route('eo.events.edit', $event) }}" class="text-xs text-brand-600 hover:text-brand-700 font-medium">
-                                        Detail Event →
-                                    </a>
-                                </div>
-                            </x-card>
+                            </div>
                         @endforeach
                     </div>
                 </div>

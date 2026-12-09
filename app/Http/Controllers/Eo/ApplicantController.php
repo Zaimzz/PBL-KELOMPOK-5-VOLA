@@ -188,8 +188,8 @@ class ApplicantController extends Controller
     {
         $this->authorizeApplication($request, $application);
 
-        if (! in_array($application->status, [ApplicationStatus::Pending, ApplicationStatus::Accepted], true)) {
-            return back()->with('error', 'Hanya pendaftar berstatus menunggu atau diterima yang dapat ditolak.');
+        if ($application->status !== ApplicationStatus::Pending) {
+            return back()->with('error', 'Hanya pendaftar berstatus menunggu yang dapat ditolak.');
         }
 
         $validated = $request->validate([

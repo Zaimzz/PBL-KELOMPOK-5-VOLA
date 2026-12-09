@@ -498,3 +498,65 @@ test('pendaftar yang sudah ditolak tidak dapat diterima ulang', function () {
 
     expect($application->fresh()->status)->toBe(ApplicationStatus::Rejected);
 });
+
+test('eo dapat melihat motivasi bergabung dan pengalaman relevan pendaftar', function () {
+    $eo = User::factory()->eo()->create();
+    $org = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->active()->for($org, 'organizer')->create([
+        'registration_deadline' => now()->addDays(7),
+    ]);
+    $position = EventPosition::factory()->for($event, 'event')->create(['quota' => 5]);
+
+    $crewUser = User::factory()->volunteer()->create(['name' => 'Samuel Pratama']);
+    $volunteerProfile = VolunteerProfile::factory()->create(['user_id' => $crewUser->id]);
+
+    $this->actingAs($crewUser)
+        ->post(route('applications.store'), [
+            'position_id' => $position->id,
+            'motivation' => 'Saya sangat antusias membantu kelancaran acara musik ini sebagai tim ticketing.',
+            'experience' => 'Pernah menjadi panitia registrasi di Festival Kampus 2025.',
+        ])
+        ->assertRedirect(route('applications.index'));
+
+    $this->assertDatabaseHas('applications', [
+        'volunteer_profile_id' => $volunteerProfile->id,
+        'position_id' => $position->id,
+        'cover_letter' => 'Saya sangat antusias membantu kelancaran acara musik ini sebagai tim ticketing.',
+        'experience' => 'Pernah menjadi panitia registrasi di Festival Kampus 2025.',
+    ]);
+
+    $this->actingAs($eo)
+        ->get(route('eo.applicants.index', ['event_id' => $event->id]))
+        ->assertOk()
+        ->assertSee('Detail Lamaran')
+        ->assertSee('Motivasi Bergabung')
+        ->assertSee('Saya sangat antusias membantu kelancaran acara musik ini sebagai tim ticketing.')
+        ->assertSee('Pengalaman Relevan')
+        ->assertSee('Pernah menjadi panitia registrasi di Festival Kampus 2025.');
+});
+
+test('pendaftar yang sudah diterima tidak dapat dibatalkan atau ditolak ulang', function () {
+    $eo = User::factory()->eo()->create();
+    $org = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->active()->for($org, 'organizer')->create();
+    $position = EventPosition::factory()->for($event, 'event')->create(['quota' => 5]);
+    $volunteer = VolunteerProfile::factory()->create();
+
+    $application = Application::factory()->accepted()->create([
+        'volunteer_profile_id' => $volunteer->id,
+        'position_id' => $position->id,
+    ]);
+
+    $this->actingAs($eo)
+        ->get(route('eo.applicants.index', ['event_id' => $event->id]))
+        ->assertOk()
+        ->assertDontSee('Batal Terima')
+        ->assertSee('Keputusan final');
+
+    $this->actingAs($eo)
+        ->patch(route('eo.applicants.reject', $application))
+        ->assertRedirect()
+        ->assertSessionHas('error');
+
+    expect($application->fresh()->status)->toBe(ApplicationStatus::Accepted);
+});

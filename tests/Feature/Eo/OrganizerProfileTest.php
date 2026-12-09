@@ -432,3 +432,144 @@ test('eo tanpa profil sama sekali tidak bisa submit event', function () {
 
     expect($event->fresh()->status)->toBe(EventStatus::Draft);
 });
+
+// ===========================================================================
+// FOTO PROFIL & VALIDASI NOMOR TELEPON PIC
+// ===========================================================================
+
+test('eo bisa mengunggah dan menghapus foto profil organisasi', function () {
+    Storage::fake('public');
+
+    $eo = makeEoWithProfile(['organization_name' => 'FEST.']);
+    $avatar = UploadedFile::fake()->image('logo.png', 300, 300);
+
+    $this->actingAs($eo)
+        ->put(route('eo.organization.update'), [
+            'avatar' => $avatar,
+            'organization_name' => 'FEST.',
+            'organization_type' => 'Komunitas',
+            'description' => 'Deskripsi komunitas.',
+            'city' => 'Malang',
+            'pic_name' => 'Joko',
+            'pic_phone' => '+62 812-3456-7890',
+        ])
+        ->assertRedirect(route('eo.organization'));
+
+    $eo->refresh();
+    expect($eo->avatar_path)->not->toBeNull();
+    Storage::disk('public')->assertExists($eo->avatar_path);
+
+    $oldPath = $eo->avatar_path;
+
+    // Hapus foto profil
+    $this->actingAs($eo)
+        ->put(route('eo.organization.update'), [
+            'remove_avatar' => '1',
+            'organization_name' => 'FEST.',
+            'organization_type' => 'Komunitas',
+            'description' => 'Deskripsi komunitas.',
+            'city' => 'Malang',
+            'pic_name' => 'Joko',
+            'pic_phone' => '081234567890',
+        ])
+        ->assertRedirect(route('eo.organization'));
+
+    expect($eo->fresh()->avatar_path)->toBeNull();
+    Storage::disk('public')->assertMissing($oldPath);
+});
+
+test('validasi nomor telepon PIC menolak format yang tidak valid', function (string $invalidPhone) {
+    $eo = makeEoWithProfile();
+
+    $this->actingAs($eo)
+        ->put(route('eo.organization.update'), [
+            'organization_name' => 'FEST.',
+            'organization_type' => 'Komunitas',
+            'description' => 'Deskripsi komunitas.',
+            'city' => 'Malang',
+            'pic_name' => 'Joko',
+            'pic_phone' => $invalidPhone,
+        ])
+        ->assertSessionHasErrors('pic_phone');
+})->with([
+    'berisi huruf' => ['0812abcde123'],
+    'terlalu pendek' => ['0812345'],
+    'awalan salah' => ['12345678901'],
+    'hanya tanda hubung' => ['0----------'],
+    'terlalu panjang' => ['08123456789012345'],
+]);
+
+// ===========================================================================
+// ATURAN KUNCI DOKUMEN LEGAL BERDASARKAN STATUS VERIFIKASI
+// ===========================================================================
+
+test('eo bisa mengganti dokumen legal sebelum mengajukan verifikasi', function () {
+    Storage::fake('public');
+
+    $eo = makeEoWithProfile([
+        'verification_status' => null,
+        'document_path' => 'documents/lama.pdf',
+    ]);
+    Storage::disk('public')->put('documents/lama.pdf', 'old');
+
+    $this->actingAs($eo)
+        ->get(route('eo.organization'))
+        ->assertOk()
+        ->assertSee('Ganti Dokumen')
+        ->assertSee('Lihat Dokumen');
+
+    $this->actingAs($eo)
+        ->put(route('eo.organization.update'), [
+            'organization_name' => 'FEST.',
+            'organization_type' => 'Komunitas',
+            'description' => 'Deskripsi.',
+            'city' => 'Malang',
+            'pic_name' => 'Joko',
+            'pic_phone' => '081234567890',
+            'document' => UploadedFile::fake()->create('baru.pdf', 150, 'application/pdf'),
+        ])
+        ->assertRedirect(route('eo.organization'));
+
+    expect($eo->fresh()->organizerProfile->document_path)->not->toBe('documents/lama.pdf');
+    Storage::disk('public')->assertMissing('documents/lama.pdf');
+});
+
+test('eo tidak bisa mengganti dokumen legal saat status pending atau verified dan hanya bisa melihatnya', function (VerificationStatus $lockedStatus) {
+    Storage::fake('public');
+
+    $eo = makeEoWithProfile([
+        'verification_status' => $lockedStatus,
+        'document_path' => 'documents/terkunci.pdf',
+    ]);
+    Storage::disk('public')->put('documents/terkunci.pdf', 'locked');
+
+    $this->actingAs($eo)
+        ->get(route('eo.organization'))
+        ->assertOk()
+        ->assertSee('Lihat Dokumen')
+        ->assertDontSee('Ganti Dokumen');
+
+    $this->actingAs($eo)
+        ->get(route('eo.organization.edit'))
+        ->assertOk()
+        ->assertSee('Lihat Dokumen')
+        ->assertDontSee('Klik untuk upload dokumen legal');
+
+    $this->actingAs($eo)
+        ->put(route('eo.organization.update'), [
+            'organization_name' => 'FEST.',
+            'organization_type' => 'Komunitas',
+            'description' => 'Deskripsi.',
+            'city' => 'Malang',
+            'pic_name' => 'Joko',
+            'pic_phone' => '081234567890',
+            'document' => UploadedFile::fake()->create('ganti.pdf', 150, 'application/pdf'),
+        ])
+        ->assertSessionHasErrors('document');
+
+    expect($eo->fresh()->organizerProfile->document_path)->toBe('documents/terkunci.pdf');
+    Storage::disk('public')->assertExists('documents/terkunci.pdf');
+})->with([
+    'status pending' => [VerificationStatus::Pending],
+    'status verified' => [VerificationStatus::Verified],
+]);
