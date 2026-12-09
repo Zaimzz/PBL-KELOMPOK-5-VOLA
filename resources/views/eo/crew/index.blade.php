@@ -79,7 +79,7 @@
                                 id="event_id"
                                 name="event_id"
                                 onchange="document.getElementById('event-form').submit()"
-                                class="text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2.5 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                                class="text-sm font-medium border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 bg-white text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                             >
                                 @foreach ($events as $evt)
                                     <option value="{{ $evt->id }}" {{ $selectedEvent?->id === $evt->id ? 'selected' : '' }}>
@@ -296,6 +296,8 @@
                                 $user = $volunteer?->user;
                                 $name = $user?->name ?? 'Tanpa Nama';
                                 $initials = strtoupper(mb_substr($name, 0, 1)).strtoupper(mb_substr(strstr($name, ' ') ?: ' ', 1, 1));
+                                $crewPhotoPath = $volunteer?->photo_path ?: $user?->avatar_path;
+                                $crewAvatarUrl = $crewPhotoPath ? \App\Support\MediaStorage::avatarUrl($crewPhotoPath) : null;
                                 $colorClass = $avatarColors[$application->id % count($avatarColors)];
 
                                 $rawPhone = $user?->phone ?? '';
@@ -306,17 +308,35 @@
                                     : '';
                             @endphp
 
-                            <div class="bg-white border border-gray-100 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4">
+                            <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4">
 
                                 {{-- Volunteer info --}}
                                 <div class="flex items-center gap-3">
-                                    <div class="w-11 h-11 rounded-full {{ $colorClass }} flex items-center justify-center shrink-0 text-sm font-semibold">
-                                        {{ $initials }}
+                                    <div class="w-11 h-11 rounded-full {{ $colorClass }} flex items-center justify-center shrink-0 text-sm font-semibold overflow-hidden border border-slate-200/70">
+                                        @if ($crewAvatarUrl)
+                                            <img src="{{ $crewAvatarUrl }}" alt="Foto {{ $name }}" class="w-full h-full object-cover" width="44" height="44" loading="lazy">
+                                        @else
+                                            {{ $initials }}
+                                        @endif
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="font-semibold text-gray-900 truncate">{{ $name }}</p>
+                                    <div class="min-w-0 space-y-0.5">
+                                        <p class="font-semibold text-slate-900 truncate">{{ $name }}</p>
                                         @if ($volunteer?->institution)
-                                            <p class="text-xs text-gray-400 truncate">{{ $volunteer->institution }}</p>
+                                            <p class="flex items-center gap-1 text-xs text-gray-500 truncate" title="Instansi: {{ $volunteer->institution }}">
+                                                <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                                </svg>
+                                                <span class="truncate"><span class="text-gray-400">Instansi:</span> {{ $volunteer->institution }}</span>
+                                            </p>
+                                        @endif
+                                        @if ($volunteer?->city)
+                                            <p class="flex items-center gap-1 text-xs text-gray-500 truncate" title="Domisili: {{ $volunteer->city }}">
+                                                <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                </svg>
+                                                <span class="truncate"><span class="text-gray-400">Domisili:</span> {{ $volunteer->city }}</span>
+                                            </p>
                                         @endif
                                     </div>
                                 </div>
