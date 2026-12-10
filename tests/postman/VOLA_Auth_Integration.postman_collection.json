@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "vola-auth-integration-2026",
     "name": "VOLA - Modul Autentikasi dan Otorisasi (Integration Testing)",
-    "description": "Koleksi Postman Integration Testing untuk alur Login, Registrasi, Logout, Validasi, dan Otorisasi Lintas Role aplikasi VOLA.",
+    "description": "Koleksi Postman Integration Testing untuk alur Login, Registrasi, Profil Terintegrasi (INT-01 & INT-02), Logout, Validasi Keamanan, dan Otorisasi Lintas Role aplikasi VOLA.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -45,9 +45,7 @@
       ],
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "text/html" }
-        ],
+        "header": [{ "key": "Accept", "value": "text/html" }],
         "url": {
           "raw": "{{base_url}}/login",
           "host": ["{{base_url}}"],
@@ -76,9 +74,7 @@
       ],
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
+        "header": [{ "key": "Accept", "value": "application/json" }],
         "url": {
           "raw": "{{base_url}}/admin/dashboard",
           "host": ["{{base_url}}"],
@@ -213,14 +209,96 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-006: Registrasi Gagal - Input Kosong dan Email Duplikat (422)",
+      "name": "TC-AUTH-INT-006: Otorisasi Login - Role Tidak Sesuai (422)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('HTTP status 422 untuk registrasi duplikat & password tidak cocok', function () {",
+              "pm.test('HTTP status 422 saat Crew memilih role EO', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Mengembalikan pesan error role akun tidak sesuai', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors.auth[0]).to.include('Role akun tidak sesuai');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{crew_email}}", "type": "text" },
+            { "key": "password", "value": "{{crew_password}}", "type": "text" },
+            { "key": "role", "value": "eo", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-007: Validasi Keamanan - SQL Injection pada Form Login (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 422 saat input payload SQL Injection pada /login', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Validasi email menolak payload SQL Injection', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.errors).to.have.property('email');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "' OR '1'='1", "type": "text" },
+            { "key": "password", "value": "' OR '1'='1", "type": "text" },
+            { "key": "role", "value": "volunteer", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-008: Registrasi Gagal - Input Kosong dan Email Duplikat (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP status 422 untuk registrasi nama kosong dan email duplikat', function () {",
               "    pm.response.to.have.status(422);",
               "});",
               "pm.test('Mengembalikan error email sudah terdaftar dan nama wajib diisi', function () {",
@@ -257,7 +335,7 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-007: Registrasi Crew Valid Berhasil Masuk Dashboard",
+      "name": "TC-AUTH-INT-009: Integrasi Registrasi Crew Valid ke Dashboard (INT-01)",
       "event": [
         {
           "listen": "test",
@@ -300,7 +378,85 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-008: Logout Crew Mengakhiri Sesi dan Mengarahkan ke Beranda",
+      "name": "TC-AUTH-INT-010: Integrasi Auth ke Profil Crew (INT-01)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crew terautentikasi dapat mengakses /profile (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman profil menampilkan nama Crew baru', function () {",
+              "    pm.expect(pm.response.text()).to.include('Crew Postman Integration');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "text/html" }],
+        "url": {
+          "raw": "{{base_url}}/profile",
+          "host": ["{{base_url}}"],
+          "path": ["profile"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-011: Otorisasi Lintas Role - Crew Ditolak di Dashboard EO (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crew yang mengakses /eo/dashboard ditolak 403 Forbidden', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/eo/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["eo", "dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-012: Otorisasi Lintas Role - Crew Ditolak di Dashboard Admin (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Crew yang mengakses /admin/dashboard ditolak 403 Forbidden', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/admin/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["admin", "dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-013: Logout Crew Mengakhiri Sesi dan Mengarahkan ke Beranda",
       "event": [
         {
           "listen": "test",
@@ -325,9 +481,7 @@
         ],
         "body": {
           "mode": "urlencoded",
-          "urlencoded": [
-            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
-          ]
+          "urlencoded": [{ "key": "_token", "value": "{{csrf_token}}", "type": "text" }]
         },
         "url": {
           "raw": "{{base_url}}/logout",
@@ -337,7 +491,7 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-009: Validasi Sesi Berakhir Setelah Logout (Redirect ke /login)",
+      "name": "TC-AUTH-INT-014: Validasi Sesi Berakhir Setelah Logout (Redirect ke /login)",
       "event": [
         {
           "listen": "test",
@@ -357,9 +511,7 @@
       ],
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "text/html" }
-        ],
+        "header": [{ "key": "Accept", "value": "text/html" }],
         "url": {
           "raw": "{{base_url}}/dashboard",
           "host": ["{{base_url}}"],
@@ -368,7 +520,207 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-010: Login Crew Valid Berhasil Mengakses Dashboard Crew",
+      "name": "TC-AUTH-INT-015: Integrasi Registrasi EO Valid ke Dashboard EO (INT-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Registrasi EO diarahkan ke /eo/dashboard (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Dashboard EO menampilkan nama organisasi baru', function () {",
+              "    pm.expect(pm.response.text()).to.include('EO Postman Integration');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "name", "value": "EO Postman Integration", "type": "text" },
+            { "key": "email", "value": "postman.eo.{{$timestamp}}@vola.id", "type": "text" },
+            { "key": "password", "value": "VolaTest123", "type": "text" },
+            { "key": "password_confirmation", "value": "VolaTest123", "type": "text" },
+            { "key": "role", "value": "eo", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/register",
+          "host": ["{{base_url}}"],
+          "path": ["register"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-016: Integrasi Auth ke Profil Organisasi EO (INT-02)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('EO terautentikasi dapat mengakses /eo/organization (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Halaman profil organisasi menampilkan nama EO baru', function () {",
+              "    pm.expect(pm.response.text()).to.include('EO Postman Integration');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "text/html" }],
+        "url": {
+          "raw": "{{base_url}}/eo/organization",
+          "host": ["{{base_url}}"],
+          "path": ["eo", "organization"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-017: Otorisasi Lintas Role - EO Ditolak di Dashboard Crew (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('EO yang mengakses /dashboard Crew ditolak 403 Forbidden', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{base_url}}/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-018: Logout EO Mengakhiri Sesi ke Beranda",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Logout POST /eo/logout berhasil diarahkan ke beranda (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Respons menampilkan beranda VOLA', function () {",
+              "    pm.expect(pm.response.text()).to.include('VOLA');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [{ "key": "_token", "value": "{{csrf_token}}", "type": "text" }]
+        },
+        "url": {
+          "raw": "{{base_url}}/eo/logout",
+          "host": ["{{base_url}}"],
+          "path": ["eo", "logout"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-019: Validasi Sesi EO Berakhir Setelah Logout (Redirect ke /login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Akses /eo/dashboard setelah logout diarahkan ke /login (200 OK)', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.text()).to.include('Selamat Datang Kembali');",
+              "});",
+              "pm.test('CSRF token baru berhasil diregenerasi', function () {",
+              "    pm.expect(pm.environment.get('csrf_token')).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "text/html" }],
+        "url": {
+          "raw": "{{base_url}}/eo/dashboard",
+          "host": ["{{base_url}}"],
+          "path": ["eo", "dashboard"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-020: Login EO Valid Berhasil Mengakses Dashboard EO",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login EO merespons 200 OK pada /eo/dashboard', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Dashboard EO menampilkan nama PIC Ahmad Fauzi', function () {",
+              "    pm.expect(pm.response.text()).to.include('Ahmad Fauzi');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "text/html" },
+          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
+            { "key": "email", "value": "{{eo_email}}", "type": "text" },
+            { "key": "password", "value": "{{eo_password}}", "type": "text" },
+            { "key": "role", "value": "eo", "type": "text" },
+            { "key": "remember", "value": "1", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": ["{{base_url}}"],
+          "path": ["login"]
+        }
+      }
+    },
+    {
+      "name": "TC-AUTH-INT-021: Login Crew Valid Berhasil Mengakses Dashboard Crew",
       "event": [
         {
           "listen": "test",
@@ -409,75 +761,7 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-011: Otorisasi Lintas Role - Crew Ditolak di Dashboard Admin (403)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Crew yang mencoba mengakses /admin/dashboard ditolak 403 Forbidden', function () {",
-              "    pm.response.to.have.status(403);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "{{base_url}}/admin/dashboard",
-          "host": ["{{base_url}}"],
-          "path": ["admin", "dashboard"]
-        }
-      }
-    },
-    {
-      "name": "TC-AUTH-INT-012: Login EO Valid Berhasil Mengakses Dashboard EO",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Login EO merespons 200 OK pada /eo/dashboard', function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Dashboard EO menampilkan nama PIC Indra Gunawan', function () {",
-              "    pm.expect(pm.response.text()).to.include('Indra Gunawan');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          { "key": "Accept", "value": "text/html" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" }
-        ],
-        "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            { "key": "_token", "value": "{{csrf_token}}", "type": "text" },
-            { "key": "email", "value": "{{eo_email}}", "type": "text" },
-            { "key": "password", "value": "{{eo_password}}", "type": "text" },
-            { "key": "role", "value": "eo", "type": "text" },
-            { "key": "remember", "value": "1", "type": "text" }
-          ]
-        },
-        "url": {
-          "raw": "{{base_url}}/login",
-          "host": ["{{base_url}}"],
-          "path": ["login"]
-        }
-      }
-    },
-    {
-      "name": "TC-AUTH-INT-013: Login Admin Valid (admin@vola.id) Berhasil Masuk Dashboard Admin",
+      "name": "TC-AUTH-INT-022: Login Admin Valid (admin@vola.id) Berhasil Masuk Dashboard Admin",
       "event": [
         {
           "listen": "test",
@@ -517,7 +801,7 @@
       }
     },
     {
-      "name": "TC-AUTH-INT-014: Logout Admin Mengakhiri Sesi Admin ke /admin/login",
+      "name": "TC-AUTH-INT-023: Logout Admin Mengakhiri Sesi Admin ke /admin/login",
       "event": [
         {
           "listen": "test",
@@ -544,9 +828,7 @@
         ],
         "body": {
           "mode": "urlencoded",
-          "urlencoded": [
-            { "key": "_token", "value": "{{csrf_token}}", "type": "text" }
-          ]
+          "urlencoded": [{ "key": "_token", "value": "{{csrf_token}}", "type": "text" }]
         },
         "url": {
           "raw": "{{base_url}}/admin/logout",

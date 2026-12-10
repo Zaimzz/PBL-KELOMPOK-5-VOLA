@@ -81,7 +81,7 @@ class AuthModuleTest extends TestCase
         $response->assertRedirect(route('admin.dashboard', absolute: false));
     }
 
-    public function test_login_gagal_dengan_password_salah(): void
+    public function test_login_gagal_dengan_password_salah_dan_email_tidak_terdaftar(): void
     {
         $crew = User::factory()->create([
             'email' => 'crew.wrongpass@vola.id',
@@ -100,6 +100,18 @@ class AuthModuleTest extends TestCase
             'password' => self::GENERIC_CREDENTIAL_ERROR,
         ]);
 
+        $unregisteredCrewResponse = $this->post('/login', [
+            'email' => 'belum.terdaftar@vola.id',
+            'password' => 'password',
+            'role' => 'volunteer',
+        ]);
+
+        $this->assertGuest('web');
+        $unregisteredCrewResponse->assertSessionHasErrors([
+            'email' => self::GENERIC_CREDENTIAL_ERROR,
+            'password' => self::GENERIC_CREDENTIAL_ERROR,
+        ]);
+
         $this->seed(AdminUserSeeder::class);
 
         $adminResponse = $this->post('/admin/login', [
@@ -109,6 +121,16 @@ class AuthModuleTest extends TestCase
 
         $this->assertGuest('admin');
         $adminResponse->assertSessionHasErrors([
+            'email' => self::GENERIC_CREDENTIAL_ERROR,
+        ]);
+
+        $unregisteredAdminResponse = $this->post('/admin/login', [
+            'email' => 'unknown.admin@vola.id',
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest('admin');
+        $unregisteredAdminResponse->assertSessionHasErrors([
             'email' => self::GENERIC_CREDENTIAL_ERROR,
         ]);
     }
@@ -151,6 +173,38 @@ class AuthModuleTest extends TestCase
         $this->assertGuest('web');
         $this->assertGuest('eo');
         $mismatchResponse->assertInvalid(['auth']);
+
+        $eo = User::factory()->create([
+            'role' => UserRole::Eo,
+            'status' => UserStatus::Active,
+        ]);
+
+        $eoMismatchResponse = $this->post('/login', [
+            'email' => $eo->email,
+            'password' => 'password',
+            'role' => 'volunteer',
+        ]);
+
+        $this->assertGuest('web');
+        $this->assertGuest('eo');
+        $eoMismatchResponse->assertInvalid(['auth']);
+
+        $adminAtPublicLogin = User::factory()->create([
+            'role' => UserRole::Admin,
+            'status' => UserStatus::Active,
+        ]);
+
+        $adminPublicResponse = $this->post('/login', [
+            'email' => $adminAtPublicLogin->email,
+            'password' => 'password',
+            'role' => 'volunteer',
+        ]);
+
+        $this->assertGuest('web');
+        $this->assertGuest('admin');
+        $adminPublicResponse->assertSessionHasErrors([
+            'email' => self::GENERIC_CREDENTIAL_ERROR,
+        ]);
 
         $nonAdminAtAdminLogin = $this->post('/admin/login', [
             'email' => $crew->email,
@@ -281,6 +335,17 @@ class AuthModuleTest extends TestCase
         ]);
         $duplicateResponse->assertSessionHasErrors([
             'email' => 'Email sudah terdaftar.',
+        ]);
+
+        $invalidEmailResponse = $this->post('/register', [
+            'name' => 'Format Email Salah',
+            'email' => 'bukan-email-valid',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
+            'role' => 'volunteer',
+        ]);
+        $invalidEmailResponse->assertSessionHasErrors([
+            'email' => 'Format email tidak valid.',
         ]);
 
         $adminRoleResponse = $this->post('/register', [
@@ -437,5 +502,45 @@ class AuthModuleTest extends TestCase
         $this->assertGuest('admin');
         $this->assertAuthenticatedAs($crew, 'web');
         $this->assertAuthenticatedAs($eo, 'eo');
+    }
+
+    public function test_validasi_keamanan_dasar_xss_dan_sql_injection_pada_form_autentikasi(): void
+    {
+        User::factory()->create([
+            'email' => 'target.security@vola.id',
+            'role' => UserRole::Volunteer,
+            'status' => UserStatus::Active,
+        ]);
+
+        $sqliLogin = $this->post('/login', [
+            'email' => "' OR '1'='1",
+            'password' => "' OR '1'='1",
+            'role' => 'volunteer',
+        ]);
+        $sqliLogin->assertSessionHasErrors(['email']);
+        $this->assertGuest('web');
+
+        $sqliAdmin = $this->post('/admin/login', [
+            'email' => "admin@vola.id' --",
+            'password' => 'apa-saja',
+        ]);
+        $sqliAdmin->assertSessionHasErrors(['email']);
+        $this->assertGuest('admin');
+
+        $xssPayload = "<script>alert('xss')</script>";
+        $xssRegister = $this->post('/register', [
+            'name' => $xssPayload,
+            'email' => 'xss.test@vola.id',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
+            'role' => 'volunteer',
+        ]);
+
+        $xssRegister->assertRedirect(route('dashboard', absolute: false));
+        $dashboard = $this->withUnencryptedCookie('vola_session_active', '1')
+            ->get(route('dashboard'));
+        $dashboard->assertOk();
+        $dashboard->assertDontSee($xssPayload, false);
+        $dashboard->assertSee('&lt;script&gt;', false);
     }
 }

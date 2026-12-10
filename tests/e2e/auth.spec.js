@@ -20,8 +20,9 @@ const ACCOUNTS = {
     password: process.env.E2E_SUSPENDED_PASSWORD || 'password',
   },
   eo: {
-    email: process.env.E2E_EO_EMAIL || 'corporate@sinergikarya.co.id',
+    email: process.env.E2E_EO_EMAIL || 'kontak@aremamuda.id',
     password: process.env.E2E_EO_PASSWORD || 'password',
+    name: 'Ahmad Fauzi',
   },
   admin: {
     email: process.env.E2E_ADMIN_EMAIL || 'admin@vola.id',
@@ -98,7 +99,7 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
     try {
       await loginAsCrew(page);
       await expect(page).toHaveURL(/\/dashboard\/?$/);
-      await expect(page.getByText(ACCOUNTS.crew.name).first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: /Halo, Aditya!/i })).toBeVisible();
     } finally {
       await snap(page, 'TC-AUTH-E2E-002');
     }
@@ -108,7 +109,7 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
     try {
       await loginAsEo(page);
       await expect(page).toHaveURL(/\/eo\/dashboard\/?$/);
-      await expect(page.getByText('Indra Gunawan').first()).toBeVisible();
+      await expect(page.getByText(ACCOUNTS.eo.name).first()).toBeVisible();
     } finally {
       await snap(page, 'TC-AUTH-E2E-003');
     }
@@ -124,9 +125,13 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
     }
   });
 
-  test('TC-AUTH-E2E-005: Login gagal saat password salah menampilkan pesan error kredensial', async ({ page }) => {
+  test('TC-AUTH-E2E-005: Login gagal saat password salah atau email belum terdaftar', async ({ page }) => {
     try {
       await loginAsCrew(page, ACCOUNTS.crew.email, 'PasswordSalah123!');
+      await expect(page).toHaveURL(/\/login\/?$/);
+      await expect(page.getByText('Email atau kata sandi tidak valid.').first()).toBeVisible();
+
+      await loginAsCrew(page, 'tidak.terdaftar@vola.id', 'PasswordSalah123!');
       await expect(page).toHaveURL(/\/login\/?$/);
       await expect(page.getByText('Email atau kata sandi tidak valid.').first()).toBeVisible();
     } finally {
@@ -147,8 +152,19 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
     }
   });
 
-  test('TC-AUTH-E2E-007: Login akun berstatus ditangguhkan ditolak dengan pesan error akun ditangguhkan', async ({ page }) => {
+  test('TC-AUTH-E2E-007: Login akun ditangguhkan dan otorisasi role salah ditolak', async ({ page }) => {
     try {
+      // Crew memilih role EO -> ditolak
+      await loginAsEo(page, ACCOUNTS.crew.email, ACCOUNTS.crew.password);
+      await expect(page).toHaveURL(/\/login\/?$/);
+      await expect(page.getByText('Role akun tidak sesuai dengan pilihan login.')).toBeVisible();
+
+      // Non-admin mencoba login di /admin/login -> ditolak
+      await loginAsAdmin(page, ACCOUNTS.crew.email, ACCOUNTS.crew.password);
+      await expect(page).toHaveURL(/\/admin\/login\/?$/);
+      await expect(page.getByText('Akses ditolak. Hanya admin yang dapat masuk.')).toBeVisible();
+
+      // Akun suspended mencoba login -> ditolak
       await loginAsCrew(page, ACCOUNTS.suspendedCrew.email, ACCOUNTS.suspendedCrew.password);
       await expect(page).toHaveURL(/\/login\/?$/);
       await expect(
@@ -172,13 +188,32 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
       await page.locator('form[action$="/register"] button[type="submit"]').click();
 
       await expect(page).toHaveURL(/\/dashboard\/?$/);
-      await expect(page.getByText('Relawan E2E Playwright').first()).toBeVisible();
+      await expect(page.getByRole('heading', { name: /Halo, Relawan!/i })).toBeVisible();
     } finally {
       await snap(page, 'TC-AUTH-E2E-008');
     }
   });
 
-  test('TC-AUTH-E2E-009: Validasi input kosong dan email duplikat pada halaman registrasi', async ({ page }) => {
+  test('TC-AUTH-E2E-009: Registrasi akun EO baru berhasil melalui form /register', async ({ page }) => {
+    const uniqueEmail = `e2e.eo.${Date.now()}@vola.id`;
+    try {
+      await page.goto('/register', { waitUntil: 'domcontentloaded' });
+      await waitForAlpine(page);
+      await selectRole(page, 'eo');
+      await page.locator('#name').fill('Organisasi E2E Playwright');
+      await page.locator('#email').fill(uniqueEmail);
+      await page.locator('#password').fill('VolaTest123');
+      await page.locator('#password_confirmation').fill('VolaTest123');
+      await page.locator('form[action$="/register"] button[type="submit"]').click();
+
+      await expect(page).toHaveURL(/\/eo\/dashboard\/?$/);
+      await expect(page.getByText('Organisasi E2E Playwright').first()).toBeVisible();
+    } finally {
+      await snap(page, 'TC-AUTH-E2E-009');
+    }
+  });
+
+  test('TC-AUTH-E2E-010: Validasi input kosong dan email duplikat pada halaman registrasi', async ({ page }) => {
     try {
       await page.goto('/register', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
@@ -196,31 +231,49 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
 
       await expect(page.getByText('Email sudah terdaftar.', { exact: true })).toBeVisible();
     } finally {
-      await snap(page, 'TC-AUTH-E2E-009');
+      await snap(page, 'TC-AUTH-E2E-010');
     }
   });
 
-  test('TC-AUTH-E2E-010: Logout Crew melalui menu profil mengakhiri sesi dan mengarahkan ke beranda', async ({ page }) => {
+  test('TC-AUTH-E2E-011: Logout Crew melalui menu profil mengakhiri sesi dan mengarahkan ke beranda', async ({ page }) => {
     try {
       await loginAsCrew(page);
       await expect(page).toHaveURL(/\/dashboard\/?$/);
       await waitForAlpine(page);
 
-      await page.locator('header button', { hasText: ACCOUNTS.crew.name }).first().click();
+      await page.locator('header div[x-data] > button').last().click();
       await page.locator('form[action$="/logout"] button[type="submit"]').first().click();
 
       await expect(page).toHaveURL(/\/$/);
       await page.goto('/dashboard');
       await expect(page).toHaveURL(/\/login\/?$/);
     } finally {
-      await snap(page, 'TC-AUTH-E2E-010');
+      await snap(page, 'TC-AUTH-E2E-011');
     }
   });
 
-  test('TC-AUTH-E2E-011: Logout Admin melalui modal konfirmasi mengakhiri sesi ke /admin/login', async ({ page }) => {
+  test('TC-AUTH-E2E-012: Logout EO melalui dropdown profil mengakhiri sesi dan melindungi /eo/dashboard', async ({ page }) => {
+    try {
+      await loginAsEo(page);
+      await expect(page).toHaveURL(/\/eo\/dashboard\/?$/);
+      await waitForAlpine(page);
+
+      await page.locator('header div[x-data] > button').last().click();
+      await page.locator('form[action$="/eo/logout"] button[type="submit"]').first().click();
+
+      await expect(page).toHaveURL(/\/$/);
+      await page.goto('/eo/dashboard');
+      await expect(page).toHaveURL(/\/login\/?$/);
+    } finally {
+      await snap(page, 'TC-AUTH-E2E-012');
+    }
+  });
+
+  test('TC-AUTH-E2E-013: Logout Admin melalui modal konfirmasi mengakhiri sesi ke /admin/login', async ({ page }) => {
     try {
       await loginAsAdmin(page);
       await expect(page).toHaveURL(/\/admin\/dashboard\/?$/);
+      await waitForAlpine(page);
 
       await page.locator('header button', { hasText: 'Admin' }).first().click();
       await page.getByRole('button', { name: /Keluar/i }).first().click();
@@ -229,51 +282,125 @@ test.describe('Modul Autentikasi dan Otorisasi (Playwright E2E)', () => {
       await page.locator('form[action$="/admin/logout"] button[type="submit"]').click();
       await expect(page).toHaveURL(/\/admin\/login\/?$/);
     } finally {
-      await snap(page, 'TC-AUTH-E2E-011');
+      await snap(page, 'TC-AUTH-E2E-013');
     }
   });
 
-  test('TC-AUTH-E2E-012: Proteksi role Guest, Crew, EO, dan Admin serta login multi-tab lintas role', async ({ browser }) => {
-    test.setTimeout(90_000);
-    const guestContext = await browser.newContext();
-    const guestPage = await guestContext.newPage();
+  test('TC-AUTH-E2E-014: Proteksi role lengkap (Guest, Crew, EO, Admin) dan login multi-tab lintas role', async ({ browser }) => {
+    test.setTimeout(120_000);
+    // 1. Uji isolasi masing-masing role pada browser context terpisah
+    const eoSoloCtx = await browser.newContext();
+    const eoSoloPage = await eoSoloCtx.newPage();
+    await loginAsEo(eoSoloPage);
+    await expect(eoSoloPage).toHaveURL(/\/eo\/dashboard\/?$/);
+    expect((await eoSoloPage.goto('/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+    expect((await eoSoloPage.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+    await eoSoloCtx.close();
+
+    const adminSoloCtx = await browser.newContext();
+    const adminSoloPage = await adminSoloCtx.newPage();
+    await loginAsAdmin(adminSoloPage);
+    await expect(adminSoloPage).toHaveURL(/\/admin\/dashboard\/?$/);
+    expect((await adminSoloPage.goto('/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+    expect((await adminSoloPage.goto('/eo/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+    await adminSoloCtx.close();
+
+    // 2. Uji Guest + Crew 403 + Multi-tab 3 role bersamaan dalam 1 browser context
+    const context = await browser.newContext();
+    const tabCrew = await context.newPage();
     try {
-      await guestPage.goto('/dashboard', { waitUntil: 'domcontentloaded' });
-      await expect(guestPage).toHaveURL(/\/login\/?$/);
-      await guestPage.goto('/eo/dashboard', { waitUntil: 'domcontentloaded' });
-      await expect(guestPage).toHaveURL(/\/login\/?$/);
-      await guestPage.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
-      await expect(guestPage).toHaveURL(/\/login\/?$/);
+      // Guest -> redirect ke /login
+      await tabCrew.goto('/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(tabCrew).toHaveURL(/\/login\/?$/);
+      await tabCrew.goto('/eo/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(tabCrew).toHaveURL(/\/login\/?$/);
+      await tabCrew.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(tabCrew).toHaveURL(/\/login\/?$/);
 
-      // Login Crew -> ditolak 403 di /eo/dashboard & /admin/dashboard
-      await loginAsCrew(guestPage);
-      await expect(guestPage).toHaveURL(/\/dashboard\/?$/);
+      // Crew ditolak 403 di /eo/dashboard & /admin/dashboard
+      await loginAsCrew(tabCrew);
+      await expect(tabCrew).toHaveURL(/\/dashboard\/?$/);
+      expect((await tabCrew.goto('/eo/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+      expect((await tabCrew.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
 
-      const eoForbidden = await guestPage.goto('/eo/dashboard', { waitUntil: 'domcontentloaded' });
-      expect(eoForbidden?.status()).toBe(403);
-
-      const adminForbidden = await guestPage.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
-      expect(adminForbidden?.status()).toBe(403);
-
-      // Multi-tab pada browser context yang sama: Tab 2 login Admin, Tab 3 login EO
-      const tabAdmin = await guestContext.newPage();
-      await loginAsAdmin(tabAdmin);
-      await expect(tabAdmin).toHaveURL(/\/admin\/dashboard\/?$/);
-
-      const tabEo = await guestContext.newPage();
+      // Multi-tab: Tab 2 login EO, Tab 3 login Admin dalam context yang sama
+      const tabEo = await context.newPage();
       await loginAsEo(tabEo);
       await expect(tabEo).toHaveURL(/\/eo\/dashboard\/?$/);
 
-      // Pastikan ketiga tab masih aktif mengakses dashboard masing-masing
-      await guestPage.goto('/dashboard', { waitUntil: 'domcontentloaded' });
-      await expect(guestPage).toHaveURL(/\/dashboard\/?$/);
-      await tabAdmin.reload({ waitUntil: 'domcontentloaded' });
+      const tabAdmin = await context.newPage();
+      await loginAsAdmin(tabAdmin);
       await expect(tabAdmin).toHaveURL(/\/admin\/dashboard\/?$/);
-      await tabEo.reload({ waitUntil: 'domcontentloaded' });
+
+      // Ketiga tab masih aktif bersamaan pada dashboard masing-masing
+      await tabCrew.goto('/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(tabCrew).toHaveURL(/\/dashboard\/?$/);
+      await tabEo.goto('/eo/dashboard', { waitUntil: 'domcontentloaded' });
       await expect(tabEo).toHaveURL(/\/eo\/dashboard\/?$/);
+      await tabAdmin.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(tabAdmin).toHaveURL(/\/admin\/dashboard\/?$/);
     } finally {
-      await snap(guestPage, 'TC-AUTH-E2E-012');
-      await guestContext.close();
+      await snap(tabCrew, 'TC-AUTH-E2E-014');
+      await context.close();
+    }
+  });
+
+  test('TC-AUTH-E2E-015: Validasi keamanan dasar XSS dan SQL Injection pada form autentikasi', async ({ page }) => {
+    const xssEmail = `e2e.xss.${Date.now()}@vola.id`;
+    try {
+      // Uji SQL Injection pada form login (disable native email validation agar terkirim ke server)
+      await page.goto('/login', { waitUntil: 'domcontentloaded' });
+      await waitForAlpine(page);
+      await page.evaluate(() => {
+        document.querySelector('form')?.setAttribute('novalidate', 'novalidate');
+      });
+      await page.locator('input[name="email"]').fill("' OR '1'='1");
+      await page.locator('input[name="password"]').fill("' OR '1'='1");
+      await page.locator('form button[type="submit"]').first().click();
+
+      await expect(page).toHaveURL(/\/login\/?$/);
+      await expect(page.getByText('Format email tidak valid.')).toBeVisible();
+
+      // Uji XSS payload pada registrasi Crew -> tidak boleh dieksekusi di dashboard
+      await page.goto('/register', { waitUntil: 'domcontentloaded' });
+      await waitForAlpine(page);
+      await selectRole(page, 'volunteer');
+      await page.locator('#name').fill('<script>window.__xssExecuted=true</script>');
+      await page.locator('#email').fill(xssEmail);
+      await page.locator('#password').fill('VolaTest123');
+      await page.locator('#password_confirmation').fill('VolaTest123');
+      await page.locator('form[action$="/register"] button[type="submit"]').click();
+
+      await expect(page).toHaveURL(/\/dashboard\/?$/);
+      const xssTriggered = await page.evaluate(() => Boolean(window.__xssExecuted));
+      expect(xssTriggered).toBe(false);
+    } finally {
+      await snap(page, 'TC-AUTH-E2E-015');
+    }
+  });
+
+  test('TC-AUTH-E2E-016: Uji kompatibilitas tampilan responsif mobile (390x844) untuk halaman Auth', async ({ browser }) => {
+    const mobileContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+    });
+    const mobilePage = await mobileContext.newPage();
+    try {
+      await mobilePage.goto('/login', { waitUntil: 'domcontentloaded' });
+      await waitForAlpine(mobilePage);
+      await expect(mobilePage.getByText('Selamat Datang Kembali')).toBeVisible();
+
+      const hasHorizontalOverflow = await mobilePage.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 2
+      );
+      expect(hasHorizontalOverflow).toBe(false);
+
+      await loginAsCrew(mobilePage);
+      await expect(mobilePage).toHaveURL(/\/dashboard\/?$/);
+      await expect(mobilePage.locator('header')).toBeVisible();
+    } finally {
+      await snap(mobilePage, 'TC-AUTH-E2E-016');
+      await mobileContext.close();
     }
   });
 });
