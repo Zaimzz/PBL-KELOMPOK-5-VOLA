@@ -466,3 +466,135 @@ test('PublicationPackage price returns correct amounts', function () {
 test('PublicationPackage throws on unknown slug', function () {
     expect(fn () => PublicationPackage::price('nonexistent'))->toThrow(InvalidArgumentException::class);
 });
+
+// ─── Webhook negative cases & Billing status/verify guards ────────────────────
+
+test('webhook rejects missing required fields with 400', function () {
+    $this->postJson(route('webhooks.midtrans'), [
+        'order_id' => 'MISSING-FIELDS',
+    ])
+        ->assertStatus(400)
+        ->assertJson(['error' => 'Missing required fields']);
+});
+
+test('webhook rejects invalid signature key with 400', function () {
+    ['event' => $event] = makeEoWithEvent();
+
+    $payment = Payment::factory()->create([
+        'event_id' => $event->id,
+        'midtrans_order_id' => 'BAD-SIG-ORDER',
+        'status' => PaymentStatus::Pending,
+    ]);
+
+    $this->postJson(route('webhooks.midtrans'), [
+        'order_id' => 'BAD-SIG-ORDER',
+        'transaction_status' => 'settlement',
+        'gross_amount' => '35000.00',
+        'status_code' => '200',
+        'signature_key' => 'signature-palsu',
+    ])
+        ->assertStatus(400)
+        ->assertJson(['error' => 'Invalid signature']);
+
+    expect($payment->fresh()->status)->toBe(PaymentStatus::Pending);
+    expect($event->fresh()->status)->toBe(EventStatus::AwaitingPayment);
+});
+
+test('webhook updates payment status for deny, expire, and cancel without activating event', function (string $txStatus, PaymentStatus $expectedStatus) {
+    ['event' => $event] = makeEoWithEvent();
+
+    $orderId = 'ORDER-'.strtoupper($txStatus).'-123';
+    $payment = Payment::factory()->create([
+        'event_id' => $event->id,
+        'midtrans_order_id' => $orderId,
+        'amount' => 35_000,
+        'status' => PaymentStatus::Pending,
+    ]);
+
+    $serverKey = config('services.midtrans.server_key', 'test-key');
+    $signatureKey = hash('sha512', $orderId.'202'.'35000.00'.$serverKey);
+
+    $this->postJson(route('webhooks.midtrans'), [
+        'order_id' => $orderId,
+        'transaction_status' => $txStatus,
+        'payment_type' => 'qris',
+        'transaction_id' => 'TXN-'.$txStatus,
+        'gross_amount' => '35000.00',
+        'status_code' => '202',
+        'signature_key' => $signatureKey,
+    ])->assertOk();
+
+    expect($payment->fresh()->status)->toBe($expectedStatus);
+    expect($event->fresh()->status)->toBe(EventStatus::AwaitingPayment);
+})->with([
+    'deny -> failed' => ['deny', PaymentStatus::Failed],
+    'expire -> expired' => ['expire', PaymentStatus::Expired],
+    'cancel -> cancelled' => ['cancel', PaymentStatus::Cancelled],
+]);
+
+test('webhook ignores non-paid update when payment is already in terminal failed state', function () {
+    ['event' => $event] = makeEoWithEvent();
+
+    $payment = Payment::factory()->create([
+        'event_id' => $event->id,
+        'midtrans_order_id' => 'TERMINAL-ORDER-789',
+        'amount' => 35_000,
+        'status' => PaymentStatus::Failed,
+    ]);
+
+    $serverKey = config('services.midtrans.server_key', 'test-key');
+    $signatureKey = hash('sha512', 'TERMINAL-ORDER-789'.'202'.'35000.00'.$serverKey);
+
+    $this->postJson(route('webhooks.midtrans'), [
+        'order_id' => 'TERMINAL-ORDER-789',
+        'transaction_status' => 'expire',
+        'gross_amount' => '35000.00',
+        'status_code' => '202',
+        'signature_key' => $signatureKey,
+    ])
+        ->assertOk()
+        ->assertJson(['message' => 'Already processed']);
+
+    expect($payment->fresh()->status)->toBe(PaymentStatus::Failed);
+});
+
+test('status endpoint returns labels for pending, failed, expired, and cancelled', function (PaymentStatus $status, string $expectedLabel) {
+    ['user' => $user, 'event' => $event] = makeEoWithEvent();
+
+    $payment = Payment::factory()->create([
+        'event_id' => $event->id,
+        'status' => $status,
+    ]);
+
+    $this->actingAs($user)
+        ->getJson(route('eo.billing.status', $payment))
+        ->assertOk()
+        ->assertJson([
+            'status' => $status->value,
+            'status_label' => $expectedLabel,
+        ]);
+})->with([
+    'pending' => [PaymentStatus::Pending, 'Menunggu Pembayaran'],
+    'failed' => [PaymentStatus::Failed, 'Gagal'],
+    'expired' => [PaymentStatus::Expired, 'Kedaluwarsa'],
+    'cancelled' => [PaymentStatus::Cancelled, 'Dibatalkan'],
+]);
+
+test('verify endpoint returns terminal status directly and blocks other eo', function () {
+    ['user' => $user, 'event' => $event] = makeEoWithEvent();
+
+    $payment = Payment::factory()->paid()->create([
+        'event_id' => $event->id,
+    ]);
+
+    $this->actingAs($user)
+        ->postJson(route('eo.billing.verify', $payment))
+        ->assertOk()
+        ->assertJson(['status' => 'paid']);
+
+    ['user' => $otherUser] = makeEoWithEvent();
+
+    $this->actingAs($otherUser)
+        ->postJson(route('eo.billing.verify', $payment))
+        ->assertForbidden();
+});
