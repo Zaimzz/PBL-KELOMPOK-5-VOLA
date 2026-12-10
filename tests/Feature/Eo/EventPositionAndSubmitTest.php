@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventPosition;
 use App\Models\OrganizerProfile;
+use App\Models\PositionType;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
@@ -279,4 +280,143 @@ test('event rejected bisa disubmit ulang setelah diedit', function () {
         ->assertRedirect(route('eo.events.index'));
 
     expect($event->fresh()->status)->toBe(EventStatus::PendingReview);
+});
+
+// ============================================================
+// Bulk Positions (storeMany), Recommendation & Cross-Event Guard
+// ============================================================
+
+test('eo bisa menambah beberapa posisi sekaligus melalui endpoint bulk (katalog dan manual)', function () {
+    $eo = User::factory()->eo()->create();
+    $profile = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->for($profile, 'organizer')->create();
+
+    $catalogType = PositionType::create([
+        'name' => 'Stage Manager',
+        'category' => 'Acara',
+        'default_description' => 'Mengatur jalannya panggung.',
+        'default_requirements' => 'Tegas dan berpengalaman.',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.positions.store-many', $event), [
+            'positions' => [
+                [
+                    'position_type_id' => $catalogType->id,
+                    'name' => 'Nama Palsu Dari Client',
+                    'quota' => 2,
+                    'description' => 'Mengatur panggung utama.',
+                    'requirements' => 'Disiplin.',
+                ],
+                [
+                    'name' => 'Tim Dokumentasi Drone',
+                    'category' => 'Media',
+                    'quota' => 3,
+                    'description' => 'Merekam video aerial.',
+                    'requirements' => 'Punya lisensi drone.',
+                ],
+            ],
+        ])
+        ->assertRedirect(route('eo.events.edit', $event));
+
+    // Nama posisi katalog harus dinormalisasi dari tabel position_types
+    $this->assertDatabaseHas('event_positions', [
+        'event_id' => $event->id,
+        'position_type_id' => $catalogType->id,
+        'name' => 'Stage Manager',
+        'category' => 'Acara',
+        'quota' => 2,
+    ]);
+
+    $this->assertDatabaseHas('event_positions', [
+        'event_id' => $event->id,
+        'name' => 'Tim Dokumentasi Drone',
+        'quota' => 3,
+    ]);
+});
+
+test('bulk tambah posisi menolak nama duplikat dalam satu request atau sudah ada di event', function () {
+    $eo = User::factory()->eo()->create();
+    $profile = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->for($profile, 'organizer')->create();
+
+    EventPosition::factory()->for($event)->create(['name' => 'Usher']);
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.positions.store-many', $event), [
+            'positions' => [
+                ['name' => 'usher', 'quota' => 2],
+                ['name' => 'Ticketing', 'quota' => 3],
+                ['name' => 'TICKETING', 'quota' => 4],
+            ],
+        ])
+        ->assertSessionHasErrors(['positions.0.name', 'positions.2.name']);
+});
+
+test('tambah posisi satuan menolak nama posisi yang sudah ada pada event yang sama', function () {
+    $eo = User::factory()->eo()->create();
+    $profile = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->for($profile, 'organizer')->create();
+
+    EventPosition::factory()->for($event)->create(['name' => 'Liaison Officer']);
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.positions.store', $event), [
+            'name' => 'liaison officer',
+            'quota' => 3,
+        ])
+        ->assertSessionHasErrors('name');
+});
+
+test('endpoint rekomendasi posisi mengembalikan deskripsi dari katalog dan false jika tidak ditemukan', function () {
+    $eo = User::factory()->eo()->create();
+    OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+
+    PositionType::create([
+        'name' => 'Fotografer',
+        'category' => 'Media',
+        'default_description' => 'Mendokumentasikan momen acara.',
+        'default_requirements' => 'Memiliki kamera DSLR/Mirrorless.',
+        'is_active' => true,
+        'sort_order' => 1,
+    ]);
+
+    $this->actingAs($eo)
+        ->getJson(route('eo.positions.recommendation', ['name' => 'Fotografer']))
+        ->assertOk()
+        ->assertJson([
+            'found' => true,
+            'description' => 'Mendokumentasikan momen acara.',
+            'requirements' => 'Memiliki kamera DSLR/Mirrorless.',
+        ]);
+
+    $this->actingAs($eo)
+        ->getJson(route('eo.positions.recommendation', ['name' => 'Posisi Tidak Dikenal XYZ']))
+        ->assertOk()
+        ->assertJson([
+            'found' => false,
+            'description' => '',
+            'requirements' => '',
+        ]);
+});
+
+test('eo tidak bisa mengubah atau menghapus posisi yang bukan milik event terkait', function () {
+    $eo = User::factory()->eo()->create();
+    $profile = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $eventA = Event::factory()->for($profile, 'organizer')->create();
+    $eventB = Event::factory()->for($profile, 'organizer')->create();
+    $positionB = EventPosition::factory()->for($eventB)->create();
+
+    $this->actingAs($eo)
+        ->put(route('eo.events.positions.update', [$eventA, $positionB]), [
+            'name' => 'Coba Edit Silang',
+            'quota' => 5,
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($eo)
+        ->delete(route('eo.events.positions.destroy', [$eventA, $positionB]))
+        ->assertForbidden();
 });

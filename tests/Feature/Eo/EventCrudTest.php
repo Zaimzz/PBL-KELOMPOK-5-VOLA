@@ -324,3 +324,53 @@ test('upload poster lebih dari 2MB ditolak', function () {
         ])
         ->assertSessionHasErrors('poster');
 });
+
+// ============================================================
+// Validasi Tanggal & Link Koordinasi (UT-EO-11, UT-EO-27, UT-EO-28)
+// ============================================================
+
+test('gagal membuat event jika tanggal selesai lebih awal dari tanggal mulai', function () {
+    [$eo] = createVerifiedEo();
+    $category = EventCategory::factory()->create();
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.store'), [
+            'title' => 'Event Tanggal Tidak Valid',
+            'category_id' => $category->id,
+            'start_date' => now()->addDays(15)->format('Y-m-d'),
+            'end_date' => now()->addDays(10)->format('Y-m-d'),
+        ])
+        ->assertSessionHasErrors('end_date');
+});
+
+test('eo bisa menyimpan link koordinasi yang valid pada event draft', function () {
+    [$eo, $profile] = createVerifiedEo();
+    $category = EventCategory::factory()->create();
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.store'), [
+            'title' => 'Event Dengan Koordinasi',
+            'category_id' => $category->id,
+            'coordination_link' => 'https://chat.whatsapp.com/contohGrupEvent2026',
+        ])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('events', [
+        'organizer_id' => $profile->id,
+        'title' => 'Event Dengan Koordinasi',
+        'coordination_link' => 'https://chat.whatsapp.com/contohGrupEvent2026',
+    ]);
+});
+
+test('gagal menyimpan event jika format link koordinasi bukan URL yang valid', function () {
+    [$eo] = createVerifiedEo();
+    $category = EventCategory::factory()->create();
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.store'), [
+            'title' => 'Event Link Koordinasi Invalid',
+            'category_id' => $category->id,
+            'coordination_link' => 'bukan-url-valid',
+        ])
+        ->assertSessionHasErrors('coordination_link');
+});
