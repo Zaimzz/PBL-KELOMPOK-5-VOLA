@@ -116,17 +116,43 @@ class AdminModuleTest extends TestCase
 
     public function test_non_admin_tidak_dapat_mengakses_modul_admin(): void
     {
-        $adminRoutes = [
+        $event = Event::factory()->create([
+            'organizer_id' => $this->organizer->id,
+            'category_id' => $this->category->id,
+            'status' => EventStatus::PendingReview,
+        ]);
+
+        $payment = Payment::factory()->create([
+            'event_id' => $event->id,
+            'status' => PaymentStatus::Paid,
+        ]);
+
+        $report = Report::create([
+            'ticket_number' => 'RPT-2026-SEC1',
+            'reporter_id' => $this->volunteerUser->id,
+            'reported_id' => $this->eoUser->id,
+            'reason' => 'Uji Otorisasi',
+            'description' => 'Memastikan endpoint moderasi terlindungi.',
+            'status' => ReportStatus::Pending,
+        ]);
+
+        $adminGetRoutes = [
             route('admin.dashboard'),
             route('admin.eo-verifications'),
+            route('admin.eo-verifications.document', $this->organizer),
             route('admin.review-events.index'),
             route('admin.active-events.index'),
             route('admin.users.index'),
             route('admin.reports.index'),
             route('admin.transactions.index'),
+            route('admin.transactions.download-invoice', $payment),
         ];
 
-        foreach ($adminRoutes as $url) {
+        foreach ($adminGetRoutes as $url) {
+            $this->get($url)->assertRedirect(route('login'));
+        }
+
+        foreach ($adminGetRoutes as $url) {
             $this->actingAs($this->volunteerUser, 'web')
                 ->withSession(['auth_remember' => true])
                 ->get($url)
@@ -135,6 +161,25 @@ class AdminModuleTest extends TestCase
             $this->actingAs($this->eoUser, 'eo')
                 ->withSession(['auth_remember_eo' => true])
                 ->get($url)
+                ->assertForbidden();
+        }
+
+        $adminPostRoutes = [
+            route('admin.eo-verifications.approve', $this->organizer),
+            route('admin.review-events.approve', $event),
+            route('admin.users.toggle-status', $this->volunteerUser),
+            route('admin.reports.action', $report),
+        ];
+
+        foreach ($adminPostRoutes as $url) {
+            $this->actingAs($this->volunteerUser, 'web')
+                ->withSession(['auth_remember' => true])
+                ->post($url)
+                ->assertForbidden();
+
+            $this->actingAs($this->eoUser, 'eo')
+                ->withSession(['auth_remember_eo' => true])
+                ->post($url)
                 ->assertForbidden();
         }
     }
@@ -832,5 +877,71 @@ class AdminModuleTest extends TestCase
         $this->actingAs($this->admin, 'admin')
             ->get(route('admin.transactions.download-excel', ['month' => now()->format('Y-m')]))
             ->assertOk();
+    }
+
+    public function test_transisi_status_verifikasi_eo_tidak_mengubah_akun_non_pending(): void
+    {
+        $this->organizer->update([
+            'verification_status' => VerificationStatus::Verified,
+            'verified_by' => $this->admin->id,
+            'verified_at' => now(),
+        ]);
+
+        $rejectVerifiedResponse = $this->actingAs($this->admin, 'admin')
+            ->post(route('admin.eo-verifications.reject', $this->organizer), [
+                'alasan' => 'Mencoba menolak EO yang sudah verified.',
+            ]);
+
+        $rejectVerifiedResponse->assertRedirect();
+        $rejectVerifiedResponse->assertSessionHas('error');
+
+        $this->organizer->refresh();
+        $this->assertSame(VerificationStatus::Verified, $this->organizer->verification_status);
+
+        $rejectedOrganizer = OrganizerProfile::factory()->create([
+            'user_id' => User::factory()->create(['role' => UserRole::Eo])->id,
+            'verification_status' => VerificationStatus::Rejected,
+            'rejection_reason' => 'Alasan sebelumnya',
+        ]);
+
+        $approveRejectedResponse = $this->actingAs($this->admin, 'admin')
+            ->post(route('admin.eo-verifications.approve', $rejectedOrganizer));
+
+        $approveRejectedResponse->assertRedirect();
+        $approveRejectedResponse->assertSessionHas('error');
+
+        $rejectedOrganizer->refresh();
+        $this->assertSame(VerificationStatus::Rejected, $rejectedOrganizer->verification_status);
+    }
+
+    public function test_validasi_keamanan_dasar_xss_dan_sql_injection_pada_modul_admin(): void
+    {
+        $sqliPayload = "' OR '1'='1; --";
+
+        $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.eo-verifications', ['search' => $sqliPayload]))
+            ->assertOk();
+
+        $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.users.index', ['search' => $sqliPayload]))
+            ->assertOk();
+
+        $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.transactions.index', ['search' => $sqliPayload]))
+            ->assertOk();
+
+        $xssReason = "<script>alert('xss-admin')</script>";
+
+        $this->actingAs($this->admin, 'admin')
+            ->post(route('admin.eo-verifications.reject', $this->organizer), [
+                'alasan' => $xssReason,
+            ])
+            ->assertRedirect();
+
+        $indexHtml = $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.eo-verifications', ['status' => 'rejected']));
+
+        $indexHtml->assertOk();
+        $indexHtml->assertDontSee($xssReason, false);
     }
 }

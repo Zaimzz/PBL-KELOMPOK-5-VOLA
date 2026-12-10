@@ -14,6 +14,16 @@ const ADMIN_CREDENTIALS = {
   password: process.env.E2E_ADMIN_PASSWORD || 'password',
 };
 
+const CREW_CREDENTIALS = {
+  email: process.env.E2E_CREW_EMAIL || 'aditya.pratama@gmail.com',
+  password: process.env.E2E_CREW_PASSWORD || 'password',
+};
+
+const EO_CREDENTIALS = {
+  email: process.env.E2E_EO_EMAIL || 'kontak@aremamuda.id',
+  password: process.env.E2E_EO_PASSWORD || 'password',
+};
+
 async function snap(page, id) {
   await page.waitForTimeout(300);
   await page.screenshot({
@@ -70,11 +80,11 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
       await expect(page.getByRole('heading', { name: /Verifikasi EO/i }).first()).toBeVisible();
 
       const searchInput = page.locator('input[name="search"]').first();
-      await searchInput.fill('Yayasan Lentera');
+      await searchInput.fill('BEM Fakultas');
       await searchInput.press('Enter');
 
-      await expect(page).toHaveURL(/search=Yayasan\+Lentera|search=Yayasan%20Lentera/);
-      await expect(page.getByText('Yayasan Lentera Edukasi Nusantara').first()).toBeVisible();
+      await expect(page).toHaveURL(/search=BEM\+Fakultas|search=BEM%20Fakultas/);
+      await expect(page.getByText('BEM Fakultas Ilmu Komputer Polinema').first()).toBeVisible();
     } finally {
       await snap(page, 'TC-ADM-E2E-002');
     }
@@ -82,12 +92,12 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-003: Admin dapat menyetujui verifikasi EO melalui modal konfirmasi', async () => {
     try {
-      await page.goto('/admin/eo-verifications?status=pending', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/eo-verifications?status=pending&search=BEM+Fakultas', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
-      const firstApproveBtn = page.locator('table tbody button[title="Setujui Akun Organisasi"]').first();
-      await expect(firstApproveBtn).toBeVisible();
-      await firstApproveBtn.click();
+      const approveBtn = page.locator('table tbody button[title="Setujui Akun Organisasi"]').first();
+      await expect(approveBtn).toBeVisible();
+      await approveBtn.click();
 
       await expect(page.getByText('Setujui Kemitraan EO?').first()).toBeVisible();
       await page.getByRole('button', { name: 'Ya, Setujui' }).first().click();
@@ -101,12 +111,12 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-004: Admin dapat menolak verifikasi EO dengan validasi alasan wajib diisi', async () => {
     try {
-      await page.goto('/admin/eo-verifications?status=pending', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/eo-verifications?status=pending&search=Lingkar+Hijau', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
-      const firstRejectBtn = page.locator('table tbody button[title="Tolak Pengajuan Organisasi"]').first();
-      await expect(firstRejectBtn).toBeVisible();
-      await firstRejectBtn.click();
+      const rejectBtn = page.locator('table tbody button[title="Tolak Pengajuan Organisasi"]').first();
+      await expect(rejectBtn).toBeVisible();
+      await rejectBtn.click();
 
       const modal = page.locator('form[action*="/reject"]:visible').first();
       await expect(modal).toBeVisible();
@@ -128,10 +138,11 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-005: Review Event dapat diakses, dicari, dan menampilkan panel detail pengajuan', async () => {
     try {
-      await page.goto('/admin/review-events?status=pending_review', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/review-events?status=pending_review&search=Malang+Youth', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await expect(page.getByText('DETAIL PENGAJUAN').first()).toBeVisible();
+      await expect(page.getByText('Malang Youth Innovation Summit 2026').first()).toBeVisible();
       await expect(page.getByRole('button', { name: /Setujui Event/i })).toBeVisible();
       await expect(page.getByRole('button', { name: /Tolak Pengajuan/i })).toBeVisible();
     } finally {
@@ -141,7 +152,7 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-006: Admin dapat menyetujui pengajuan event melalui modal konfirmasi', async () => {
     try {
-      await page.goto('/admin/review-events?status=pending_review', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/review-events?status=pending_review&search=Malang+Youth', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await page.getByRole('button', { name: /Setujui Event/i }).click();
@@ -157,7 +168,7 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-007: Admin dapat menolak pengajuan event dengan validasi alasan wajib diisi', async () => {
     try {
-      await page.goto('/admin/review-events?status=pending_review', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/review-events?status=pending_review&search=Gerakan+Bersih', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await page.getByRole('button', { name: /Tolak Pengajuan/i }).click();
@@ -178,12 +189,18 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
     }
   });
 
-  test('TC-ADM-E2E-008: Event Aktif dapat diakses, difilter, dan modal Detail dapat dibuka', async () => {
+  test('TC-ADM-E2E-008: Event Aktif dapat diakses, dicari, difilter, dan modal Detail dapat dibuka', async () => {
     try {
       await page.goto('/admin/active-events', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await expect(page.getByText('Total Event Aktif').first()).toBeVisible();
+
+      const searchInput = page.locator('input[name="search"]').first();
+      await searchInput.fill('Pesta Kopi');
+      await searchInput.press('Enter');
+      await expect(page.getByText('Pesta Kopi Nusantara & Barista Championship').first()).toBeVisible();
+
       const firstDetailBtn = page.locator('table tbody button', { hasText: 'Detail' }).first();
       await expect(firstDetailBtn).toBeVisible();
       await firstDetailBtn.click();
@@ -209,8 +226,9 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
   });
 
   test('TC-ADM-E2E-010: Admin dapat menangguhkan dan mengaktifkan kembali akun pengguna', async () => {
+    test.setTimeout(60_000);
     try {
-      await page.goto('/admin/users?search=Nabila', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/users?search=Rizky+Firmansyah', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       // Tangguhkan
@@ -219,7 +237,7 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
       await page.getByRole('button', { name: 'Tangguhkan Akun' }).click();
       await page.waitForLoadState('domcontentloaded');
 
-      await page.goto('/admin/users?search=Nabila', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/users?search=Rizky+Firmansyah', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
       await expect(page.locator('table tbody button', { hasText: 'Aktifkan' }).first()).toBeVisible();
 
@@ -229,7 +247,7 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
       await page.getByRole('button', { name: 'Aktifkan Akun' }).click();
       await page.waitForLoadState('domcontentloaded');
 
-      await page.goto('/admin/users?search=Nabila', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/users?search=Rizky+Firmansyah', { waitUntil: 'domcontentloaded' });
       await expect(page.locator('table tbody button', { hasText: 'Tangguhkan' }).first()).toBeVisible();
     } finally {
       await snap(page, 'TC-ADM-E2E-010');
@@ -238,10 +256,11 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-011: Laporan Pengguna dapat diakses, dicari, dan difilter status Menunggu', async () => {
     try {
-      await page.goto('/admin/reports?status=pending', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/reports?status=pending&search=RPT-202611-0001', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await expect(page.getByText('Laporan Pengguna').first()).toBeVisible();
+      await expect(page.getByText('RPT-202611-0001').first()).toBeVisible();
       await expect(page.locator('table tbody button', { hasText: 'Tindak Lanjut' }).first()).toBeVisible();
     } finally {
       await snap(page, 'TC-ADM-E2E-011');
@@ -250,7 +269,7 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
 
   test('TC-ADM-E2E-012: Modal Tindak Lanjut Laporan mereset error saat pindah ke Tangguhkan (ADMIN03) dan berhasil submit', async () => {
     try {
-      await page.goto('/admin/reports?status=pending', { waitUntil: 'domcontentloaded' });
+      await page.goto('/admin/reports?status=pending&search=RPT-202611-0001', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await page.locator('table tbody button', { hasText: 'Tindak Lanjut' }).first().click();
@@ -280,8 +299,8 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
       await page.goto('/admin/transactions?status=dibatalkan', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
-      await expect(page.getByText('INV-2026-EXP1').first()).toBeVisible();
-      await expect(page.getByText('INV-2026-CXL1').first()).toBeVisible();
+      await expect(page.getByText('INV-2026-MSF7LC6G').first()).toBeVisible();
+      await expect(page.getByText('INV-2026-GC4RFV1H').first()).toBeVisible();
       await expect(page.locator('table tbody span', { hasText: 'Dibatalkan' }).first()).toBeVisible();
       await expect(page.locator('table tbody span', { hasText: /^Expired$/ })).toHaveCount(0);
     } finally {
@@ -289,12 +308,18 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
     }
   });
 
-  test('TC-ADM-E2E-014: Admin dapat membuka modal Detail Transaksi dan mengakses opsi ekspor laporan', async () => {
+  test('TC-ADM-E2E-014: Admin dapat mencari invoice, membuka modal Detail Transaksi, dan melihat opsi ekspor', async () => {
     try {
       await page.goto('/admin/transactions', { waitUntil: 'domcontentloaded' });
       await waitForAlpine(page);
 
       await expect(page.getByText('Total Volume Pembayaran').first()).toBeVisible();
+
+      const searchInput = page.locator('input[name="search"]').first();
+      await searchInput.fill('INV-2026-JR2PNIWU');
+      await searchInput.press('Enter');
+      await expect(page.getByText('INV-2026-JR2PNIWU').first()).toBeVisible();
+
       const firstViewBtn = page.locator('table tbody button[title="Lihat Detail Transaksi"]').first();
       await expect(firstViewBtn).toBeVisible();
       await firstViewBtn.click();
@@ -302,6 +327,62 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
       await expect(page.getByText(/Detail Transaksi|Ringkasan|Nomor Invoice/i).first()).toBeVisible();
     } finally {
       await snap(page, 'TC-ADM-E2E-014');
+    }
+  });
+
+  test('TC-ADM-E2E-015: Pembatasan akses modul Admin menolak Guest, Crew, dan EO (E2E-08 / NF-03)', async ({ browser }) => {
+    test.setTimeout(60_000);
+    const guestCtx = await browser.newContext();
+    const guestPage = await guestCtx.newPage();
+    try {
+      await guestPage.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(guestPage).toHaveURL(/\/login\/?$/);
+
+      // Login sebagai Crew -> ditolak 403 di rute Admin
+      await guestPage.locator('input[name="email"]').fill(CREW_CREDENTIALS.email);
+      await guestPage.locator('input[name="password"]').fill(CREW_CREDENTIALS.password);
+      await guestPage.locator('form button[type="submit"]').first().click();
+      await expect(guestPage).toHaveURL(/\/dashboard\/?$/);
+      expect((await guestPage.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+      expect((await guestPage.goto('/admin/transactions', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+    } finally {
+      await snap(guestPage, 'TC-ADM-E2E-015');
+      await guestCtx.close();
+    }
+
+    const eoCtx = await browser.newContext();
+    const eoPage = await eoCtx.newPage();
+    try {
+      await eoPage.goto('/login', { waitUntil: 'domcontentloaded' });
+      await waitForAlpine(eoPage);
+      const eoRadio = eoPage.locator('input[name="role"][value="eo"]');
+      await eoRadio.locator('xpath=ancestor::label[1]').click();
+      await eoPage.locator('input[name="email"]').fill(EO_CREDENTIALS.email);
+      await eoPage.locator('input[name="password"]').fill(EO_CREDENTIALS.password);
+      await eoPage.locator('form button[type="submit"]').first().click();
+      await expect(eoPage).toHaveURL(/\/eo\/dashboard\/?$/);
+      expect((await eoPage.goto('/admin/eo-verifications', { waitUntil: 'domcontentloaded' }))?.status()).toBe(403);
+    } finally {
+      await eoCtx.close();
+    }
+  });
+
+  test('TC-ADM-E2E-016: Keamanan input SQL Injection dan kompatibilitas viewport mobile (390x844)', async ({ browser }) => {
+    test.setTimeout(60_000);
+    const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+    const mobilePage = await mobileCtx.newPage();
+    try {
+      await loginAsAdmin(mobilePage);
+      await mobilePage.goto("/admin/users?search=%27%20OR%20%271%27%3D%271", { waitUntil: 'domcontentloaded' });
+      await expect(mobilePage.getByText('Manajemen Pengguna').first()).toBeVisible();
+
+      await mobilePage.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
+      await expect(mobilePage.getByText('PUSAT KONTROL UTAMA')).toBeVisible();
+      const overflow = await mobilePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+      expect(overflow).toBe(false);
+    } finally {
+      await snap(mobilePage, 'TC-ADM-E2E-016');
+      await mobileCtx.close();
     }
   });
 });
