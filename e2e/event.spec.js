@@ -203,4 +203,151 @@ test.describe('EVT — CRUD Event EO', () => {
         await expect(page).toHaveURL(/\/eo\/events\/create\/?$/);
     });
 
+    async function createDraftEvent(page, eventTitle) {
+        await page.goto('/eo/events/create');
+
+        const form = page.locator('form[action$="/eo/events"]');
+        await expect(form).toBeVisible();
+
+        await form.locator('[name="title"]').fill(eventTitle);
+
+        const categorySelect = form.locator('[name="category_id"]');
+        const categoryId = await categorySelect.locator('option:not([value=""])').first().getAttribute('value');
+        await categorySelect.selectOption(categoryId);
+
+        await form.locator('[name="description"]').fill(
+            'Event pengujian otomatis Playwright untuk alur lengkap E2E-03.'
+        );
+        await form.locator('[name="location"]').fill('Gedung Graha Polinema');
+        await form.locator('[name="city"]').fill('Malang');
+        await form.locator('[name="contact_info"]').fill('qa-eo@vola.test');
+        await form.locator('[name="pic_name"]').fill('PIC QA EO');
+
+        const dateAfterDays = (days) => {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        };
+
+        await form.locator('[name="registration_deadline"]').fill(dateAfterDays(20));
+        await form.locator('[name="start_date"]').fill(dateAfterDays(30));
+        await form.locator('[name="end_date"]').fill(dateAfterDays(31));
+        await form.locator('[name="start_time"]').fill('08:00');
+        await form.locator('[name="end_time"]').fill('17:00');
+
+        await form.getByRole('button', { name: 'Simpan sebagai Draft' }).click();
+        await expect(page).toHaveURL(/\/eo\/events\/[^/]+\/edit\/?$/);
+    }
+
+    async function addManualPosition(page, { name, quota = '5', description = 'Membantu operasional acara.', requirements = 'Komunikatif dan disiplin.' }) {
+        await page.getByRole('button', { name: /Tambah Posisi Manual/i }).click();
+        await page.locator('#manual_position_name').fill(name);
+        await page.locator('#manual_position_quota').fill(String(quota));
+        await page.locator('#manual_position_description').fill(description);
+        await page.locator('#manual_position_requirements').fill(requirements);
+
+        await page.getByRole('button', { name: 'Tambahkan ke Daftar' }).click();
+        await page.getByRole('button', { name: /Simpan \d+ Posisi/i }).click();
+
+        await expect(
+            page.getByText(/posisi berhasil ditambahkan/i)
+        ).toBeVisible();
+    }
+
+    test('EVT-06: EO berhasil mengedit detail event draft', async ({ page }) => {
+        await loginEO(page);
+
+        const initialTitle = `QA Edit Event ${Date.now()}`;
+        const updatedTitle = `${initialTitle} Updated`;
+
+        await createDraftEvent(page, initialTitle);
+
+        const editForm = page.locator('#event-form');
+        await editForm.locator('#title').fill(updatedTitle);
+        await editForm.locator('#location').fill('MCC Malang Lantai 3');
+
+        await editForm.getByRole('button', { name: 'Simpan Perubahan' }).click();
+
+        await expect(
+            page.getByText('Event berhasil diperbarui.', { exact: false })
+        ).toBeVisible();
+        await expect(page.locator('#title')).toHaveValue(updatedTitle);
+        await expect(page.locator('#location')).toHaveValue('MCC Malang Lantai 3');
+    });
+
+    test('EVT-07: EO berhasil menambahkan posisi, persyaratan, dan kuota Crew pada event draft', async ({ page }) => {
+        await loginEO(page);
+
+        const eventTitle = `QA Posisi Event ${Date.now()}`;
+        await createDraftEvent(page, eventTitle);
+
+        const posName = `Koordinator Stage ${Date.now()}`;
+        await addManualPosition(page, {
+            name: posName,
+            quota: '6',
+            description: 'Mengatur alur tampil pengisi acara di panggung.',
+            requirements: 'Berpengalaman dalam manajemen panggung.',
+        });
+
+        await expect(page.getByText(posName)).toBeVisible();
+        await expect(page.getByText('Total: 1 Posisi')).toBeVisible();
+    });
+
+    test('EVT-08: EO terverifikasi berhasil mengirim event draft lengkap untuk review Admin', async ({ page }) => {
+        await loginEO(page);
+
+        const eventTitle = `QA Submit Review ${Date.now()}`;
+        await createDraftEvent(page, eventTitle);
+
+        await addManualPosition(page, {
+            name: `Liaison Officer QA ${Date.now()}`,
+            quota: '4',
+        });
+
+        page.once('dialog', (dialog) => dialog.accept());
+
+        await page.getByRole('button', { name: 'Kirim untuk Review' }).click();
+
+        await expect(page).toHaveURL(/\/eo\/events\/?$/);
+        await expect(
+            page.getByText('Event berhasil diajukan untuk review admin.', { exact: false })
+        ).toBeVisible();
+        await expect(page.getByText(eventTitle)).toBeVisible();
+    });
+
+    test('EVT-09: EO berhasil menghapus event draft melalui Zona Berbahaya', async ({ page }) => {
+        await loginEO(page);
+
+        const eventTitle = `QA Delete Event ${Date.now()}`;
+        await createDraftEvent(page, eventTitle);
+
+        page.once('dialog', (dialog) => dialog.accept());
+
+        await page.getByRole('button', { name: 'Hapus Event Ini' }).click();
+
+        await expect(page).toHaveURL(/\/eo\/events\/?$/);
+        await expect(
+            page.getByText('Event berhasil dihapus.', { exact: false })
+        ).toBeVisible();
+    });
+
+    test('EVT-10: Sistem menolak pengajuan review jika event belum memiliki posisi Crew', async ({ page }) => {
+        await loginEO(page);
+
+        const eventTitle = `QA Tanpa Posisi ${Date.now()}`;
+        await createDraftEvent(page, eventTitle);
+
+        page.once('dialog', (dialog) => dialog.accept());
+
+        await page.getByRole('button', { name: 'Kirim untuk Review' }).click();
+
+        await expect(page).toHaveURL(/\/eo\/events\/[^/]+\/edit\/?$/);
+        await expect(
+            page.getByText('Event harus memiliki minimal 1 posisi sebelum dapat diajukan untuk review.', { exact: false })
+        ).toBeVisible();
+    });
+
 });
