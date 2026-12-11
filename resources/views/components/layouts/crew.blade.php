@@ -56,12 +56,22 @@
 
     $resolvedActiveMenu = $activeMenu;
     if ($resolvedActiveMenu === null && request()->routeIs('events.detail')) {
-        $resolvedActiveMenu = match (strtolower(trim((string) request()->query('from', '')))) {
+        $fromParam = strtolower(trim((string) request()->query('from', '')));
+        $previousCrewPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
+
+        $resolvedActiveMenu = match ($fromParam) {
             'dashboard' => 'dashboard',
             'applications' => 'applications',
             'my-events' => 'my-events',
             'history' => 'history',
-            default => 'search',
+            'search' => 'search',
+            default => match (true) {
+                $previousCrewPath === 'dashboard' => 'dashboard',
+                str_starts_with($previousCrewPath, 'lamaran-saya') => 'applications',
+                str_starts_with($previousCrewPath, 'event-saya') => 'my-events',
+                str_starts_with($previousCrewPath, 'riwayat') => 'history',
+                default => 'search',
+            },
         };
     }
 @endphp
@@ -317,7 +327,11 @@
             <div class="flex items-center gap-2.5">
                 <div class="relative w-8 h-8 rounded-full bg-brand-600 overflow-hidden text-white flex items-center justify-center text-xs font-bold tracking-wider shrink-0 shadow-xs">
                     @if($displayAvatar)
-                        <img src="{{ $displayAvatar }}" alt="{{ $displayName }}" class="w-full h-full object-cover">
+                        <img src="{{ $displayAvatar }}"
+                             alt="{{ $displayName }}"
+                             class="w-full h-full object-cover"
+                             onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');">
+                        <span class="hidden w-full h-full flex items-center justify-center">{{ $initials }}</span>
                     @else
                         {{ $initials }}
                     @endif
@@ -605,7 +619,11 @@
                     <button type="button" x-on:click="profileOpen = !profileOpen" class="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900 focus:outline-none p-1 rounded-xl hover:bg-gray-100 transition-colors">
                         <div class="relative w-8 h-8 rounded-full bg-brand-600 overflow-hidden shrink-0 flex items-center justify-center text-white text-xs font-bold tracking-wider shadow-sm">
                             @if($displayAvatar)
-                                <img src="{{ $displayAvatar }}" alt="{{ $displayName }}" class="w-full h-full object-cover">
+                                <img src="{{ $displayAvatar }}"
+                                     alt="{{ $displayName }}"
+                                     class="w-full h-full object-cover"
+                                     onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');">
+                                <span class="hidden w-full h-full flex items-center justify-center">{{ $initials }}</span>
                             @else
                                 {{ $initials }}
                             @endif
@@ -699,6 +717,12 @@
     };
 
     window.initCrewReveals();
+
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
 })();
 </script>
 </body>

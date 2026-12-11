@@ -185,15 +185,17 @@
         <div class="pointer-events-none absolute -right-12 -bottom-12 w-44 h-44 rounded-full bg-indigo-50/80 blur-2xl" aria-hidden="true"></div>
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
             <div class="shrink-0">
-                @if($profile?->photo_url)
-                    <img src="{{ $profile->photo_url }}"
-                         alt="{{ $user->name }}"
-                         class="w-20 h-20 rounded-2xl object-cover border-2 border-indigo-100 shadow-xs bg-white">
-                @else
-                    <div class="w-20 h-20 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center text-2xl font-extrabold border-2 border-indigo-100 shadow-xs">
-                        {{ $avatarInitials }}
-                    </div>
-                @endif
+                <div class="w-20 h-20 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center text-2xl font-extrabold border-2 border-indigo-100 shadow-xs overflow-hidden">
+                    @if($profile?->photo_url)
+                        <img src="{{ $profile->photo_url }}"
+                             alt="{{ $user->name }}"
+                             class="w-full h-full object-cover bg-white"
+                             onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');">
+                        <span class="hidden w-full h-full flex items-center justify-center">{{ $avatarInitials }}</span>
+                    @else
+                        <span>{{ $avatarInitials }}</span>
+                    @endif
+                </div>
             </div>
 
             <div class="min-w-0 flex-1 space-y-1.5">

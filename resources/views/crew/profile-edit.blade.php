@@ -112,7 +112,11 @@
                         <img x-show="photoPreview" :src="photoPreview" alt="Preview Foto" class="w-full h-full object-cover" x-cloak style="display: none;">
                         <div x-show="!photoPreview" class="w-full h-full flex items-center justify-center">
                             @if($profile?->photo_url)
-                                <img src="{{ $profile->photo_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $profile->photo_url }}"
+                                     alt="{{ $user->name }}"
+                                     class="w-full h-full object-cover"
+                                     onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');">
+                                <span class="hidden text-xl font-extrabold text-brand-600">{{ $initialBadge }}</span>
                             @else
                                 <span class="text-xl font-extrabold text-brand-600">{{ $initialBadge }}</span>
                             @endif
@@ -326,7 +330,11 @@
                             <img x-show="photoPreview" :src="photoPreview" alt="Preview Avatar" class="w-full h-full object-cover" x-cloak style="display: none;">
                             <div x-show="!photoPreview" class="w-full h-full flex items-center justify-center">
                                 @if($profile?->photo_url)
-                                    <img src="{{ $profile->photo_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
+                                    <img src="{{ $profile->photo_url }}"
+                                         alt="{{ $user->name }}"
+                                         class="w-full h-full object-cover"
+                                         onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');">
+                                    <span class="hidden text-lg font-extrabold text-brand-600" x-text="(previewName || 'C').trim().slice(0, 1).toUpperCase()"></span>
                                 @else
                                     <span class="text-lg font-extrabold text-brand-600" x-text="(previewName || 'C').trim().slice(0, 1).toUpperCase()"></span>
                                 @endif

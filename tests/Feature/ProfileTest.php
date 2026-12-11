@@ -39,6 +39,18 @@ class ProfileTest extends TestCase
             ->assertOk();
     }
 
+    public function test_eo_account_profile_page_is_displayed(): void
+    {
+        $eoUser = User::factory()->eo()->create();
+
+        $this->actingAs($eoUser)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Keamanan &amp; Akun', false)
+            ->assertSee('Panduan Keamanan Akun')
+            ->assertSee(route('eo.organization'), false);
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();

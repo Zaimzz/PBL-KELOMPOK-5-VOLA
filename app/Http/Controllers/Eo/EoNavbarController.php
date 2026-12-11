@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class EoNavbarController extends Controller
@@ -86,6 +87,67 @@ class EoNavbarController extends Controller
             ->map(fn (array $menu): array => ['title' => $menu['title'], 'url' => $menu['url']])
             ->values()
             ->all();
+    }
+
+    /**
+     * Ambil daftar notifikasi terbaru milik akun EO yang sedang login.
+     */
+    public function notifications(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $notifications = $user->notifications()
+            ->latest()
+            ->take(20)
+            ->get()
+            ->map(function ($notif): array {
+                $status = $notif->data['status'] ?? null;
+                $eventId = $notif->data['event_id'] ?? null;
+
+                $defaultLink = match (true) {
+                    $eventId !== null && $status === 'rejected' => route('eo.events.edit', $eventId),
+                    $eventId !== null => route('eo.events.show', $eventId),
+                    default => route('eo.events.index'),
+                };
+
+                return [
+                    'id' => $notif->id,
+                    'type' => $notif->data['type'] ?? $status ?? 'info',
+                    'title' => $notif->data['title'] ?? 'Notifikasi',
+                    'message' => $notif->data['message'] ?? '',
+                    'time' => $notif->created_at?->locale('id')->diffForHumans() ?? 'Baru saja',
+                    'read' => ! is_null($notif->read_at),
+                    'link' => $notif->data['link'] ?? $defaultLink,
+                ];
+            })
+            ->values();
+
+        return response()->json($notifications);
+    }
+
+    /**
+     * Tandai satu notifikasi EO sebagai sudah dibaca.
+     */
+    public function markNotificationAsRead(Request $request, string $id): JsonResponse
+    {
+        $user = $request->user();
+        $notification = $user->notifications()->findOrFail($id);
+        $notification->markAsRead();
+        Cache::forget("eo_unread_notifs_{$user->id}");
+
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Tandai seluruh notifikasi EO sebagai sudah dibaca.
+     */
+    public function markAllNotificationsAsRead(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $user->unreadNotifications()->update(['read_at' => now()]);
+        Cache::forget("eo_unread_notifs_{$user->id}");
+
+        return response()->json(['success' => true]);
     }
 
     private function statusLabel(EventStatus $status): string

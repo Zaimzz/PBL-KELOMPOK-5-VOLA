@@ -16,6 +16,7 @@ use App\Support\MediaStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -31,6 +32,7 @@ class EventController extends Controller
     {
         $user = $request->user();
         $organizerProfile = $user->organizerProfile;
+        $searchQuery = trim((string) $request->query('q', ''));
 
         if (! $organizerProfile) {
             return view('eo.events.index', [
@@ -38,6 +40,7 @@ class EventController extends Controller
                 'organizerProfile' => null,
                 'statusFilter' => null,
                 'statusCounts' => [],
+                'searchQuery' => $searchQuery,
             ]);
         }
 
@@ -53,6 +56,7 @@ class EventController extends Controller
             ->with(['category', 'positions'])
             ->withCount([
                 'applications',
+                'applications as pending_applications_count' => fn ($q) => $q->where('status', ApplicationStatus::Pending),
                 'applications as accepted_applications_count' => fn ($q) => $q->where('status', ApplicationStatus::Accepted),
             ]);
 
@@ -62,9 +66,27 @@ class EventController extends Controller
             $query->where('status', $statusFilter);
         }
 
+        if ($searchQuery !== '') {
+            $operator = DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+            $pattern = '%'.$searchQuery.'%';
+
+            $query->where(function ($searchBuilder) use ($operator, $pattern): void {
+                $searchBuilder->where('title', $operator, $pattern)
+                    ->orWhere('location', $operator, $pattern)
+                    ->orWhere('city', $operator, $pattern)
+                    ->orWhereHas('category', fn ($categoryQuery) => $categoryQuery->where('name', $operator, $pattern));
+            });
+        }
+
         $events = $query->orderByDesc('created_at')->paginate(12)->withQueryString();
 
-        return view('eo.events.index', compact('events', 'organizerProfile', 'statusFilter', 'statusCounts'));
+        return view('eo.events.index', compact(
+            'events',
+            'organizerProfile',
+            'statusFilter',
+            'statusCounts',
+            'searchQuery',
+        ));
     }
 
     /**
@@ -82,7 +104,9 @@ class EventController extends Controller
             ]),
         ]);
 
-        return view('eo.events.show', compact('event'));
+        $backNavigation = $this->resolveBackNavigation($request, $event, 'show');
+
+        return view('eo.events.show', compact('event', 'backNavigation'));
     }
 
     /**
@@ -93,8 +117,9 @@ class EventController extends Controller
         Gate::authorize('create', Event::class);
 
         $categories = EventCategory::hydrate(Cache::remember('ref_event_categories', 3600, fn () => EventCategory::orderBy('name')->get()->map(fn (EventCategory $category): array => $category->getRawOriginal())->all()));
+        $backNavigation = $this->resolveBackNavigation($request, null, 'create');
 
-        return view('eo.events.create', compact('categories'));
+        return view('eo.events.create', compact('categories', 'backNavigation'));
     }
 
     /**
@@ -190,7 +215,9 @@ class EventController extends Controller
                 ->all();
         });
 
-        return view('eo.events.edit', compact('event', 'categories', 'positionCatalog'));
+        $backNavigation = $this->resolveBackNavigation($request, $event, 'edit');
+
+        return view('eo.events.edit', compact('event', 'categories', 'positionCatalog', 'backNavigation'));
     }
 
     /**
@@ -352,5 +379,108 @@ class EventController extends Controller
 
         return redirect()->route('eo.events.index')
             ->with('success', 'Event berhasil diajukan untuk review admin. Kami akan menghubungi Anda setelah proses review selesai.');
+    }
+
+    /**
+     * Resolve dynamic back link based on the referring EO page.
+     *
+     * @return array{source: string, menu: string, label: string, url: string}
+     */
+    private function resolveBackNavigation(Request $request, ?Event $event, string $context): array
+    {
+        $topMenus = ['dashboard', 'events', 'applicants', 'crew', 'billing', 'organization', 'profile'];
+        $allowedSources = [...$topMenus, 'edit', 'show'];
+        $source = strtolower(trim((string) $request->query('from', '')));
+        $menuParam = strtolower(trim((string) $request->query('menu', '')));
+
+        if (! in_array($source, $allowedSources, true)) {
+            $previousPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
+
+            $source = match (true) {
+                $previousPath === 'eo/dashboard' => 'dashboard',
+                $previousPath === 'eo/pendaftar' => 'applicants',
+                $previousPath === 'eo/crew' => 'crew',
+                $previousPath === 'eo/organization' => 'organization',
+                $previousPath === 'account/profile' => 'profile',
+                str_starts_with($previousPath, 'eo/billing') => 'billing',
+                $context === 'show' && $event !== null && preg_match('#^eo/events/'.$event->id.'/edit$#', $previousPath) === 1 => 'edit',
+                $context === 'edit' && $event !== null && preg_match('#^eo/events/'.$event->id.'$#', $previousPath) === 1 => 'show',
+                default => 'events',
+            };
+        }
+
+        if ($source === 'edit' && ($context !== 'show' || ! $event || ! $request->user()?->can('update', $event))) {
+            $source = 'events';
+        }
+
+        if ($source === 'show' && ($context !== 'edit' || ! $event)) {
+            $source = 'events';
+        }
+
+        $originMenu = match (true) {
+            in_array($menuParam, $topMenus, true) => $menuParam,
+            in_array($source, $topMenus, true) => $source,
+            default => 'events',
+        };
+
+        $editBackParams = $originMenu !== 'events' ? ['event' => $event, 'menu' => $originMenu] : $event;
+        $showBackParams = $originMenu !== 'events' ? ['event' => $event, 'menu' => $originMenu] : $event;
+
+        return match ($source) {
+            'dashboard' => [
+                'source' => 'dashboard',
+                'menu' => 'dashboard',
+                'label' => 'Kembali ke Beranda',
+                'url' => route('eo.dashboard'),
+            ],
+            'applicants' => [
+                'source' => 'applicants',
+                'menu' => 'applicants',
+                'label' => 'Kembali ke Pendaftar',
+                'url' => route('eo.applicants.index', $event ? ['event_id' => $event->id] : []),
+            ],
+            'crew' => [
+                'source' => 'crew',
+                'menu' => 'crew',
+                'label' => 'Kembali ke Koordinasi Crew',
+                'url' => route('eo.crew.index', $event ? ['event_id' => $event->id] : []),
+            ],
+            'billing' => [
+                'source' => 'billing',
+                'menu' => 'billing',
+                'label' => 'Kembali ke Pembayaran & Tagihan',
+                'url' => route('eo.billing.index', $event ? ['event_id' => $event->id] : []),
+            ],
+            'organization' => [
+                'source' => 'organization',
+                'menu' => 'organization',
+                'label' => 'Kembali ke Profil Organisasi',
+                'url' => route('eo.organization'),
+            ],
+            'profile' => [
+                'source' => 'profile',
+                'menu' => 'profile',
+                'label' => 'Kembali ke Pengaturan Akun',
+                'url' => route('profile.edit'),
+            ],
+            'edit' => [
+                'source' => 'edit',
+                'menu' => $originMenu,
+                'label' => 'Kembali ke Edit Rincian',
+                'url' => route('eo.events.edit', $editBackParams),
+            ],
+            'show' => [
+                'source' => 'show',
+                'menu' => $originMenu,
+                'label' => 'Kembali ke Detail Event',
+                'url' => route('eo.events.show', $showBackParams),
+            ],
+            default => [
+                'source' => 'events',
+                'menu' => 'events',
+                'label' => 'Kembali ke Event Saya',
+                'url' => route('eo.events.index'),
+            ],
+        };
     }
 }

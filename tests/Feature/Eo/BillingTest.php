@@ -349,6 +349,33 @@ test('eo cannot download invoice pdf for another eo payment', function () {
         ->assertForbidden();
 });
 
+test('eo can open printable invoice preview page for their own payment only', function () {
+    ['user' => $user, 'event' => $event] = makeEoWithEvent();
+
+    $payment = Payment::factory()->paid()->create([
+        'event_id' => $event->id,
+        'package_name' => 'business',
+        'package_duration_days' => 14,
+        'amount' => 55_000,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('eo.billing.preview', $payment))
+        ->assertOk()
+        ->assertSee('INVOICE RESMI')
+        ->assertSee('Cetak PDF')
+        ->assertSee($payment->invoice_number);
+
+    $otherUser = User::factory()->eo()->create();
+    $otherOrg = OrganizerProfile::factory()->for($otherUser)->create();
+    $otherEvent = Event::factory()->for($otherOrg, 'organizer')->create();
+    $otherPayment = Payment::factory()->paid()->create(['event_id' => $otherEvent->id, 'package_name' => 'professional', 'package_duration_days' => 7, 'amount' => 35_000]);
+
+    $this->actingAs($user)
+        ->get(route('eo.billing.preview', $otherPayment))
+        ->assertForbidden();
+});
+
 // ─── Status endpoint ──────────────────────────────────────────────────────────
 
 test('status endpoint returns correct payment status json', function () {

@@ -6,8 +6,8 @@
      :data-open="open ? 'true' : 'false'"
      x-on:open-admin-lightbox.window="openModal($event.detail)"
      x-on:keydown.escape.window="if(open) { close(); $event.stopPropagation(); $event.stopImmediatePropagation(); }"
-     style="z-index: 60;"
-     class="relative z-[60]"
+     style="z-index: 70;"
+     class="relative z-[70]"
      aria-labelledby="lightbox-title"
      role="dialog"
      aria-modal="true">
@@ -22,11 +22,11 @@
          x-transition:leave-end="opacity-0"
          x-on:click.stop="close()"
          x-on:mousedown.stop
-         class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity z-[60]"
-         style="z-index: 60;"></div>
+         class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity z-[70]"
+         style="z-index: 70;"></div>
 
     <!-- Modal Layout Container -->
-    <div class="fixed inset-0 z-[60] flex flex-col justify-between p-3 sm:p-5 pointer-events-none" style="z-index: 60;">
+    <div class="fixed inset-0 z-[70] flex flex-col justify-between p-3 sm:p-5 pointer-events-none" style="z-index: 70;">
         
         <!-- Lightbox Header / Controls Bar -->
         <div class="w-full flex items-center justify-between gap-3 bg-white/95 border border-slate-200/80 text-slate-800 px-4 py-2.5 rounded-2xl shadow-xl backdrop-blur-md pointer-events-auto shrink-0 z-20">

@@ -19,6 +19,7 @@ use App\Models\Report;
 use App\Models\User;
 use App\Models\VolunteerProfile;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -701,6 +702,181 @@ class VolaSampleDataSeeder extends Seeder
                     'updated_at' => $createdDate,
                 ]
             );
+        }
+
+        // 9. Lengkapi Event Aktif, Divisi, & Crew Diterima untuk seluruh akun EO (Koordinasi Crew)
+        $this->seedCrewCoordinationData($categories->first(), $activeVolProfiles);
+    }
+
+    /**
+     * Memastikan setiap akun EO terdaftar memiliki minimal satu event aktif beserta divisi
+     * dan data crew berstatus accepted agar fitur Koordinasi Crew siap digunakan.
+     */
+    private function seedCrewCoordinationData(?EventCategory $defaultCategory, Collection $volunteerPool): void
+    {
+        if (! $defaultCategory) {
+            return;
+        }
+
+        $activeVolProfiles = VolunteerProfile::query()
+            ->whereHas('user', function ($q): void {
+                $q->where('role', UserRole::Volunteer)
+                    ->where('status', UserStatus::Active)
+                    ->whereNotNull('phone')
+                    ->where('phone', '!=', '');
+            })
+            ->with('user')
+            ->orderBy('id')
+            ->get();
+
+        if ($activeVolProfiles->isEmpty()) {
+            $activeVolProfiles = $volunteerPool->values();
+        }
+
+        if ($activeVolProfiles->isEmpty()) {
+            return;
+        }
+
+        $eoProfiles = OrganizerProfile::query()
+            ->whereHas('user', fn ($q) => $q->where('role', UserRole::Eo))
+            ->with('user')
+            ->orderBy('id')
+            ->get();
+
+        $activeEvents = collect();
+
+        foreach ($eoProfiles as $profile) {
+            $activeEvent = Event::query()
+                ->where('organizer_id', $profile->id)
+                ->where('status', EventStatus::Active)
+                ->orderByDesc('id')
+                ->first();
+
+            if (! $activeEvent) {
+                $title = 'VOLA Event Showcase — '.$profile->organization_name;
+                $slug = Str::limit(Str::slug('vola-event-showcase-'.$profile->id.'-'.$profile->organization_name), 240, '');
+                $startDate = now()->addDays(14);
+
+                $activeEvent = Event::firstOrCreate(
+                    ['slug' => $slug],
+                    [
+                        'organizer_id' => $profile->id,
+                        'category_id' => $defaultCategory->id,
+                        'title' => $title,
+                        'description' => 'Event kolaborasi komunitas dan festival kepemudaan untuk kebutuhan koordinasi tim crew di VOLA.',
+                        'location' => 'Graha Cakrawala',
+                        'city' => $profile->city ?: 'Malang',
+                        'start_date' => $startDate,
+                        'end_date' => $startDate->copy()->addDays(1),
+                        'start_time' => '08:00',
+                        'end_time' => '17:00',
+                        'registration_deadline' => $startDate->copy()->subDays(3),
+                        'contact_info' => $profile->pic_phone ?: '081234567890',
+                        'pic_name' => $profile->pic_name ?: $profile->user?->name,
+                        'pic_phone' => $profile->pic_phone ?: '081234567890',
+                        'benefits' => ['Sertifikat Resmi', 'Konsumsi Panitia', 'Uang Transport'],
+                        'status' => EventStatus::Active,
+                        'published_at' => now()->subDays(7),
+                    ]
+                );
+            }
+
+            if ($activeEvent->positions()->count() === 0) {
+                $defaultPositions = [
+                    ['name' => 'Event Crew', 'quota' => 5],
+                    ['name' => 'Stage & Logistics', 'quota' => 3],
+                    ['name' => 'Dokumentasi & Media', 'quota' => 3],
+                    ['name' => 'Consumption Staff', 'quota' => 4],
+                ];
+
+                foreach ($defaultPositions as $posData) {
+                    EventPosition::firstOrCreate(
+                        [
+                            'event_id' => $activeEvent->id,
+                            'name' => $posData['name'],
+                        ],
+                        [
+                            'description' => 'Bertanggung jawab membantu operasional lapangan dan kelancaran divisi '.$posData['name'].'.',
+                            'quota' => $posData['quota'],
+                            'requirements' => 'Komunikatif, disiplin, dan mampu bekerja sama dalam tim.',
+                        ]
+                    );
+                }
+            }
+
+            $activeEvents->push($activeEvent->load(['positions' => fn ($q) => $q->orderBy('id')]));
+        }
+
+        $allPositionIds = $activeEvents->flatMap(fn (Event $ev) => $ev->positions->pluck('id'))->unique()->values();
+
+        if ($allPositionIds->isEmpty()) {
+            return;
+        }
+
+        $existingByPos = Application::query()
+            ->whereIn('position_id', $allPositionIds)
+            ->get(['position_id', 'volunteer_profile_id', 'status'])
+            ->groupBy('position_id');
+
+        foreach ($activeEvents as $event) {
+            $positions = $event->positions->values();
+
+            if ($positions->isEmpty()) {
+                continue;
+            }
+
+            // Sisakan posisi terakhir kosong pada event dengan >= 4 divisi agar empty state filter divisi tetap teruji
+            $positionsToFill = $positions->count() >= 4
+                ? $positions->slice(0, $positions->count() - 1)
+                : $positions;
+
+            foreach ($positionsToFill as $posIndex => $position) {
+                $posApps = $existingByPos->get($position->id, collect());
+                $existingAccepted = $posApps->where('status', ApplicationStatus::Accepted)->count();
+                $appliedVolunteerIds = $posApps->pluck('volunteer_profile_id')->all();
+
+                $desiredAccepted = match (true) {
+                    $position->quota === null => 2,
+                    $posIndex % 2 === 1 => min((int) $position->quota, 3),
+                    default => max(2, min((int) $position->quota - 1, 3)),
+                };
+
+                if ($existingAccepted >= $desiredAccepted) {
+                    continue;
+                }
+
+                $needed = $desiredAccepted - $existingAccepted;
+                $offset = ($event->id + $posIndex * 2) % $activeVolProfiles->count();
+                $orderedCandidates = $activeVolProfiles->slice($offset)->concat($activeVolProfiles->slice(0, $offset));
+
+                foreach ($orderedCandidates as $candidate) {
+                    if ($needed <= 0) {
+                        break;
+                    }
+
+                    if (in_array($candidate->id, $appliedVolunteerIds, true)) {
+                        continue;
+                    }
+
+                    $appliedAt = now()->subDays(6 + $posIndex);
+                    $decidedAt = $appliedAt->copy()->addDays(2);
+
+                    Application::create([
+                        'volunteer_profile_id' => $candidate->id,
+                        'position_id' => $position->id,
+                        'cover_letter' => 'Siap berkomitmen penuh, menjaga koordinasi lapangan, dan bekerja sama sesuai arahan koordinator divisi '.$position->name.'.',
+                        'status' => ApplicationStatus::Accepted,
+                        'applied_at' => $appliedAt,
+                        'decided_at' => $decidedAt,
+                        'decision_note' => 'Lolos seleksi untuk bertugas pada divisi '.$position->name.'.',
+                        'created_at' => $appliedAt,
+                        'updated_at' => $decidedAt,
+                    ]);
+
+                    $appliedVolunteerIds[] = $candidate->id;
+                    $needed--;
+                }
+            }
         }
     }
 

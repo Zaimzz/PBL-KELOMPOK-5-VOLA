@@ -196,7 +196,7 @@
                              @else
                                  loading="lazy"
                              @endif
-                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1511578314322-379afb476865?w=800';"
+                             onerror="this.onerror=null; this.src='{{ asset('images/event-placeholder.svg') }}';"
                              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
 
                         <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent"></div>

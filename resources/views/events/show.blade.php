@@ -109,7 +109,8 @@
                          @endif
                          alt="Poster {{ $event->title }}"
                          width="1200" height="800"
-                         fetchpriority="high" decoding="async">
+                         fetchpriority="high" decoding="async"
+                         onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'">
                     <div class="vd-hero-overlay" aria-hidden="true"></div>
                 @endif
 

@@ -272,7 +272,12 @@
                                                 class="w-11 h-11 rounded-xl bg-slate-900 overflow-hidden shrink-0 shadow-xs relative group/poster cursor-pointer ring-1 ring-black/5 hover:ring-2 hover:ring-brand-500 hover:scale-105 transition-all duration-150"
                                                 title="Lihat Poster Event">
                                                 <img src="{{ $event->poster_thumb_url }}"
-                                                    alt="{{ $event->title }}" width="44" height="44" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover/poster:brightness-90 transition-all duration-200">
+                                                    alt="{{ $event->title }}" width="44" height="44" loading="lazy" decoding="async"
+                                                    class="w-full h-full object-cover group-hover/poster:brightness-90 transition-all duration-200"
+                                                    onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.parentElement.removeAttribute('onclick'); this.parentElement.removeAttribute('title'); this.parentElement.classList.remove('cursor-pointer', 'hover:ring-2', 'hover:ring-brand-500', 'hover:scale-105');">
+                                                <div class="hidden w-full h-full bg-gradient-to-br from-indigo-900 to-slate-900 flex items-center justify-center text-brand-300 font-bold text-xs">
+                                                    {{ strtoupper(substr($event->title, 0, 2)) }}
+                                                </div>
                                                 <div
                                                     class="absolute inset-0 bg-slate-950/20 opacity-0 group-hover/poster:opacity-100 flex items-center justify-center transition-opacity duration-150">
                                                     <svg class="w-4 h-4 text-white drop-shadow-sm" fill="none"

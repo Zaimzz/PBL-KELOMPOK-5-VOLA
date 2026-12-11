@@ -37,9 +37,9 @@ class CrewCoordinationController extends Controller
             ]);
         }
 
-        // All active events owned by this EO
+        // Events eligible for crew coordination owned by this EO
         $events = Event::where('organizer_id', $organizerProfile->id)
-            ->where('status', EventStatus::Active)
+            ->whereIn('status', [EventStatus::Active, EventStatus::Closed, EventStatus::Finished])
             ->orderByDesc('created_at')
             ->get();
 
