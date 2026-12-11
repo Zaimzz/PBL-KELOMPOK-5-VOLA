@@ -376,6 +376,7 @@
                                  loading="lazy"
                                  width="800"
                                  height="450"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
                                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                         </div>
 
@@ -627,6 +628,7 @@
             try {
                 const response = await fetch(url, {
                     signal: this.abortController.signal,
+                    cache: 'no-store',
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'text/html',
@@ -637,6 +639,7 @@
                     throw new Error(`HTTP ${response.status}`);
                 }
 
+                const finalUrl = response.redirected && response.url ? response.url : url;
                 const htmlText = await response.text();
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(htmlText, 'text/html');
@@ -644,27 +647,30 @@
                 const currentEl = document.getElementById('public-events-content');
                 const newEl = newDoc.getElementById('public-events-content');
 
-                if (currentEl && newEl) {
-                    if (window.Alpine && typeof window.Alpine.destroyTree === 'function') {
-                        try {
-                            window.Alpine.destroyTree(currentEl);
-                        } catch (_) {}
-                    }
+                if (!currentEl || !newEl) {
+                    window.location.href = finalUrl;
+                    return;
+                }
 
-                    currentEl.outerHTML = newEl.outerHTML;
+                if (window.Alpine && typeof window.Alpine.destroyTree === 'function') {
+                    try {
+                        window.Alpine.destroyTree(currentEl);
+                    } catch (_) {}
+                }
 
-                    const freshEl = document.getElementById('public-events-content');
-                    if (window.Alpine && freshEl && typeof window.Alpine.initTree === 'function') {
-                        window.Alpine.initTree(freshEl);
-                    }
-                    if (freshEl) {
-                        initCatalogReveals(freshEl, true);
-                        updateScrollProgress();
-                    }
+                currentEl.outerHTML = newEl.outerHTML;
+
+                const freshEl = document.getElementById('public-events-content');
+                if (window.Alpine && freshEl && typeof window.Alpine.initTree === 'function') {
+                    window.Alpine.initTree(freshEl);
+                }
+                if (freshEl) {
+                    initCatalogReveals(freshEl, true);
+                    updateScrollProgress();
                 }
 
                 if (options.pushState !== false) {
-                    window.history.pushState({ publicEventsSwap: true, url }, '', url);
+                    window.history.pushState({ publicEventsSwap: true, url: finalUrl }, '', finalUrl);
                 }
 
                 if (activeSearchMeta) {

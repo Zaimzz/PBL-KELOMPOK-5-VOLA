@@ -300,7 +300,43 @@ class BillingController extends Controller
 
         $package = PublicationPackage::find($payment->package_name ?? '');
 
-        return view('eo.billing.show', compact('payment', 'package'));
+        $fromQuery = strtolower(trim((string) $request->query('from', '')));
+        $menuQuery = strtolower(trim((string) $request->query('menu', '')));
+        $previousPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
+        $fromDashboard = $fromQuery === 'dashboard'
+            || $menuQuery === 'dashboard'
+            || ($fromQuery === '' && $previousPath === 'eo/dashboard');
+
+        $backNavigation = $fromDashboard
+            ? ['source' => 'dashboard', 'menu' => 'dashboard', 'label' => 'Kembali ke Beranda', 'url' => route('eo.dashboard')]
+            : ['source' => 'billing', 'menu' => 'billing', 'label' => 'Kembali ke Pembayaran & Tagihan', 'url' => route('eo.billing.index')];
+
+        return view('eo.billing.show', compact('payment', 'package', 'backNavigation'));
+    }
+
+    /**
+     * Display a printable invoice page.
+     */
+    public function previewInvoice(Request $request, Payment $payment): Response
+    {
+        $this->authorizePayment($request, $payment);
+        $payment->load(['event.organizer', 'event.category']);
+
+        $package = PublicationPackage::find($payment->package_name ?? '');
+
+        $fromQuery = strtolower(trim((string) $request->query('from', '')));
+        $menuQuery = strtolower(trim((string) $request->query('menu', '')));
+        $showParams = $menuQuery === 'dashboard'
+            ? ['payment' => $payment, 'from' => 'dashboard', 'menu' => 'dashboard']
+            : $payment;
+        $backNavigation = $fromQuery === 'show'
+            ? ['label' => 'Kembali ke Detail Invoice', 'url' => route('eo.billing.show', $showParams)]
+            : ['label' => 'Kembali ke Pembayaran & Tagihan', 'url' => route('eo.billing.index')];
+
+        return response()
+            ->view('eo.billing.invoice-print', compact('payment', 'package', 'backNavigation'))
+            ->header('Content-Type', 'text/html')
+            ->header('Content-Disposition', 'inline; filename="Invoice-'.$payment->invoice_number.'.html"');
     }
 
     /**

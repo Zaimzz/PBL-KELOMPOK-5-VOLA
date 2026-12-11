@@ -236,7 +236,13 @@
                                                     onclick="window.openAdminLightbox('{{ $user->avatar_url }}', '{{ addslashes($user->name) }}', 'Foto Profil • {{ $isVolunteer ? 'Crew' : 'Event Organizer' }}', 'image')"
                                                     class="w-10 h-10 rounded-xl bg-slate-900 overflow-hidden shrink-0 shadow-xs relative group/useravatar cursor-pointer ring-1 ring-black/5 hover:ring-2 hover:ring-brand-500 hover:scale-105 transition-all duration-150"
                                                     title="Lihat foto profil">
-                                                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover group-hover/useravatar:brightness-90 transition-all duration-200">
+                                                <img src="{{ $user->avatar_url }}"
+                                                     alt="{{ $user->name }}"
+                                                     class="w-full h-full object-cover group-hover/useravatar:brightness-90 transition-all duration-200"
+                                                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.classList.remove('hidden'); this.parentElement.removeAttribute('onclick'); this.parentElement.removeAttribute('title'); this.parentElement.classList.remove('cursor-pointer', 'hover:ring-2', 'hover:ring-brand-500', 'hover:scale-105');">
+                                                <div class="hidden w-full h-full {{ $isVolunteer ? 'bg-blue-100 text-blue-700' : 'bg-indigo-100 text-indigo-700' }} flex items-center justify-center font-bold text-xs select-none">
+                                                    {{ strtoupper(substr($user->name, 0, 2)) }}
+                                                </div>
                                                 <div class="absolute inset-0 bg-slate-950/25 opacity-0 group-hover/useravatar:opacity-100 flex items-center justify-center transition-opacity duration-150">
                                                     <svg class="w-4 h-4 text-white drop-shadow-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0M10 7v3m0 0v3m0-3h3m-3 0H7" />
@@ -505,7 +511,10 @@
                                                     @click="window.openAdminLightbox(selectedUser.avatar_url, selectedUser.name, 'Foto Profil • ' + (selectedUser.role_label || 'Pengguna'), 'image')"
                                                     class="w-10 h-10 rounded-xl bg-slate-900 overflow-hidden shrink-0 shadow-xs relative group/modalavatar cursor-pointer ring-1 ring-black/5 hover:ring-2 hover:ring-brand-500 hover:scale-105 transition-all duration-150"
                                                     title="Lihat foto profil">
-                                                <img :src="selectedUser.avatar_url" class="w-full h-full object-cover group-hover/modalavatar:brightness-90 transition-all duration-200">
+                                                <img :src="selectedUser.avatar_url"
+                                                     :alt="selectedUser.name"
+                                                     class="w-full h-full object-cover group-hover/modalavatar:brightness-90 transition-all duration-200"
+                                                     x-on:error="selectedUser.avatar_url = null">
                                                 <div class="absolute inset-0 bg-slate-950/25 opacity-0 group-hover/modalavatar:opacity-100 flex items-center justify-center transition-opacity duration-150">
                                                     <svg class="w-4 h-4 text-white drop-shadow-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0M10 7v3m0 0v3m0-3h3m-3 0H7" />

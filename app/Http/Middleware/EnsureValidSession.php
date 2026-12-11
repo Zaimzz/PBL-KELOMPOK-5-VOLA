@@ -110,7 +110,21 @@ class EnsureValidSession
             ]);
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        if (
+            $request->isMethod('GET')
+            && ! $request->expectsJson()
+            && ! $request->is('api/*', 'eo/api/*', 'admin/api/*')
+            && ($request->user('web') || $request->user('eo') || $request->user('admin'))
+            && ! $response->isRedirection()
+            && str_contains((string) $response->headers->get('Content-Type', 'text/html'), 'text/html')
+        ) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+        }
+
+        return $response;
     }
 
     private function resolveRequestGuard(Request $request): string

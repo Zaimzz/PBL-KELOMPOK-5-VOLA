@@ -68,6 +68,41 @@ test('eo tidak bisa melihat event milik EO lain', function () {
         ->assertDontSee('Event Orang Lain');
 });
 
+test('eo bisa mencari event miliknya berdasarkan judul kota atau kategori beserta filter status', function () {
+    [$eo, $profile] = createVerifiedEo();
+    $musik = EventCategory::factory()->create(['name' => 'Festival Musik']);
+
+    Event::factory()->active()->for($profile, 'organizer')->create([
+        'title' => 'Konser Bandung Raya',
+        'city' => 'Bandung',
+        'category_id' => $musik->id,
+    ]);
+    Event::factory()->for($profile, 'organizer')->create([
+        'status' => EventStatus::Draft,
+        'title' => 'Seminar Bandung Draft',
+        'city' => 'Bandung',
+    ]);
+    Event::factory()->active()->for($profile, 'organizer')->create([
+        'title' => 'Expo Jakarta',
+        'city' => 'Jakarta',
+    ]);
+
+    $otherEo = User::factory()->eo()->create();
+    $otherProfile = OrganizerProfile::factory()->verified()->create(['user_id' => $otherEo->id]);
+    Event::factory()->active()->for($otherProfile, 'organizer')->create([
+        'title' => 'Konser Bandung Milik Lain',
+        'city' => 'Bandung',
+    ]);
+
+    $this->actingAs($eo)
+        ->get(route('eo.events.index', ['q' => 'Bandung', 'status' => 'active']))
+        ->assertOk()
+        ->assertSee('Konser Bandung Raya')
+        ->assertDontSee('Seminar Bandung Draft')
+        ->assertDontSee('Expo Jakarta')
+        ->assertDontSee('Konser Bandung Milik Lain');
+});
+
 // ============================================================
 // Create Event
 // ============================================================

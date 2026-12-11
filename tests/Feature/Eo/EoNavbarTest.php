@@ -8,6 +8,7 @@ use App\Models\EventPosition;
 use App\Models\OrganizerProfile;
 use App\Models\User;
 use App\Models\VolunteerProfile;
+use App\Notifications\EventApprovedNotification;
 use App\Support\EoNavigationCounts;
 
 test('guest tidak bisa mengakses endpoint global search EO', function () {
@@ -133,10 +134,47 @@ test('badge sidebar EO menghitung pendaftar menunggu, tagihan, dan event ditolak
         'rejected_events' => 2,
     ]);
 
-    $this->actingAs($eo)
+    $eoResponse = $this->actingAs($eo)
         ->get(route('eo.dashboard'))
         ->assertOk()
         ->assertSee('data-testid="eo-nav-badge-eo.applicants.index"', false)
         ->assertSee('data-testid="eo-nav-badge-eo.billing.index"', false)
-        ->assertSee('data-testid="eo-nav-badge-eo.events.index"', false);
+        ->assertSee('data-testid="eo-nav-badge-eo.events.index"', false)
+        ->assertSee(route('eo.api.notifications.index'), false)
+        ->assertSee('lp-btn-shimmer')
+        ->assertSee('Buat Event')
+        ->assertSee($profile->organization_name);
+
+    expect((string) $eoResponse->headers->get('Cache-Control'))->toContain('no-store');
+});
+
+test('endpoint notifikasi EO terproteksi sesuai role dan dapat menandai dibaca', function () {
+    $this->getJson(route('eo.api.notifications.index'))
+        ->assertUnauthorized();
+
+    $volunteer = User::factory()->volunteer()->create();
+    $this->actingAs($volunteer)
+        ->getJson(route('eo.api.notifications.index'))
+        ->assertForbidden();
+
+    $eo = User::factory()->eo()->create();
+    $profile = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->active()->for($profile, 'organizer')->create(['title' => 'Event Uji Notif']);
+
+    $eo->notify(new EventApprovedNotification($event));
+    $notificationId = $eo->notifications()->firstOrFail()->id;
+
+    $this->actingAs($eo)
+        ->getJson(route('eo.api.notifications.index'))
+        ->assertOk()
+        ->assertJsonPath('0.id', $notificationId)
+        ->assertJsonPath('0.read', false)
+        ->assertJsonPath('0.link', route('eo.events.show', $event));
+
+    $this->actingAs($eo)
+        ->postJson(route('eo.api.notifications.read', $notificationId))
+        ->assertOk()
+        ->assertJson(['success' => true]);
+
+    expect($eo->fresh()->unreadNotifications()->count())->toBe(0);
 });

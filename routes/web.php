@@ -274,6 +274,9 @@ Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
         Route::get('/billing/{payment}', [BillingController::class, 'show'])
             ->name('billing.show');
 
+        Route::get('/billing/{payment}/invoice', [BillingController::class, 'previewInvoice'])
+            ->name('billing.preview');
+
         Route::get('/billing/{payment}/download', [BillingController::class, 'downloadInvoice'])
             ->name('billing.download');
 
@@ -286,9 +289,15 @@ Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
         Route::post('/billing/{payment}/verify', [BillingController::class, 'verify'])
             ->name('billing.verify');
 
-        // API Navbar EO (pencarian cepat topbar)
+        // API Navbar EO (pencarian cepat & notifikasi topbar)
         Route::get('/api/global-search', [EoNavbarController::class, 'globalSearch'])
             ->name('api.global-search');
+        Route::get('/api/notifications', [EoNavbarController::class, 'notifications'])
+            ->name('api.notifications.index');
+        Route::post('/api/notifications/{id}/read', [EoNavbarController::class, 'markNotificationAsRead'])
+            ->name('api.notifications.read');
+        Route::post('/api/notifications/read-all', [EoNavbarController::class, 'markAllNotificationsAsRead'])
+            ->name('api.notifications.read-all');
     });
 
 // Route Admin

@@ -268,6 +268,7 @@
             </button>
             <img :src="currentEvent ? currentEvent.poster_url : ''"
                  :alt="currentEvent ? currentEvent.title : 'Poster Event'"
+                 x-on:error="if (lightboxOpen) $el.src = '{{ asset('images/event-placeholder.svg') }}'"
                  @click.stop
                  class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain">
         </div>

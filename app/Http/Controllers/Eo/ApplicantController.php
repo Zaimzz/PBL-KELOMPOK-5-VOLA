@@ -34,6 +34,8 @@ class ApplicantController extends Controller
                 'totalCount' => 0,
                 'pendingCount' => 0,
                 'acceptedCount' => 0,
+                'rejectedCount' => 0,
+                'withdrawnCount' => 0,
                 'organizerProfile' => null,
             ]);
         }
@@ -58,6 +60,8 @@ class ApplicantController extends Controller
                 'totalCount' => 0,
                 'pendingCount' => 0,
                 'acceptedCount' => 0,
+                'rejectedCount' => 0,
+                'withdrawnCount' => 0,
                 'organizerProfile' => $organizerProfile,
             ]);
         }
@@ -104,6 +108,8 @@ class ApplicantController extends Controller
         $totalCount = (int) $statRows->sum();
         $pendingCount = (int) ($statRows[ApplicationStatus::Pending->value] ?? 0);
         $acceptedCount = (int) ($statRows[ApplicationStatus::Accepted->value] ?? 0);
+        $rejectedCount = (int) ($statRows[ApplicationStatus::Rejected->value] ?? 0);
+        $withdrawnCount = (int) ($statRows[ApplicationStatus::Withdrawn->value] ?? 0);
 
         $applications = $query->orderByDesc('applied_at')->paginate(10)->withQueryString();
 
@@ -115,6 +121,8 @@ class ApplicantController extends Controller
             'totalCount',
             'pendingCount',
             'acceptedCount',
+            'rejectedCount',
+            'withdrawnCount',
             'organizerProfile',
         ));
     }

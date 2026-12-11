@@ -180,6 +180,7 @@
                 try {
                     const response = await fetch(url, {
                         signal: this.abortController.signal,
+                        cache: 'no-store',
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest',
                             'Accept': 'text/html'
@@ -190,6 +191,7 @@
                         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                     }
 
+                    const finalUrl = response.redirected && response.url ? response.url : url;
                     const htmlText = await response.text();
                     const parser = new DOMParser();
                     const newDoc = parser.parseFromString(htmlText, 'text/html');
@@ -249,10 +251,16 @@
                         }
                     }
 
+                    if (!anySwapped) {
+                        window.location.href = finalUrl;
+                        return;
+                    }
+
                     // Sinkronkan URL di Address Bar
                     if (options.pushState !== false) {
-                        window.history.pushState({ url: url }, '', url);
+                        window.history.pushState({ adminPartialSwap: true, url: finalUrl }, '', finalUrl);
                     }
+                    lastKnownUrl = window.location.href;
 
                     // Pulihkan fokus input search jika sebelumnya sedang aktif mengetik
                     if (activeSearchMeta) {
@@ -364,7 +372,7 @@
             const isSamePath = url.pathname === window.location.pathname;
 
             // Cek apakah ini link paginasi atau link filter/reset pada halaman admin yang sama
-            const isPagination = link.closest('.pagination, nav[role="navigation"]') || url.searchParams.has('page');
+            const isPagination = isSamePath && (link.closest('.pagination, nav[role="navigation"]') || url.searchParams.has('page'));
             const isFilterOrReset = isSamePath && (
                 url.searchParams.has('search') ||
                 url.searchParams.has('status') ||
@@ -384,11 +392,17 @@
         });
 
         // 7. Handle Browser Back & Forward (Popstate)
-        let lastKnownPathname = window.location.pathname;
+        let lastKnownUrl = window.location.href;
         window.addEventListener('popstate', function (e) {
-            if (window.location.pathname !== lastKnownPathname || (e.state && e.state.adminPartialSwap)) {
-                lastKnownPathname = window.location.pathname;
+            if (window.location.href !== lastKnownUrl || (e.state && e.state.adminPartialSwap)) {
+                lastKnownUrl = window.location.href;
                 window.AdminPartialSwap.navigate(window.location.href, { pushState: false });
+            }
+        });
+
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                window.location.reload();
             }
         });
 

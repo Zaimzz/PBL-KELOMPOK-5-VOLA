@@ -579,6 +579,7 @@
                                  loading="lazy"
                                  width="800"
                                  height="450"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
                                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                         </div>
 
@@ -893,6 +894,7 @@
                     <div class="overflow-hidden rounded-xl aspect-[16/9] bg-slate-100 border border-slate-200/70">
                         <img :src="activeArticle.image"
                              :alt="activeArticle.title"
+                             x-on:error="if (activeArticle) $el.src = '{{ asset('images/event-placeholder.svg') }}'"
                              class="w-full h-full object-cover">
                     </div>
 

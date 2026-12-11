@@ -9,27 +9,38 @@
     $createEventUrl = auth('eo')->check() ? route('eo.events.create') : route('register', ['role' => 'eo']);
 @endphp
 
-@if ($variant === 'crew')
+@if ($variant === 'crew' || $variant === 'eo')
     @php
-        $crewLinks = [
-            ['label' => 'Cari Event', 'href' => route('search.index')],
-            ['label' => 'Lamaran Saya', 'href' => route('applications.index')],
-            ['label' => 'Event Saya', 'href' => route('my-events.index')],
-        ];
+        $isEoFooter = $variant === 'eo';
+        $homeLink = $isEoFooter ? route('eo.dashboard') : route('dashboard');
+        $portalLabel = $isEoFooter ? 'Portal Event Organizer Indonesia' : 'Portal Event Crew Indonesia';
+        $tagline = $isEoFooter ? 'Kelola event. Temukan crew terbaik.' : 'Temukan peluang. Bangun pengalaman.';
+        $quickLinks = $isEoFooter
+            ? [
+                ['label' => 'Event Saya', 'href' => route('eo.events.index')],
+                ['label' => 'Pendaftar', 'href' => route('eo.applicants.index')],
+                ['label' => 'Koordinasi Crew', 'href' => route('eo.crew.index')],
+                ['label' => 'Tagihan', 'href' => route('eo.billing.index')],
+            ]
+            : [
+                ['label' => 'Cari Event', 'href' => route('search.index')],
+                ['label' => 'Lamaran Saya', 'href' => route('applications.index')],
+                ['label' => 'Event Saya', 'href' => route('my-events.index')],
+            ];
     @endphp
 
     <footer {{ $attributes->merge(['class' => 'border-t border-gray-200/70 bg-white/85 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-4 sm:py-5 font-sans']) }}>
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2.5 min-w-0">
-                <a href="{{ route('dashboard') }}" class="inline-flex items-center origin-left scale-90 shrink-0" aria-label="VOLA Beranda Crew">
+                <a href="{{ $homeLink }}" class="inline-flex items-center origin-left scale-90 shrink-0" aria-label="VOLA Beranda">
                     <x-vola-logo />
                 </a>
                 <span class="text-slate-300 hidden sm:inline" aria-hidden="true">&bull;</span>
-                <span class="text-xs font-medium text-slate-500 truncate">Portal Event Crew Indonesia</span>
+                <span class="text-xs font-medium text-slate-500 truncate">{{ $portalLabel }}</span>
             </div>
 
             <nav aria-label="Navigasi cepat footer" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-500">
-                @foreach ($crewLinks as $link)
+                @foreach ($quickLinks as $link)
                     <a href="{{ $link['href'] }}" class="hover:text-brand-600 transition-colors whitespace-nowrap">{{ $link['label'] }}</a>
                 @endforeach
                 <button type="button"
@@ -42,7 +53,7 @@
 
         <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400">
             <p>&copy; {{ date('Y') }} VOLA Platform Rekrutmen Crew Indonesia. All rights reserved.</p>
-            <p class="font-medium text-slate-400">Temukan peluang. Bangun pengalaman.</p>
+            <p class="font-medium text-slate-400">{{ $tagline }}</p>
         </div>
     </footer>
 @else

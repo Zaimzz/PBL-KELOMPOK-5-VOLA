@@ -324,7 +324,7 @@
                     <div class="relative h-44 overflow-hidden bg-slate-100">
                         <img :src="event.image"
                              :alt="event.title"
-                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1511578314322-379afb476865?w=800';"
+                             onerror="this.onerror=null; this.src='{{ asset('images/event-placeholder.svg') }}';"
                              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
 
                         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"></div>
