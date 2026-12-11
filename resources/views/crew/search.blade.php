@@ -1,4 +1,4 @@
-<x-layouts.crew title="Cari Event - VOLA">
+<x-layouts.crew title="Cari Event">
 @php
     $locationOptions = collect($locations)->map(fn ($loc) => [
         'value' => $loc === 'Semua Lokasi' ? '' : $loc,
@@ -23,7 +23,7 @@
      class="w-full space-y-6">
 
     <!-- Hero Pencarian Event -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-7 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-7 shadow-sm">
         <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-16 left-20 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -55,7 +55,8 @@
                                 name="q"
                                 x-model="searchQuery"
                                 @input="handleSearchInput()"
-                                placeholder="Cari event atau posisi crew"
+                                placeholder="Cari event"
+                                data-responsive-placeholders='["Cari event, penyelenggara, atau posisi crew", "Cari event atau posisi crew", "Cari event"]'
                                 class="w-full pl-10 pr-10 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent"
                             >
                             <div class="absolute right-2 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
@@ -83,7 +84,7 @@
                     <div class="absolute -right-10 -bottom-10 w-40 h-40 rounded-full bg-indigo-50/90 blur-xl"></div>
                 </div>
 
-                <div class="relative z-10 px-5 py-4 border-b border-indigo-100/70 bg-gradient-to-r from-indigo-50/60 via-[#FAF9FF] to-amber-50/35 rounded-t-3xl">
+                <div class="relative z-10 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-indigo-100/70 bg-gradient-to-r from-indigo-50/60 via-[#FAF9FF] to-amber-50/35 rounded-t-3xl">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-9 h-9 rounded-xl bg-white border border-indigo-100 text-brand-600 flex items-center justify-center shrink-0 shadow-2xs">
@@ -111,10 +112,10 @@
                     </div>
                 </div>
 
-                <div class="relative z-10 p-5 space-y-5">
+                <div class="relative z-10 p-4 sm:p-5 space-y-5">
                     <div>
                         <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Kategori</p>
-                        <div class="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
+                        <div class="grid grid-cols-2 gap-2">
                             @foreach($categories as $cat)
                                 <button type="button"
                                         @click="selectCategory(@js($cat))"
@@ -221,8 +222,8 @@
                     </div>
 
                     <!-- Dropdown Urutan Hasil -->
-                    <div class="flex items-center gap-2 text-xs sm:text-sm">
-                        <span class="text-slate-500 font-medium">Urutkan:</span>
+                    <div class="flex items-center gap-2 text-xs sm:text-sm w-full sm:w-auto">
+                        <span class="text-slate-500 font-medium shrink-0">Urutkan:</span>
                         <div x-data="{
                                 open: false,
                                 options: {
@@ -235,7 +236,7 @@
                                     this.open = false;
                                 }
                             }"
-                            class="relative w-full sm:w-auto sm:min-w-[195px]"
+                            class="relative flex-1 sm:flex-initial sm:w-auto sm:min-w-[195px]"
                             @click.away="open = false">
                             <button type="button"
                                     @click="open = !open"
@@ -332,7 +333,7 @@
             <!-- Daftar Event Awal -->
             <div x-show="!clientDirty">
                 @if($paginatedEvents->count() > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                         @foreach($paginatedEvents as $event)
                             @php
                                 $slotLabel = $event['slot_label'] ?? null;
@@ -432,43 +433,13 @@
                         @endforeach
                     </div>
 
-                    @if($totalPages > 1)
-                        <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/85 rounded-2xl px-4 py-3 shadow-sm">
-                            <p class="text-xs sm:text-sm text-slate-500">
-                                Menampilkan <strong class="font-bold text-slate-700">{{ (($page - 1) * $perPage) + 1 }}–{{ min($page * $perPage, $totalEvents) }}</strong> dari <strong class="font-bold text-slate-700">{{ $totalEvents }}</strong> event
-                            </p>
-                            <div class="flex flex-wrap items-center gap-1.5">
-                                @if($page > 1)
-                                    <button type="button"
-                                            @click="goToPage({{ $page - 1 }})"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-indigo-50 hover:text-brand-600 border border-slate-200/80 rounded-xl transition cursor-pointer">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
-                                        </svg>
-                                        <span>Sebelumnya</span>
-                                    </button>
-                                @endif
-                                @for($i = 1; $i <= $totalPages; $i++)
-                                    <button type="button"
-                                            @click="goToPage({{ $i }})"
-                                            class="w-8 h-8 flex items-center justify-center text-xs rounded-xl border transition cursor-pointer
-                                            {{ $i === $page ? 'bg-brand-600 border-brand-600 text-white font-bold shadow-xs' : 'bg-white border-slate-200/80 text-slate-600 hover:bg-indigo-50 hover:text-brand-600 hover:border-indigo-200' }}">
-                                        {{ $i }}
-                                    </button>
-                                @endfor
-                                @if($page < $totalPages)
-                                    <button type="button"
-                                            @click="goToPage({{ $page + 1 }})"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-indigo-50 hover:text-brand-600 border border-slate-200/80 rounded-xl transition cursor-pointer">
-                                        <span>Selanjutnya</span>
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
-                                        </svg>
-                                    </button>
-                                @endif
-                            </div>
-                        </div>
-                    @endif
+                    <x-pagination
+                        mode="static"
+                        :total="$totalEvents"
+                        :page="$page"
+                        :per-page="$perPage"
+                        on-go-to-page="goToPage"
+                    />
                 @else
                     <div class="crew-reveal text-center py-14 px-6 bg-white rounded-2xl border border-dashed border-slate-200 shadow-sm">
                         <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-indigo-50 text-brand-600 flex items-center justify-center">
@@ -492,7 +463,7 @@
 
             <!-- Daftar Event Dinamis -->
             <div x-show="clientDirty" x-cloak>
-                <div x-show="totalFiltered > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div x-show="totalFiltered > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                     <template x-for="event in pagedEvents" :key="event.id">
                         <div class="crew-card-interactive bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm flex flex-col group">
                             <div class="relative h-36 w-full overflow-hidden bg-slate-100 shrink-0">
@@ -570,41 +541,13 @@
                 </div>
 
                 <!-- Paginasi -->
-                <div x-show="totalPages > 1"
-                     class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/85 rounded-2xl px-4 py-3 shadow-sm">
-                    <p class="text-xs sm:text-sm text-slate-500">
-                        Menampilkan <strong class="font-bold text-slate-700" x-text="rangeStart + '–' + rangeEnd"></strong> dari <strong class="font-bold text-slate-700" x-text="totalFiltered"></strong> event
-                    </p>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button"
-                                x-show="currentPage > 1"
-                                @click="goToPage(currentPage - 1)"
-                                class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-indigo-50 hover:text-brand-600 border border-slate-200/80 rounded-xl transition cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
-                            </svg>
-                            <span>Sebelumnya</span>
-                        </button>
-                        <template x-for="pageNum in totalPages" :key="pageNum">
-                            <button type="button"
-                                    @click="goToPage(pageNum)"
-                                    :class="pageNum === currentPage
-                                        ? 'bg-brand-600 border-brand-600 text-white font-bold shadow-xs'
-                                        : 'bg-white border-slate-200/80 text-slate-600 hover:bg-indigo-50 hover:text-brand-600 hover:border-indigo-200'"
-                                    class="w-8 h-8 flex items-center justify-center text-xs rounded-xl border transition cursor-pointer"
-                                    x-text="pageNum"></button>
-                        </template>
-                        <button type="button"
-                                x-show="currentPage < totalPages"
-                                @click="goToPage(currentPage + 1)"
-                                class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-indigo-50 hover:text-brand-600 border border-slate-200/80 rounded-xl transition cursor-pointer">
-                            <span>Selanjutnya</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+                <x-pagination
+                    mode="alpine"
+                    page-expr="currentPage"
+                    total-expr="totalFiltered"
+                    per-page-expr="perPage"
+                    on-go-to-page="goToPage"
+                />
 
                 <!-- Empty State Hasil Filter -->
                 <div x-show="totalFiltered === 0"

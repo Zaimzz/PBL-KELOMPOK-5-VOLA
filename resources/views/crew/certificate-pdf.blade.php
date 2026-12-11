@@ -35,10 +35,10 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 print:bg-white text-slate-800 p-4 sm:p-8 print:p-0 antialiased selection:bg-brand-200 selection:text-brand-900">
+<body class="bg-slate-100 print:bg-white text-slate-800 p-3 sm:p-8 print:p-0 antialiased selection:bg-brand-200 selection:text-brand-900">
 
     <!-- Bilah Aksi Cetak -->
-    <div class="max-w-5xl mx-auto mb-5 flex justify-between items-center print:hidden no-print">
+    <div class="max-w-5xl mx-auto mb-5 flex justify-between items-center gap-3 print:hidden no-print">
         <button type="button"
                 onclick="if (window.history.length > 1) { window.history.back(); } else { window.close(); }"
                 class="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-all shadow-xs flex items-center gap-2 cursor-pointer">
@@ -61,7 +61,7 @@
     <div class="max-w-5xl print:max-w-none print:w-[297mm] print:h-[210mm] mx-auto bg-white shadow-lg print:shadow-none">
         <div class="w-full h-full border-[6px] border-brand-600 p-2 sm:p-2.5 bg-white box-border flex flex-col">
             <!-- Bingkai Dalam -->
-            <div class="relative flex-1 border border-amber-400/85 px-6 py-6 sm:px-12 sm:py-8 overflow-hidden flex flex-col justify-between">
+            <div class="relative flex-1 border border-amber-400/85 px-4 py-5 sm:px-12 sm:py-8 overflow-hidden flex flex-col justify-between">
                 <!-- Hiasan Latar Sudut Halus -->
                 <div class="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-indigo-100/45 blur-2xl" aria-hidden="true"></div>
                 <div class="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-amber-100/45 blur-2xl" aria-hidden="true"></div>
@@ -110,7 +110,7 @@
                     <div class="w-24 h-1 mx-auto mt-2.5 rounded-full bg-gradient-to-r from-brand-600 via-indigo-500 to-amber-500"></div>
 
                     <p class="text-xs text-slate-500 uppercase tracking-widest mt-5">Diberikan Dengan Bangga Kepada</p>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-brand-700 mt-1.5 tracking-tight">
+                    <h2 class="text-xl sm:text-4xl font-extrabold text-brand-700 mt-1.5 tracking-tight break-words">
                         {{ $displayName }}
                     </h2>
                     <div class="max-w-md mx-auto border-b border-slate-300 mt-2"></div>
@@ -144,9 +144,9 @@
                 </div>
 
                 <!-- Tanda Tangan & Stempel Verifikasi -->
-                <div class="relative z-10 grid grid-cols-3 gap-4 items-center pt-3">
+                <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-5 sm:gap-4 items-center pt-3">
                     <div class="text-center px-2">
-                        <p class="text-[10px] text-slate-400 mb-7">Penyelenggara Resmi,</p>
+                        <p class="text-[10px] text-slate-400 mb-5 sm:mb-7 print:mb-7">Penyelenggara Resmi,</p>
                         <div class="border-t border-slate-300 pt-1.5">
                             <p class="text-xs font-bold text-slate-900 truncate">{{ $event['organizer'] }}</p>
                             <p class="text-[10px] text-slate-500">Event Organizer</p>

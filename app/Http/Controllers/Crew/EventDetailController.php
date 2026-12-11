@@ -271,16 +271,16 @@ class EventDetailController extends Controller
     private function resolveBackNavigation(Request $request): array
     {
         $allowedSources = ['dashboard', 'search', 'applications', 'my-events', 'history'];
-        $source = strtolower(trim((string) $request->query('from', '')));
+        $source = strtolower(trim((string) ($request->query('from', '') ?: $request->query('menu', ''))));
 
         if (! in_array($source, $allowedSources, true)) {
-            $previousPath = parse_url(url()->previous(), PHP_URL_PATH);
+            $previousPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
 
-            $source = match ($previousPath) {
-                '/dashboard' => 'dashboard',
-                '/lamaran-saya' => 'applications',
-                '/event-saya' => 'my-events',
-                '/riwayat' => 'history',
+            $source = match (true) {
+                $previousPath === 'dashboard' => 'dashboard',
+                str_starts_with($previousPath, 'lamaran-saya') => 'applications',
+                str_starts_with($previousPath, 'event-saya') => 'my-events',
+                str_starts_with($previousPath, 'riwayat') => 'history',
                 default => 'search',
             };
         }

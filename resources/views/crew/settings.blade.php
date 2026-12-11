@@ -1,4 +1,4 @@
-<x-layouts.crew title="Pengaturan Akun - VOLA">
+<x-layouts.crew title="Pengaturan Akun">
 @php
     $initialModal = $errors->has('email')
         ? 'email'
@@ -22,7 +22,7 @@
      @keydown.escape.window="closeModal()">
 
     <!-- Hero Pengaturan Akun -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-8 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-8 shadow-sm">
         <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -45,8 +45,8 @@
 
             <!-- Status Keamanan & Tombol Profil -->
             <div class="mt-5 pt-4 border-t border-indigo-100/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <div class="max-w-full inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/90 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs whitespace-normal sm:whitespace-nowrap">
                         <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 {{ $isEmailVerified ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600' }}">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
@@ -55,7 +55,7 @@
                         <span>{{ $isEmailVerified ? 'Email Terverifikasi' : 'Email Belum Verifikasi' }}</span>
                     </div>
 
-                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs">
+                    <div class="max-w-full inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/90 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs whitespace-normal sm:whitespace-nowrap">
                         <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 {{ $hasPhone ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600' }}">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>

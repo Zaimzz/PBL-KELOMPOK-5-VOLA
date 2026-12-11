@@ -1,4 +1,4 @@
-<x-layouts.crew title="Edit Profil - VOLA">
+<x-layouts.crew title="Edit Profil">
 @php
     $skillsList = is_array($profile?->skills) ? $profile->skills : [];
     $displayWords = array_values(array_filter(explode(' ', trim(old('name', $user->name ?? 'Crew')))));
@@ -65,7 +65,7 @@
     </div>
 
     <!-- Hero Edit Profil -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-7 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-7 shadow-sm">
         <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-16 left-20 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -100,6 +100,10 @@
         <form action="{{ route('crew.profile.update') }}"
               method="POST"
               enctype="multipart/form-data"
+              data-confirm-tone="indigo"
+              data-confirm-title="Simpan Perubahan Profil?"
+              data-confirm-message="Perubahan informasi diri dan foto profil kamu akan langsung diperbarui."
+              data-confirm-label="Ya, Simpan Perubahan"
               class="crew-reveal lg:col-span-7 bg-white border border-slate-200/85 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
             @csrf
             @method('PUT')
@@ -107,8 +111,8 @@
             <!-- Foto Profil -->
             <div class="pb-5 border-b border-slate-100">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Foto Profil</label>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                    <div class="w-20 h-20 rounded-2xl overflow-hidden bg-indigo-50 border-2 border-indigo-100 shadow-2xs shrink-0 flex items-center justify-center">
+                <div class="flex flex-row items-start sm:items-center gap-3.5 sm:gap-4">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-indigo-50 border-2 border-indigo-100 shadow-2xs shrink-0 flex items-center justify-center">
                         <img x-show="photoPreview" :src="photoPreview" alt="Preview Foto" class="w-full h-full object-cover" x-cloak style="display: none;">
                         <div x-show="!photoPreview" class="w-full h-full flex items-center justify-center">
                             @if($profile?->photo_url)
@@ -243,7 +247,8 @@
                             <input type="text"
                                    x-model="citySearch"
                                    @click.stop
-                                   placeholder="Cari nama kota..."
+                                   placeholder="Cari kota"
+                                   data-responsive-placeholders='["Cari nama kota", "Cari kota"]'
                                    class="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
                         </div>
 

@@ -1,4 +1,4 @@
-<x-layouts.crew title="Riwayat Pengalaman - VOLA">
+<x-layouts.crew title="Riwayat Pengalaman">
 @php
     $categoryTabs = [
         'all' => 'Semua',
@@ -29,7 +29,7 @@
      })">
 
     <!-- Hero Riwayat Volunteer -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-8 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-8 shadow-sm">
         <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -70,7 +70,8 @@
                                 </svg>
                                 <input type="text"
                                        x-model="searchQuery"
-                                       placeholder="Cari nama event, penyelenggara, posisi, atau lokasi"
+                                       placeholder="Cari riwayat"
+                                       data-responsive-placeholders='["Cari nama event, penyelenggara, posisi, atau lokasi", "Cari event, posisi, atau lokasi", "Cari event atau posisi riwayat", "Cari riwayat event"]'
                                        class="w-full pl-9 pr-9 py-1 rounded-lg border-0 focus:ring-0 outline-none text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                                 <div class="absolute right-1.5 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
                                     <button type="button"
@@ -112,50 +113,50 @@
 
     @if(($counts['all'] ?? 0) > 0)
         <!-- Filter Kategori Riwayat -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
-                @foreach($categoryTabs as $key => $label)
-                    <button type="button"
-                            @click="selectCategory(@js($key))"
-                            :class="activeCategory === @js($key)
-                                ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                                : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                            class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                        <span>{{ $label }}</span>
-                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                              :class="activeCategory === @js($key) ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $counts[$key] ?? 0 }}</span>
-                    </button>
-                @endforeach
-
-                <!-- Tombol Reset Filter -->
+        <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto [&::-webkit-scrollbar]:hidden py-0.5"
+             style="scrollbar-width: none;">
+            @foreach($categoryTabs as $key => $label)
+                @php
+                    $tabCount = (int) ($counts[$key] ?? 0);
+                @endphp
                 <button type="button"
-                        x-show="hasActiveFilter"
-                        x-cloak
-                        @click="resetFilters()"
-                        class="group inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                    <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    <span>Reset</span>
+                        @click="selectCategory(@js($key))"
+                        :class="activeCategory === @js($key)
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
+                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
+                        class="px-3 py-1.5 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+                    <span>{{ $label }}</span>
+                    @if($tabCount > 0 || $key === 'all')
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                              :class="activeCategory === @js($key) ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $tabCount }}</span>
+                    @endif
                 </button>
-            </div>
+            @endforeach
 
-            <p class="text-xs text-slate-500 shrink-0">
-                Menampilkan <strong class="font-bold text-slate-800" x-text="totalFiltered">{{ $paginatedHistories->total() }}</strong> riwayat
-            </p>
+            <!-- Tombol Reset Filter -->
+            <button type="button"
+                    x-show="hasActiveFilter"
+                    x-cloak
+                    @click="resetFilters()"
+                    class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>Reset</span>
+            </button>
         </div>
 
         <!-- Daftar Riwayat (Render Awal Server) -->
         <div x-show="!clientDirty">
             @if($paginatedHistories->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     @foreach($paginatedHistories as $history)
                         @php
                             $isAccepted = $history['status'] === 'accepted';
                             $eoId = $history['organizer_user_id'] ?? null;
                         @endphp
-                        <div class="crew-reveal crew-card-interactive relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="crew-reveal crew-card-interactive relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
                             <span class="pointer-events-none absolute inset-x-0 top-0 h-1 {{ $isAccepted ? 'bg-emerald-500' : 'bg-rose-400' }}" aria-hidden="true"></span>
                             <div class="space-y-3">
                                 <!-- Status & Kategori -->
@@ -220,7 +221,7 @@
                                 @if($isAccepted)
                                     <a href="{{ $history['certificate_url'] }}"
                                        target="_blank"
-                                       class="lp-btn-shimmer flex-1 justify-center px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl hover:-translate-y-0.5 transition-all shadow-xs inline-flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                       class="lp-btn-shimmer flex-1 min-w-0 justify-center px-3 sm:px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl hover:-translate-y-0.5 transition-all shadow-xs inline-flex items-center gap-1.5 text-center leading-snug active:scale-95">
                                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                         </svg>
@@ -230,7 +231,7 @@
 
                                 @if(!empty($history['detail_url']))
                                     <a href="{{ $history['detail_url'] }}"
-                                       class="group/btn {{ $isAccepted ? 'shrink-0' : 'flex-1 justify-center' }} px-3.5 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs font-bold rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                       class="group/btn {{ $isAccepted ? 'shrink-0' : 'flex-1 justify-center' }} px-3.5 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs font-bold rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 text-center leading-snug active:scale-95">
                                         <span>Lihat Detail Event</span>
                                         <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
@@ -261,38 +262,13 @@
                     @endforeach
                 </div>
 
-                @if($totalPages > 1)
-                    <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/85 rounded-2xl px-4 py-3 shadow-sm">
-                        <p class="text-xs sm:text-sm text-slate-500">
-                            Halaman <strong class="text-slate-900">{{ $currentPage }}</strong> dari <strong class="text-slate-900">{{ $totalPages }}</strong>
-                        </p>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            @if($currentPage > 1)
-                                <button type="button"
-                                        @click="goToPage({{ $currentPage - 1 }})"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition cursor-pointer">
-                                    &larr; Sebelumnya
-                                </button>
-                            @endif
-
-                            @for($i = 1; $i <= $totalPages; $i++)
-                                <button type="button"
-                                        @click="goToPage({{ $i }})"
-                                        class="inline-flex items-center justify-center min-w-[2.1rem] h-8 px-2.5 text-xs font-bold rounded-xl transition cursor-pointer {{ $i === $currentPage ? 'text-white bg-brand-600 shadow-xs' : 'text-slate-700 bg-white border border-slate-200 hover:bg-indigo-50 hover:text-brand-600' }}">
-                                    {{ $i }}
-                                </button>
-                            @endfor
-
-                            @if($currentPage < $totalPages)
-                                <button type="button"
-                                        @click="goToPage({{ $currentPage + 1 }})"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition cursor-pointer">
-                                    Selanjutnya &rarr;
-                                </button>
-                            @endif
-                        </div>
-                    </div>
-                @endif
+                <x-pagination
+                    mode="static"
+                    :total="$paginatedHistories->total()"
+                    :page="$currentPage"
+                    :per-page="$perPage"
+                    on-go-to-page="goToPage"
+                />
             @else
                 <div class="bg-white border border-dashed border-slate-200 rounded-2xl p-10 text-center shadow-sm">
                     <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-indigo-50 text-brand-600 flex items-center justify-center">
@@ -313,9 +289,9 @@
 
         <!-- Daftar Riwayat (Filter Sisi Klien) -->
         <div x-show="clientDirty" x-cloak>
-            <div x-show="totalFiltered > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div x-show="totalFiltered > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                 <template x-for="history in pagedHistories" :key="history.id">
-                    <div class="crew-card-interactive relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div class="crew-card-interactive relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4">
                         <span class="pointer-events-none absolute inset-x-0 top-0 h-1"
                               :class="history.status === 'accepted' ? 'bg-emerald-500' : 'bg-rose-400'"
                               aria-hidden="true"></span>
@@ -370,7 +346,7 @@
                             <template x-if="history.status === 'accepted' && history.certificate_url">
                                 <a :href="history.certificate_url"
                                    target="_blank"
-                                   class="lp-btn-shimmer flex-1 justify-center px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl hover:-translate-y-0.5 transition-all shadow-xs inline-flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                   class="lp-btn-shimmer flex-1 min-w-0 justify-center px-3 sm:px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl hover:-translate-y-0.5 transition-all shadow-xs inline-flex items-center gap-1.5 text-center leading-snug active:scale-95">
                                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                     </svg>
@@ -380,8 +356,8 @@
 
                             <template x-if="history.detail_url">
                                 <a :href="history.detail_url"
-                                   :class="history.status === 'accepted' ? 'shrink-0' : 'flex-1 justify-center'"
-                                   class="group/btn px-3.5 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs font-bold rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                                   :class="history.status === 'accepted' ? 'shrink-0' : 'flex-1 min-w-0 justify-center'"
+                                   class="group/btn px-3.5 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs font-bold rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 text-center leading-snug active:scale-95">
                                     <span>Lihat Detail Event</span>
                                     <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
@@ -413,37 +389,13 @@
             </div>
 
             <!-- Paginasi -->
-            <div x-show="totalFiltered > 0 && clientTotalPages > 1"
-                 class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/85 rounded-2xl px-4 py-3 shadow-sm">
-                <p class="text-xs sm:text-sm text-slate-500">
-                    Halaman <strong class="text-slate-900" x-text="page"></strong> dari <strong class="text-slate-900" x-text="clientTotalPages"></strong>
-                </p>
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <button type="button"
-                            x-show="page > 1"
-                            @click="goToPage(page - 1)"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition cursor-pointer">
-                        &larr; Sebelumnya
-                    </button>
-
-                    <template x-for="pageNum in pageNumbers" :key="pageNum">
-                        <button type="button"
-                                @click="goToPage(pageNum)"
-                                :class="pageNum === page
-                                    ? 'text-white bg-brand-600 shadow-xs border-brand-600'
-                                    : 'text-slate-700 bg-white border-slate-200 hover:bg-indigo-50 hover:text-brand-600'"
-                                class="inline-flex items-center justify-center min-w-[2.1rem] h-8 px-2.5 text-xs font-bold border rounded-xl transition cursor-pointer"
-                                x-text="pageNum"></button>
-                    </template>
-
-                    <button type="button"
-                            x-show="page < clientTotalPages"
-                            @click="goToPage(page + 1)"
-                            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:text-brand-600 transition cursor-pointer">
-                        Selanjutnya &rarr;
-                    </button>
-                </div>
-            </div>
+            <x-pagination
+                mode="alpine"
+                page-expr="page"
+                total-expr="totalFiltered"
+                per-page-expr="perPage"
+                on-go-to-page="goToPage"
+            />
 
             <!-- Empty State Hasil Filter -->
             <div x-show="totalFiltered === 0" class="bg-white border border-dashed border-slate-200 rounded-2xl p-10 text-center shadow-sm">
@@ -542,7 +494,7 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             @keydown.escape.window="if(!showErrorModal) closeReportModal()"
+             @keydown.escape.window="if(!showErrorModal && !window.crewConfirmModalOpen) closeReportModal()"
              class="fixed inset-0 z-[60] overflow-y-auto overscroll-y-contain"
              style="z-index: 60; display: none;">
 
@@ -778,17 +730,17 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             @keydown.escape.window="closeReportDetailModal()"
+             @keydown.escape.window="if (!window.adminLightboxOpen) closeReportDetailModal()"
              class="fixed inset-0 z-[60] overflow-y-auto overscroll-y-contain"
              style="z-index: 60; display: none;">
 
             <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60]"
                  style="z-index: 60;"
-                 @click="closeReportDetailModal()"></div>
+                 @click="if (!window.adminLightboxOpen) closeReportDetailModal()"></div>
 
             <div class="fixed inset-0 z-[60] lg:pl-64 flex items-center justify-center p-6 sm:p-8 cursor-pointer"
                  style="z-index: 60;"
-                 @click.self="closeReportDetailModal()">
+                 @click.self="if (!window.adminLightboxOpen) closeReportDetailModal()">
 
                 <div @click.stop
                      x-show="showReportDetailModal"
@@ -834,15 +786,15 @@
                                         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Bukti Pendukung</span>
                                             <template x-if="activeDetailReport.evidence_url">
-                                                <a :href="activeDetailReport.evidence_url"
-                                                   target="_blank"
-                                                   rel="noopener noreferrer"
-                                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 text-brand-700 border border-indigo-200/80 rounded-lg text-xs font-semibold transition-colors shadow-2xs">
+                                                <button type="button"
+                                                        @click="window.openAdminLightbox(activeDetailReport.evidence_url, 'Bukti Laporan #' + activeDetailReport.ticket_number, 'Alasan: ' + (activeDetailReport.reason || ''), activeDetailReport.evidence_url.split('?')[0].split('#')[0].toLowerCase().endsWith('.pdf') ? 'pdf' : 'image')"
+                                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 text-brand-700 border border-indigo-200/80 rounded-lg text-xs font-semibold transition-colors shadow-2xs cursor-pointer">
                                                     <span>Lihat Lampiran Bukti</span>
                                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                                     </svg>
-                                                </a>
+                                                </button>
                                             </template>
                                             <template x-if="!activeDetailReport.evidence_url">
                                                 <p class="text-xs text-slate-500">Tidak ada bukti pendukung dilampirkan.</p>
@@ -1126,6 +1078,22 @@ function crewHistoryCatalog(config) {
 
             if (hasValidationError) return;
 
+            if (typeof window.openCrewConfirmModal === 'function') {
+                window.openCrewConfirmModal({
+                    tone: 'rose',
+                    title: 'Kirim Laporan ke Admin?',
+                    message: 'Laporan terhadap ' + (this.reportTarget.organizerName || 'penyelenggara') + ' akan dikirim ke tim Admin VOLA untuk ditinjau.',
+                    warning: 'Pastikan alasan, kronologi, dan bukti yang kamu lampirkan sudah sesuai.',
+                    confirmLabel: 'Ya, Kirim Laporan',
+                    onConfirm: () => this.executeReportSubmit(),
+                });
+                return;
+            }
+
+            this.executeReportSubmit();
+        },
+
+        executeReportSubmit() {
             this.isSubmittingReport = true;
             const formData = new FormData();
             if (this.reportTarget.eventId) formData.append('event_id', this.reportTarget.eventId);
