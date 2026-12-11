@@ -25,10 +25,10 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 print:bg-white text-slate-800 p-4 sm:p-10 print:p-0 antialiased selection:bg-brand-200 selection:text-brand-900">
+<body class="bg-slate-100 print:bg-white text-slate-800 p-3 sm:p-8 lg:p-10 print:p-0 antialiased selection:bg-brand-200 selection:text-brand-900">
 
     <!-- Bilah Aksi Cetak -->
-    <div class="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden no-print">
+    <div class="max-w-4xl mx-auto mb-5 sm:mb-6 flex justify-between items-center gap-3 print:hidden no-print">
         <button type="button"
                 onclick="if (window.history.length > 1) { window.history.back(); } else { window.close(); }"
                 class="px-4 py-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-all shadow-xs flex items-center gap-2 cursor-pointer">
@@ -48,9 +48,9 @@
     </div>
 
     <!-- Kontainer Dokumen A4 -->
-    <div class="max-w-4xl mx-auto bg-white rounded-xl print:rounded-none border border-slate-200 print:border-none p-8 print:p-0 shadow-sm print:shadow-none print:max-w-full relative overflow-hidden">
+    <div class="max-w-4xl mx-auto bg-white rounded-xl print:rounded-none border border-slate-200 print:border-none p-4 sm:p-8 print:p-0 shadow-sm print:shadow-none print:max-w-full relative overflow-hidden">
         <!-- Aksen Garis Atas Resmi -->
-        <div class="h-1.5 -mx-8 -mt-8 mb-6 print:mx-0 print:mt-0 bg-gradient-to-r from-brand-600 via-indigo-500 to-emerald-500"></div>
+        <div class="h-1.5 -mx-4 -mt-4 mb-5 sm:-mx-8 sm:-mt-8 sm:mb-6 print:mx-0 print:mt-0 bg-gradient-to-r from-brand-600 via-indigo-500 to-emerald-500"></div>
 
         <!-- Kop Surat Dokumen -->
         <div class="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-5 mb-6">
@@ -82,11 +82,52 @@
 
         <!-- Rincian Penugasan -->
         <div class="border border-slate-200 rounded-lg print:rounded-none overflow-hidden mb-6">
-            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+            <div class="bg-slate-50 px-3.5 sm:px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-700">Rincian Penugasan Volunteer</span>
                 <span class="text-[11px] font-mono font-bold text-brand-700">{{ $application['crew_id'] }}</span>
             </div>
-            <table class="w-full text-left border-collapse text-xs">
+
+            <!-- Tata Letak Ringkas Mobile -->
+            <dl class="sm:hidden print:hidden divide-y divide-slate-100 text-xs">
+                <div class="px-3.5 py-2.5">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nama Volunteer</dt>
+                    <dd class="font-bold text-slate-900 mt-0.5">{{ $displayName }}</dd>
+                </div>
+                <div class="px-3.5 py-2.5">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Nama Event</dt>
+                    <dd class="font-bold text-slate-900 mt-0.5">{{ $application['event_title'] }}</dd>
+                </div>
+                <div class="px-3.5 py-2.5">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Penyelenggara</dt>
+                    <dd class="font-semibold text-brand-700 mt-0.5">{{ $application['event_organizer'] }}</dd>
+                </div>
+                <div class="px-3.5 py-2.5 grid grid-cols-2 gap-3">
+                    <div>
+                        <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Posisi / Divisi</dt>
+                        <dd class="font-bold text-slate-900 mt-0.5">{{ $application['position'] }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kategori Event</dt>
+                        <dd class="text-slate-700 mt-0.5">{{ $application['event_category'] }}</dd>
+                    </div>
+                </div>
+                <div class="px-3.5 py-2.5 grid grid-cols-2 gap-3">
+                    <div>
+                        <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Jadwal Pelaksanaan</dt>
+                        <dd class="text-slate-700 mt-0.5">{{ $application['event_date'] }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tanggal Melamar</dt>
+                        <dd class="text-slate-700 mt-0.5">{{ $application['applied_at'] }}</dd>
+                    </div>
+                </div>
+                <div class="px-3.5 py-2.5">
+                    <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Lokasi Penugasan</dt>
+                    <dd class="text-slate-700 mt-0.5">{{ $application['location'] }}</dd>
+                </div>
+            </dl>
+
+            <table class="hidden sm:table print:table w-full text-left border-collapse text-xs">
                 <tbody class="divide-y divide-slate-100 print:divide-slate-200">
                     <tr>
                         <th class="py-2.5 px-4 w-44 font-semibold text-slate-500 bg-slate-50/50">Nama Volunteer</th>
@@ -136,16 +177,16 @@
         </div>
 
         <!-- Pengesahan Dokumen -->
-        <div class="grid grid-cols-2 gap-8 items-end mb-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 sm:gap-8 items-end mb-2">
             <div class="text-center">
-                <p class="text-[11px] text-slate-500 mb-12">Mengetahui, Penyelenggara Acara</p>
+                <p class="text-[11px] text-slate-500 mb-8 sm:mb-12 print:mb-12">Mengetahui, Penyelenggara Acara</p>
                 <div class="border-t border-slate-300 pt-2 mx-4">
                     <p class="text-xs font-bold text-slate-900">{{ $application['event_organizer'] }}</p>
                     <p class="text-[10px] text-slate-500">Event Organizer</p>
                 </div>
             </div>
             <div class="text-center">
-                <p class="text-[11px] text-slate-500 mb-12">Diterbitkan secara digital pada {{ $issuedAt }} WIB</p>
+                <p class="text-[11px] text-slate-500 mb-8 sm:mb-12 print:mb-12">Diterbitkan secara digital pada {{ $issuedAt }} WIB</p>
                 <div class="border-t border-slate-300 pt-2 mx-4">
                     <p class="text-xs font-bold text-brand-700">VOLA Platform</p>
                     <p class="text-[10px] text-slate-500">Sistem Verifikasi Otomatis</p>

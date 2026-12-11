@@ -203,7 +203,7 @@
                 this.title = data.title || 'Pratinjau Berkas';
                 this.caption = data.caption || '';
                 
-                const lowerSrc = this.src.toLowerCase();
+                const lowerSrc = this.src.split('?')[0].split('#')[0].toLowerCase();
                 if (data.type) {
                     this.type = data.type;
                 } else if (lowerSrc.endsWith('.pdf')) {

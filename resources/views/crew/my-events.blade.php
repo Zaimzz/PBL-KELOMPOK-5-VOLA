@@ -1,4 +1,4 @@
-<x-layouts.crew title="Event Saya - VOLA">
+<x-layouts.crew title="Event Saya">
 @php
     $searchableEvents = $events->map(fn (array $event): array => [
         'id' => $event['application_id'],
@@ -36,7 +36,7 @@
      }">
 
     <!-- Hero Event Saya -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-7 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-7 shadow-sm">
         <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-16 left-20 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -67,7 +67,8 @@
                             </svg>
                             <input type="text"
                                    x-model="searchQuery"
-                                   placeholder="Cari nama event, penyelenggara, posisi, lokasi, atau ID Crew"
+                                   placeholder="Cari event saya"
+                                   data-responsive-placeholders='["Cari nama event, penyelenggara, posisi, lokasi, atau ID Crew", "Cari event, posisi, atau ID Crew", "Cari event atau ID Crew", "Cari event saya"]'
                                    class="w-full pl-10 pr-10 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                             <div class="absolute right-2 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
                                 <button type="button"
@@ -87,74 +88,49 @@
     </section>
 
     @if ($events->isNotEmpty())
+        @php
+            $myEventFilterTabs = [
+                'all' => ['label' => 'Semua', 'count' => $counts['all']],
+                'upcoming' => ['label' => 'Akan Datang', 'count' => $counts['upcoming']],
+                'ongoing' => ['label' => 'Sedang Berlangsung', 'count' => $counts['ongoing']],
+                'completed' => ['label' => 'Selesai', 'count' => $counts['completed']],
+            ];
+        @endphp
+
         <!-- Filter Status Event -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto [&::-webkit-scrollbar]:hidden py-0.5"
+             style="scrollbar-width: none;">
+            @foreach ($myEventFilterTabs as $tabKey => $tab)
                 <button type="button"
-                        @click="activeTab = 'all'"
-                        :class="activeTab === 'all'
+                        @click="activeTab = @js($tabKey)"
+                        :class="activeTab === @js($tabKey)
                             ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
                             : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Semua</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $counts['all'] }}</span>
+                        class="px-3 py-1.5 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+                    <span>{{ $tab['label'] }}</span>
+                    @if ($tab['count'] > 0 || $tabKey === 'all')
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                              :class="activeTab === @js($tabKey) ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $tab['count'] }}</span>
+                    @endif
                 </button>
+            @endforeach
 
-                <button type="button"
-                        @click="activeTab = 'upcoming'"
-                        :class="activeTab === 'upcoming'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Akan Datang</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'upcoming' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $counts['upcoming'] }}</span>
-                </button>
-
-                <button type="button"
-                        @click="activeTab = 'ongoing'"
-                        :class="activeTab === 'ongoing'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Sedang Berlangsung</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'ongoing' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $counts['ongoing'] }}</span>
-                </button>
-
-                <button type="button"
-                        @click="activeTab = 'completed'"
-                        :class="activeTab === 'completed'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Selesai</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'completed' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $counts['completed'] }}</span>
-                </button>
-
-                <!-- Tombol Reset Filter -->
-                <button type="button"
-                        x-show="activeTab !== 'all' || searchQuery.trim() !== ''"
-                        x-cloak
-                        @click="resetFilters()"
-                        class="group inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                    <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    <span>Reset</span>
-                </button>
-            </div>
-
-            <p class="text-xs text-slate-500 shrink-0">
-                Menampilkan <strong class="font-bold text-slate-800" x-text="visibleCount">{{ $counts['all'] }}</strong> event
-            </p>
+            <!-- Tombol Reset Filter -->
+            <button type="button"
+                    x-show="activeTab !== 'all' || searchQuery.trim() !== ''"
+                    x-cloak
+                    @click="resetFilters()"
+                    class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>Reset</span>
+            </button>
         </div>
 
         <!-- Daftar Kartu Event -->
-        <div x-show="visibleCount > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div x-show="visibleCount > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             @foreach ($events as $event)
                 @php
                     $eventSearchText = mb_strtolower(trim(implode(' ', [
@@ -196,7 +172,7 @@
                              @else
                                  loading="lazy"
                              @endif
-                             onerror="this.onerror=null; this.src='{{ asset('images/event-placeholder.svg') }}';"
+                             onerror="this.onerror=null; this.removeAttribute('srcset'); this.src='{{ asset('images/event-placeholder.svg') }}';"
                              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
 
                         <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent"></div>
@@ -258,9 +234,9 @@
                         </div>
 
                         <!-- Footer Aksi -->
-                        <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
                             <a href="{{ $event['url'] }}"
-                               class="group/btn flex-1 py-2 px-3 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] text-xs font-bold rounded-xl hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white transition-all duration-200 inline-flex items-center justify-center gap-1.5 active:scale-95">
+                               class="group/btn flex-1 min-w-0 py-2 px-3 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] text-xs font-bold rounded-xl hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white transition-all duration-200 inline-flex items-center justify-center gap-1.5 text-center leading-snug active:scale-95">
                                 <span>Lihat Detail Event</span>
                                 <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>

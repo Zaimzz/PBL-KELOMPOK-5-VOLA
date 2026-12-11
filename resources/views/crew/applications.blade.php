@@ -1,4 +1,4 @@
-<x-layouts.crew title="Lamaran Saya - VOLA">
+<x-layouts.crew title="Lamaran Saya">
 @php
     $appTotalCount = count($applications);
     $appPendingCount = count(array_filter($applications, fn ($a) => $a['status'] === 'pending'));
@@ -46,7 +46,7 @@
      }">
 
     <!-- Hero Lamaran Saya -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-7 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-7 shadow-sm">
         <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-16 left-20 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -77,7 +77,8 @@
                             </svg>
                             <input type="text"
                                    x-model.debounce.150ms="searchQuery"
-                                   placeholder="Cari nama event, penyelenggara, posisi, atau lokasi"
+                                   placeholder="Cari lamaran"
+                                   data-responsive-placeholders='["Cari nama event, penyelenggara, posisi, atau lokasi", "Cari event, posisi, atau lokasi", "Cari event atau posisi lamaran", "Cari lamaran event"]'
                                    class="w-full pl-10 pr-10 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                             <div class="absolute right-2 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
                                 <button type="button"
@@ -111,86 +112,51 @@
     @endif
 
     @if($appTotalCount > 0)
+        @php
+            $statusFilterTabs = [
+                'all' => ['label' => 'Semua', 'count' => $appTotalCount],
+                'pending' => ['label' => 'Menunggu Seleksi', 'count' => $appPendingCount],
+                'accepted' => ['label' => 'Diterima', 'count' => $appAcceptedCount],
+                'rejected' => ['label' => 'Ditolak', 'count' => $appRejectedCount],
+                'withdrawn' => ['label' => 'Dibatalkan', 'count' => $appWithdrawnCount],
+            ];
+        @endphp
+
         <!-- Filter Status Lamaran -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto [&::-webkit-scrollbar]:hidden py-0.5"
+             style="scrollbar-width: none;">
+            @foreach($statusFilterTabs as $tabKey => $tab)
                 <button type="button"
-                        @click="activeTab = 'all'"
-                        :class="activeTab === 'all'
+                        @click="activeTab = @js($tabKey)"
+                        :class="activeTab === @js($tabKey)
                             ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
                             : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Semua</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $appTotalCount }}</span>
+                        class="px-3 py-1.5 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer">
+                    <span>{{ $tab['label'] }}</span>
+                    @if($tab['count'] > 0 || $tabKey === 'all')
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                              :class="activeTab === @js($tabKey) ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $tab['count'] }}</span>
+                    @endif
                 </button>
+            @endforeach
 
-                <button type="button"
-                        @click="activeTab = 'pending'"
-                        :class="activeTab === 'pending'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Menunggu Seleksi</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'pending' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $appPendingCount }}</span>
-                </button>
-
-                <button type="button"
-                        @click="activeTab = 'accepted'"
-                        :class="activeTab === 'accepted'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Diterima</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'accepted' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $appAcceptedCount }}</span>
-                </button>
-
-                <button type="button"
-                        @click="activeTab = 'rejected'"
-                        :class="activeTab === 'rejected'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Ditolak</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'rejected' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $appRejectedCount }}</span>
-                </button>
-
-                <button type="button"
-                        @click="activeTab = 'withdrawn'"
-                        :class="activeTab === 'withdrawn'
-                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
-                            : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer inline-flex items-center gap-1.5">
-                    <span>Dibatalkan</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="activeTab === 'withdrawn' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'">{{ $appWithdrawnCount }}</span>
-                </button>
-
-                <!-- Tombol Reset Filter -->
-                <button type="button"
-                        x-show="activeTab !== 'all' || searchQuery.trim() !== ''"
-                        x-cloak
-                        @click="resetFilters()"
-                        class="group inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                    <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                         :class="{ 'animate-spin text-brand-600': resetting }"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                    <span>Reset</span>
-                </button>
-            </div>
-
-            <p class="text-xs text-slate-500 shrink-0">
-                Menampilkan <strong class="font-bold text-slate-800" x-text="visibleCount">{{ $appTotalCount }}</strong> lamaran
-            </p>
+            <!-- Tombol Reset Filter -->
+            <button type="button"
+                    x-show="activeTab !== 'all' || searchQuery.trim() !== ''"
+                    x-cloak
+                    @click="resetFilters()"
+                    class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                     :class="{ 'animate-spin text-brand-600': resetting }"
+                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span>Reset</span>
+            </button>
         </div>
 
         <!-- Daftar Lamaran -->
-        <div x-show="visibleCount > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div x-show="visibleCount > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach($applications as $application)
                 @php
                     $status = $application['status'];
@@ -222,7 +188,7 @@
                     };
                 @endphp
 
-                <div class="crew-reveal crew-card-interactive relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4"
+                <div class="crew-reveal crew-card-interactive relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-4"
                      x-show="matchesItem(@js($status), @js($itemSearchText))"
                      x-transition:enter="transition ease-out duration-200"
                      x-transition:enter-start="opacity-0 scale-95"
@@ -310,11 +276,11 @@
                     </div>
 
                     <!-- Footer Aksi -->
-                    <div class="pt-3 border-t border-slate-100 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div class="pt-3 border-t border-slate-100 flex flex-col xl:flex-row xl:flex-wrap items-stretch xl:items-center gap-2">
                         @if($status === 'accepted')
                             <a href="{{ route('applications.download-acceptance', $application['id']) }}"
                                target="_blank"
-                               class="lp-btn-shimmer flex-1 justify-center px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl hover:-translate-y-0.5 transition-all shadow-xs inline-flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                               class="lp-btn-shimmer w-full xl:w-auto xl:flex-1 justify-center px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl hover:-translate-y-0.5 transition-all shadow-xs inline-flex items-center gap-1.5 text-center leading-snug active:scale-95">
                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                 </svg>
@@ -324,9 +290,9 @@
 
                         @if(!empty($application['event_id']))
                             <a href="{{ route('events.detail', ['event' => $application['event_id'], 'from' => 'applications']) }}"
-                               class="group/btn {{ $status === 'accepted' ? 'shrink-0' : 'w-full justify-center' }} px-3.5 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs font-bold rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 whitespace-nowrap active:scale-95">
+                               class="group/btn {{ $status === 'accepted' ? 'w-full xl:w-auto xl:flex-initial justify-center' : 'w-full justify-center' }} px-3.5 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs font-bold rounded-xl transition-all duration-200 inline-flex items-center gap-1.5 text-center leading-snug active:scale-95">
                                 <span>Lihat Detail Event</span>
-                                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
                                 </svg>
                             </a>

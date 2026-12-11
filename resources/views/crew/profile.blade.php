@@ -1,4 +1,4 @@
-<x-layouts.crew title="Profil Saya - VOLA">
+<x-layouts.crew title="Profil Saya">
 @php
     $skillsList = is_array($profile?->skills) ? $profile->skills : [];
     $availableSkills = $availableSkills ?? [
@@ -40,8 +40,6 @@
         showModal: false,
         modalMessage: '',
         modalType: 'success',
-        showConfirmModal: false,
-        confirmTarget: null,
         isDeletingDoc: false,
         showSkillsModal: {{ $errors->hasAny(['skills', 'skills.*', 'custom_skill']) ? 'true' : 'false' }},
 
@@ -105,20 +103,33 @@
         },
 
         confirmDelete(type) {
-            this.confirmTarget = type;
-            this.showConfirmModal = true;
-        },
+            const docLabel = type === 'cv_path' ? 'CV / Resume' : 'Portofolio';
+            if (typeof window.openCrewConfirmModal === 'function') {
+                window.openCrewConfirmModal({
+                    tone: 'rose',
+                    title: 'Hapus Dokumen ' + docLabel + '?',
+                    message: 'Berkas ' + docLabel + ' yang dihapus tidak dapat dikembalikan.',
+                    warning: 'Kamu tetap bisa mengunggah berkas baru kapan saja setelah menghapusnya.',
+                    confirmLabel: 'Ya, Hapus',
+                    onConfirm: () => {
+                        if (!this.isDeletingDoc) {
+                            this.isDeletingDoc = true;
+                            document.getElementById('delete-form-' + type)?.submit();
+                        }
+                    },
+                });
+                return;
+            }
 
-        executeDelete() {
-            if (this.confirmTarget && !this.isDeletingDoc) {
+            if (!this.isDeletingDoc) {
                 this.isDeletingDoc = true;
-                document.getElementById('delete-form-' + this.confirmTarget).submit();
+                document.getElementById('delete-form-' + type)?.submit();
             }
         }
      }">
 
     <!-- Hero Profil Saya -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-8 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-8 shadow-sm">
         <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -181,21 +192,26 @@
     @endif
 
     <!-- Kartu Identitas Diri -->
-    <section class="crew-reveal relative overflow-hidden bg-white border border-slate-200/85 rounded-3xl p-6 shadow-sm space-y-5" data-reveal-delay="60">
+    <section class="crew-reveal relative overflow-hidden bg-white border border-slate-200/85 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5" data-reveal-delay="60">
         <div class="pointer-events-none absolute -right-12 -bottom-12 w-44 h-44 rounded-full bg-indigo-50/80 blur-2xl" aria-hidden="true"></div>
-        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="relative z-10 flex flex-row items-center gap-3.5 sm:gap-4">
             <div class="shrink-0">
-                <div class="w-20 h-20 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center text-2xl font-extrabold border-2 border-indigo-100 shadow-xs overflow-hidden">
-                    @if($profile?->photo_url)
+                @if($profile?->photo_path)
+                    <button type="button"
+                            @click="window.openAdminLightbox('{{ $profile->photo_url }}', @js($user->name), 'Foto Profil • Crew VOLA', 'image')"
+                            title="Lihat foto profil"
+                            class="group/avatar w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center text-xl sm:text-2xl font-extrabold border-2 border-indigo-100 shadow-xs overflow-hidden cursor-pointer hover:ring-2 hover:ring-brand-500 transition-all">
                         <img src="{{ $profile->photo_url }}"
                              alt="{{ $user->name }}"
-                             class="w-full h-full object-cover bg-white"
-                             onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');">
+                             class="w-full h-full object-cover bg-white group-hover/avatar:scale-105 transition-transform duration-200"
+                             onerror="this.onerror=null;this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');this.parentElement.disabled=true;this.parentElement.classList.remove('cursor-pointer','hover:ring-2','hover:ring-brand-500');">
                         <span class="hidden w-full h-full flex items-center justify-center">{{ $avatarInitials }}</span>
-                    @else
+                    </button>
+                @else
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center text-xl sm:text-2xl font-extrabold border-2 border-indigo-100 shadow-xs overflow-hidden">
                         <span>{{ $avatarInitials }}</span>
-                    @endif
-                </div>
+                    </div>
+                @endif
             </div>
 
             <div class="min-w-0 flex-1 space-y-1.5">
@@ -227,8 +243,8 @@
             </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-3.5 bg-slate-50/90 rounded-xl border border-slate-200/70">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <div class="col-span-2 sm:col-span-1 p-3.5 bg-slate-50/90 rounded-xl border border-slate-200/70">
                 <div class="flex items-center gap-2 mb-1">
                     <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
@@ -297,11 +313,12 @@
                         <input type="file" id="upload-cv" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.avif" @change="handleUpload('cv_path', 'upload-cv')">
 
                         <template x-if="cvUrl">
-                            <div class="flex items-center gap-1.5">
-                                <a :href="cvUrl" target="_blank" rel="noopener noreferrer"
-                                   class="px-3 py-1.5 text-xs font-bold text-brand-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/70 rounded-lg transition">
-                                    Lihat
-                                </a>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button"
+                                        @click="window.openAdminLightbox(cvUrl, cvName || 'Curriculum Vitae (CV)', 'Dokumen CV • ' + @js($user->name), cvUrl.split('?')[0].split('#')[0].toLowerCase().endsWith('.pdf') ? 'pdf' : 'image')"
+                                        class="px-3 py-1.5 text-xs font-bold text-brand-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/70 rounded-lg transition cursor-pointer">
+                                    Lihat CV
+                                </button>
                                 <label for="upload-cv"
                                        class="px-3 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition cursor-pointer">
                                     Ganti
@@ -349,11 +366,12 @@
                         <input type="file" id="upload-portfolio" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.webp,.avif" @change="handleUpload('portfolio_path', 'upload-portfolio')">
 
                         <template x-if="portfolioUrl">
-                            <div class="flex items-center gap-1.5">
-                                <a :href="portfolioUrl" target="_blank" rel="noopener noreferrer"
-                                   class="px-3 py-1.5 text-xs font-bold text-brand-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/70 rounded-lg transition">
-                                    Lihat
-                                </a>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button"
+                                        @click="window.openAdminLightbox(portfolioUrl, portfolioName || 'Portofolio Pengalaman', 'Portofolio • ' + @js($user->name), portfolioUrl.split('?')[0].split('#')[0].toLowerCase().endsWith('.pdf') ? 'pdf' : 'image')"
+                                        class="px-3 py-1.5 text-xs font-bold text-brand-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/70 rounded-lg transition cursor-pointer">
+                                    Lihat Portofolio
+                                </button>
                                 <label for="upload-portfolio"
                                        class="px-3 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition cursor-pointer">
                                     Ganti
@@ -559,55 +577,5 @@
         </div>
     </template>
 
-    <!-- Modal Konfirmasi Hapus Dokumen -->
-    <template x-teleport="body">
-        <div x-show="showConfirmModal"
-             x-cloak
-             x-transition:enter="transition ease-out duration-150"
-             x-transition:enter-start="opacity-0"
-             x-transition:enter-end="opacity-100"
-             x-transition:leave="transition ease-in duration-100"
-             x-transition:leave-start="opacity-100"
-             x-transition:leave-end="opacity-0"
-             @keydown.escape.window="if (!isDeletingDoc) showConfirmModal = false"
-             class="fixed inset-0 z-[60] overflow-y-auto overscroll-y-contain"
-             style="z-index: 60; display: none;">
-
-            <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60]" style="z-index: 60;" @click="if (!isDeletingDoc) showConfirmModal = false"></div>
-            <div class="fixed inset-0 z-[60] lg:pl-64 flex items-center justify-center p-6 sm:p-8 cursor-pointer" style="z-index: 60;" @click.self="if (!isDeletingDoc) showConfirmModal = false">
-                <div @click.stop
-                     x-show="showConfirmModal"
-                     x-transition:enter="transition ease-out duration-150"
-                     x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                     class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative text-center border border-slate-100 my-auto max-h-[85vh] max-h-[85dvh] overflow-y-auto cursor-default">
-
-                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto mb-3.5">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                        </svg>
-                    </div>
-
-                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">Hapus Dokumen?</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">Berkas yang dihapus tidak dapat dikembalikan. Kamu tetap bisa mengunggah berkas baru kapan saja.</p>
-
-                    <div class="flex items-center gap-2.5">
-                        <button type="button"
-                                @click="if (!isDeletingDoc) showConfirmModal = false"
-                                :disabled="isDeletingDoc"
-                                class="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition cursor-pointer disabled:cursor-not-allowed">
-                            Batal
-                        </button>
-                        <button type="button"
-                                @click="executeDelete()"
-                                :disabled="isDeletingDoc"
-                                class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold rounded-xl transition shadow-xs cursor-pointer disabled:cursor-not-allowed">
-                            Ya, Hapus
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </template>
 </div>
 </x-layouts.crew>

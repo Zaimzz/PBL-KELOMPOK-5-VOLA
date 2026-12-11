@@ -1,4 +1,4 @@
-<x-layouts.crew title="{{ $eventData['title'] }} - VOLA" :active-menu="$backNavigation['source'] ?? 'search'">
+<x-layouts.crew :title="$eventData['title']" :active-menu="$backNavigation['source'] ?? 'search'">
 <div class="w-full"
      x-data="{
         selectedPositionId: null,
@@ -70,9 +70,25 @@
                 return;
             }
 
+            const formEl = event?.target;
+            if (typeof window.openCrewConfirmModal === 'function') {
+                const posName = this.selectedPosition?.name || 'posisi terpilih';
+                window.openCrewConfirmModal({
+                    tone: 'emerald',
+                    title: 'Ajukan Lamaran Volunteer?',
+                    message: 'Kamu akan melamar sebagai ' + posName + ' pada event ' + @js($eventData['title']) + '.',
+                    warning: 'Pastikan data profil, CV, dan motivasi kamu sudah benar karena lamaran yang terkirim tidak dapat dibatalkan.',
+                    confirmLabel: 'Ya, Ajukan Lamaran',
+                    onConfirm: () => this.executeApplicationSubmit(formEl),
+                });
+                return;
+            }
+
+            this.executeApplicationSubmit(formEl);
+        },
+        executeApplicationSubmit(formEl) {
             this.isSubmitting = true;
 
-            const formEl = event?.target;
             const motivationVal = (this.applicationData.motivation || formEl?.elements?.motivation?.value || '').trim();
             const experienceVal = (this.applicationData.experience || formEl?.elements?.experience?.value || '').trim();
 
@@ -205,6 +221,21 @@
                 return;
             }
 
+            if (typeof window.openCrewConfirmModal === 'function') {
+                window.openCrewConfirmModal({
+                    tone: 'rose',
+                    title: 'Kirim Laporan ke Admin?',
+                    message: 'Laporan terhadap ' + @js($eventData['organizer']) + ' akan dikirim ke tim Admin VOLA untuk ditinjau.',
+                    warning: 'Pastikan alasan, kronologi, dan bukti yang kamu lampirkan sudah sesuai.',
+                    confirmLabel: 'Ya, Kirim Laporan',
+                    onConfirm: () => this.executeReportSubmit(),
+                });
+                return;
+            }
+
+            this.executeReportSubmit();
+        },
+        executeReportSubmit() {
             this.isSubmittingReport = true;
             const formData = new FormData();
             formData.append('event_id', '{{ $eventData['id'] }}');
@@ -275,18 +306,20 @@
     </div>
 
     <!-- Hero Detail Event -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-5 sm:p-6 lg:p-7 shadow-sm mb-6">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-6 lg:p-7 shadow-sm mb-6">
         <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/25 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/25 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
         <div class="relative z-10 space-y-5">
             <div class="flex flex-col md:flex-row gap-5 lg:gap-6 items-stretch">
                 <!-- Poster Event -->
-                <div class="w-full md:w-64 lg:w-72 shrink-0 relative rounded-2xl overflow-hidden bg-slate-100 aspect-[16/10] md:aspect-auto md:min-h-[172px] border border-indigo-100/80 shadow-xs group">
+                <div class="w-full md:w-64 lg:w-72 shrink-0 relative rounded-2xl overflow-hidden bg-slate-100 aspect-[16/10] md:aspect-auto md:min-h-[172px] border border-indigo-100/80 shadow-xs group cursor-pointer"
+                     onclick="window.openAdminLightbox('{{ $eventData['image'] }}', '{{ addslashes($eventData['title']) }}', 'Poster Event • {{ addslashes($eventData['category']) }}', 'image')"
+                     title="Lihat Poster Event">
                     <img src="{{ $eventData['image'] }}"
                          alt="{{ $eventData['title'] }}"
                          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                         onerror="this.onerror=null; this.src='{{ asset('images/event-placeholder.svg') }}';">
+                         onerror="this.onerror=null; this.src='{{ asset('images/event-placeholder.svg') }}'; this.parentElement.removeAttribute('onclick'); this.parentElement.removeAttribute('title'); this.parentElement.classList.remove('cursor-pointer');">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent"></div>
                     <div class="absolute top-3 left-3">
                         <span class="px-2.5 py-1 bg-slate-900/80 backdrop-blur-sm text-white text-[11px] font-bold rounded-full border border-white/20">
@@ -382,7 +415,7 @@
             </div>
 
             <!-- Ringkasan Informasi Kunci -->
-            <div class="pt-4 border-t border-indigo-100/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 lg:divide-x lg:divide-indigo-100/80">
+            <div class="pt-4 border-t border-indigo-100/80 grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-0 lg:divide-x lg:divide-indigo-100/80">
                 <div class="flex items-start gap-2.5 lg:pr-4">
                     <div class="w-8 h-8 rounded-xl bg-white border border-indigo-100 text-brand-600 flex items-center justify-center shrink-0">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -624,7 +657,7 @@
                         <div class="relative grid grid-cols-2 sm:grid-cols-5 gap-4 sm:gap-2">
                             <div class="hidden sm:block absolute top-5 left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-[#4F46E5]/30 via-[#4F46E5]/40 to-emerald-400/60" aria-hidden="true"></div>
                             @foreach($recruitmentFlow as $flow)
-                                <div class="group/step relative text-center">
+                                <div class="group/step relative text-center {{ ($flow['step'] ?? 0) === 5 ? 'col-span-2 sm:col-span-1' : '' }}">
                                     <div class="w-9 h-9 mx-auto rounded-full {{ $flow['step'] === 5 ? 'bg-emerald-500 shadow-emerald-200' : 'bg-[#4F46E5] shadow-indigo-200' }} text-white flex items-center justify-center font-bold text-xs sm:text-sm mb-2 shadow-sm ring-4 ring-slate-50 transition-transform duration-300 group-hover/step:scale-110">
                                         {{ $flow['step'] }}
                                     </div>
@@ -1111,7 +1144,7 @@
                  x-transition:leave="transition ease-in duration-100"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 @keydown.escape.window="if(!showErrorModal) closeReportModal()"
+                 @keydown.escape.window="if(!showErrorModal && !window.crewConfirmModalOpen) closeReportModal()"
                  class="fixed inset-0 z-[60] overflow-y-auto overscroll-y-contain"
                  style="z-index: 60; display: none;">
 
@@ -1356,17 +1389,17 @@
                  x-transition:leave="transition ease-in duration-100"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 @keydown.escape.window="closeReportDetailModal()"
+                 @keydown.escape.window="if (!window.adminLightboxOpen) closeReportDetailModal()"
                  class="fixed inset-0 z-[60] overflow-y-auto overscroll-y-contain"
                  style="z-index: 60; display: none;">
 
                 <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60]"
                      style="z-index: 60;"
-                     @click="closeReportDetailModal()"></div>
+                     @click="if (!window.adminLightboxOpen) closeReportDetailModal()"></div>
 
                 <div class="fixed inset-0 z-[60] lg:pl-64 flex items-center justify-center p-4 sm:p-6 cursor-pointer"
                      style="z-index: 60;"
-                     @click.self="closeReportDetailModal()">
+                     @click.self="if (!window.adminLightboxOpen) closeReportDetailModal()">
 
                     <div @click.stop
                          x-show="showReportDetailModal"
@@ -1415,15 +1448,15 @@
                                             <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 space-y-2">
                                                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Bukti Pendukung</span>
                                                 <template x-if="existingReport.evidence_url">
-                                                    <a :href="existingReport.evidence_url"
-                                                       target="_blank"
-                                                       rel="noopener noreferrer"
-                                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 text-brand-700 border border-indigo-200/80 rounded-lg text-xs font-semibold transition-colors shadow-2xs">
+                                                    <button type="button"
+                                                            @click="window.openAdminLightbox(existingReport.evidence_url, 'Bukti Laporan #' + existingReport.ticket_number, 'Alasan: ' + (existingReport.reason || ''), existingReport.evidence_url.split('?')[0].split('#')[0].toLowerCase().endsWith('.pdf') ? 'pdf' : 'image')"
+                                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-indigo-50 text-brand-700 border border-indigo-200/80 rounded-lg text-xs font-semibold transition-colors shadow-2xs cursor-pointer">
                                                         <span>Lihat Lampiran Bukti</span>
                                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                                         </svg>
-                                                    </a>
+                                                    </button>
                                                 </template>
                                                 <template x-if="!existingReport.evidence_url">
                                                     <p class="text-xs text-slate-500">Tidak ada bukti pendukung dilampirkan.</p>

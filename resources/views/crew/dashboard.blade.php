@@ -1,4 +1,4 @@
-<x-layouts.crew title="VOLA - Beranda Crew">
+<x-layouts.crew title="Beranda Crew">
 @php
     $dashUser = auth()->user();
     $dashProfile = $dashUser?->volunteerProfile;
@@ -15,7 +15,7 @@
 <div class="space-y-7">
 
     <!-- Hero Beranda Crew -->
-    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-6 sm:p-8 shadow-sm">
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-4 sm:p-8 shadow-sm">
         <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
 
@@ -49,9 +49,9 @@
 
             <!-- Status Ringkas & Aksi Utama -->
             <div class="mt-5 pt-4 border-t border-indigo-100/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
                     <a href="{{ route('applications.index') }}"
-                       class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 hover:border-indigo-200 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-200">
+                       class="group max-w-full inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 hover:border-indigo-200 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-200 whitespace-normal sm:whitespace-nowrap">
                         <span class="w-6 h-6 rounded-lg bg-indigo-50 text-brand-600 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -59,30 +59,30 @@
                         </span>
                         <span><strong class="font-extrabold text-slate-900">{{ $activeApplicationsCount }}</strong> Lamaran Aktif</span>
                         @if($pendingReviewCount > 0)
-                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[10px] font-bold">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-[10px] font-bold whitespace-nowrap shrink-0">
                                 {{ $pendingReviewCount }} menunggu
                             </span>
                         @endif
-                        <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
                         </svg>
                     </a>
 
                     <a href="{{ route('my-events.index') }}"
-                       class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 hover:border-emerald-200 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-200">
+                       class="group max-w-full inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 hover:border-emerald-200 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-200 whitespace-normal sm:whitespace-nowrap">
                         <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </span>
                         <span><strong class="font-extrabold text-slate-900">{{ $acceptedCount }}</strong> Event Diterima</span>
-                        <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
                         </svg>
                     </a>
 
                     <a href="{{ route('crew.profile.show') }}"
-                       class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 hover:border-indigo-200 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-200">
+                       class="group max-w-full inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-slate-200/80 hover:border-indigo-200 text-xs font-semibold text-slate-700 shadow-2xs transition-all duration-200 whitespace-normal sm:whitespace-nowrap">
                         <span class="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -188,7 +188,7 @@
                     @if($upcomingAcceptedEvents->isNotEmpty())
                         <div class="crew-reveal bg-white border border-slate-200/85 rounded-2xl p-2.5 sm:p-3 shadow-sm divide-y divide-slate-100">
                             @foreach($recentApplications as $item)
-                                <a href="{{ $item['url'] }}" class="group p-2.5 sm:p-3 -mx-1 rounded-xl flex items-center justify-between gap-3 hover:bg-slate-50/90 transition-all duration-200">
+                                <a href="{{ $item['url'] }}" class="group p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-3 hover:bg-slate-50/90 transition-all duration-200">
                                     <div class="flex items-start gap-3 min-w-0 flex-1">
                                         <div class="w-2 h-2 rounded-full bg-brand-600 mt-1.5 shrink-0 group-hover:scale-125 transition-transform"></div>
                                         <div class="min-w-0 flex-1">
@@ -211,7 +211,7 @@
                             @endforeach
                         </div>
                     @else
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             @foreach($recentApplications as $item)
                                 <a href="{{ $item['url'] }}"
                                    class="crew-reveal crew-card-interactive group bg-white border border-slate-200/85 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 hover:border-indigo-200 transition-all duration-200">
@@ -263,14 +263,15 @@
         </div>
 
         <!-- Filter Kategori Cepat -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto [&::-webkit-scrollbar]:hidden py-0.5"
+             style="scrollbar-width: none;">
             @foreach($categories as $category)
                 <button type="button"
                         @click="selectCategory('{{ $category['slug'] }}')"
                         :class="activeCategory === '{{ $category['slug'] }}'
                             ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20'
                             : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40'"
-                        class="px-4 py-2 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer">
+                        class="px-3 py-1.5 rounded-full border text-xs font-bold transition-all duration-200 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer">
                     {{ $category['name'] }}
                 </button>
             @endforeach
@@ -279,8 +280,8 @@
                     x-show="activeCategory !== 'all'"
                     x-cloak
                     @click="selectCategory('all')"
-                    class="group inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
-                <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                    class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
@@ -318,7 +319,7 @@
         </div>
 
         <!-- Daftar Event Rekomendasi -->
-        <div x-show="previewEvents.length > 0" x-cloak class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div x-show="previewEvents.length > 0" x-cloak class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <template x-for="event in previewEvents" :key="event.id">
                 <div class="crew-card-interactive bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm flex flex-col group">
                     <div class="relative h-44 overflow-hidden bg-slate-100">
