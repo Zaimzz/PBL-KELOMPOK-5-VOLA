@@ -115,7 +115,9 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'address' => env('MAIL_MAILER') === 'resend'
+            ? env('RESEND_FROM_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com'))
+            : env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
