@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ApplicationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,5 +29,11 @@ class EventPosition extends Model
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class, 'position_id');
+    }
+
+    public function acceptedApplications(): HasMany
+    {
+        return $this->hasMany(Application::class, 'position_id')
+            ->where('status', ApplicationStatus::Accepted);
     }
 }

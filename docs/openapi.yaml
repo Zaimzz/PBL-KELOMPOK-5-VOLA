@@ -1,0 +1,674 @@
+openapi: 3.0.3
+info:
+  title: VOLA REST API
+  version: 1.0.0
+  description: >
+    Kontrak resmi REST API v1 untuk platform VOLA (Volunteer & Event Crew Management).
+    Mendukung autentikasi Bearer Token (Laravel Sanctum) dengan token abilities,
+    paginasi terstandar, whitelist sort/filter, ETag caching, rate limiting, dan Idempotency-Key.
+servers:
+  - url: https://vola.web.id
+    description: Production Server
+  - url: http://localhost:8000
+    description: Local Development Server
+tags:
+  - name: Auth
+    description: Autentikasi token Sanctum (login, profil aktif, revoke token)
+  - name: Events
+    description: Katalog event publik yang sedang aktif
+  - name: Applications
+    description: Manajemen lamaran volunteer (IDOR-safe + Idempotency Key)
+  - name: EO Events
+    description: CRUD event milik Event Organizer (Policy + Token Abilities)
+
+paths:
+  /api/v1/login:
+    post:
+      tags: [Auth]
+      summary: Login dan dapatkan Bearer token Sanctum
+      description: Dibatasi rate limit 5 percobaan per menit (`throttle:5,1`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInput'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /api/v1/me:
+    get:
+      tags: [Auth]
+      summary: Ambil profil pengguna yang sedang login
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Data pengguna
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/logout:
+    post:
+      tags: [Auth]
+      summary: Cabut token Sanctum yang sedang digunakan
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Token berhasil dicabut
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/logout-all:
+    post:
+      tags: [Auth]
+      summary: Cabut seluruh token Sanctum milik pengguna
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Seluruh token berhasil dicabut
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/events:
+    get:
+      tags: [Events]
+      summary: Daftar katalog event aktif (publik)
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+          description: Filter berdasarkan slug kategori
+        - name: city
+          in: query
+          schema: { type: string }
+          description: Filter berdasarkan kota
+        - name: q
+          in: query
+          schema: { type: string }
+          description: Kata kunci pencarian judul/deskripsi
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [published_at, -published_at, start_date, -start_date, title, -title]
+            default: -published_at
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 15
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Daftar event terpaginasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCollection'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /api/v1/events/{event}:
+    get:
+      tags: [Events]
+      summary: Detail satu event aktif (mendukung ETag / 304)
+      parameters:
+        - name: event
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: If-None-Match
+          in: header
+          schema: { type: string }
+          description: ETag dari respons sebelumnya untuk conditional GET
+      responses:
+        '200':
+          description: Detail event beserta daftar posisi
+          headers:
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Event'
+        '304':
+          description: Not Modified (resource tidak berubah sejak ETag terakhir)
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/applications:
+    get:
+      tags: [Applications]
+      summary: Daftar lamaran milik volunteer yang sedang login
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, accepted, rejected, withdrawn]
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 15
+      responses:
+        '200':
+          description: Daftar lamaran volunteer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationCollection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Applications]
+      summary: Ajukan lamaran posisi event (wajib Idempotency-Key)
+      description: >
+        Membutuhkan ability `applications:write` dan header `Idempotency-Key` (UUID per aksi).
+        Retry dengan key dan payload yang sama akan memutar ulang respons lama dengan header `Idempotent-Replayed: true`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            maxLength: 64
+          example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreApplicationInput'
+      responses:
+        '201':
+          description: Lamaran berhasil dibuat
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        '400':
+          description: Header Idempotency-Key kosong atau melebihi batas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Sudah melamar posisi ini atau request dengan key yang sama masih diproses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/applications/{application}:
+    get:
+      tags: [Applications]
+      summary: Detail satu lamaran milik volunteer yang sedang login
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: application
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Detail lamaran
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Application'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/eo/events:
+    get:
+      tags: [EO Events]
+      summary: Daftar event milik EO yang sedang login
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, pending_review, active, rejected, closed, finished]
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [created_at, -created_at, start_date, -start_date, title, -title]
+            default: -created_at
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 15
+      responses:
+        '200':
+          description: Daftar event milik EO
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCollection'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [EO Events]
+      summary: Buat draft event baru milik EO
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreEoEventInput'
+      responses:
+        '201':
+          description: Draft event berhasil dibuat
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/eo/events/{event}:
+    get:
+      tags: [EO Events]
+      summary: Detail satu event milik EO
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: event
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Detail event milik EO
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [EO Events]
+      summary: Ganti seluruh field event milik EO (status draft/rejected)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: event
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreEoEventInput'
+      responses:
+        '200':
+          description: Event berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    patch:
+      tags: [EO Events]
+      summary: Ubah sebagian field event milik EO (status draft/rejected)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: event
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchEoEventInput'
+      responses:
+        '200':
+          description: Event berhasil diperbarui sebagian
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [EO Events]
+      summary: Hapus event milik EO (status draft/rejected)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: event
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '204':
+          description: Event berhasil dihapus
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum Personal Access Token
+
+  responses:
+    Unauthorized:
+      description: Token tidak ada, salah, atau kedaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+    Forbidden:
+      description: Token valid tetapi role, ability, atau kepemilikan resource tidak mencukupi
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+    ValidationError:
+      description: Validasi input gagal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+    TooManyRequests:
+      description: Terkena rate limit
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+
+  schemas:
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+        device_name: { type: string, maxLength: 100 }
+
+    LoginResponse:
+      type: object
+      properties:
+        token: { type: string }
+        token_type: { type: string, example: Bearer }
+        abilities:
+          type: array
+          items: { type: string }
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string, nullable: true }
+        role: { type: string, enum: [volunteer, eo, admin] }
+        status: { type: string, enum: [active, suspended] }
+        avatar_url: { type: string }
+        email_verified_at: { type: string, format: date-time, nullable: true }
+
+    Organizer:
+      type: object
+      properties:
+        id: { type: integer }
+        organization_name: { type: string }
+        organization_type: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        verification_status: { type: string }
+
+    EventPosition:
+      type: object
+      properties:
+        id: { type: integer }
+        event_id: { type: integer }
+        name: { type: string }
+        category: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        requirements: { type: string, nullable: true }
+        quota: { type: integer, nullable: true }
+        accepted_count: { type: integer }
+
+    Event:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        slug: { type: string }
+        description: { type: string, nullable: true }
+        location: { type: string, nullable: true }
+        city: { type: string, nullable: true }
+        start_date: { type: string, format: date, nullable: true }
+        end_date: { type: string, format: date, nullable: true }
+        start_time: { type: string, nullable: true }
+        end_time: { type: string, nullable: true }
+        registration_deadline: { type: string, format: date, nullable: true }
+        benefits:
+          type: array
+          items: { type: string }
+        status: { type: string }
+        poster_url: { type: string }
+        published_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time, nullable: true }
+        updated_at: { type: string, format: date-time, nullable: true }
+        organizer:
+          $ref: '#/components/schemas/Organizer'
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventPosition'
+        positions_count: { type: integer }
+
+    EventCollection:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        links: { type: object }
+        meta: { type: object }
+
+    StoreApplicationInput:
+      type: object
+      required: [position_id, motivation]
+      properties:
+        position_id: { type: integer }
+        motivation: { type: string, minLength: 20, maxLength: 2000 }
+        experience: { type: string, maxLength: 1000, nullable: true }
+
+    Application:
+      type: object
+      properties:
+        id: { type: integer }
+        position_id: { type: integer }
+        status: { type: string }
+        motivation: { type: string, nullable: true }
+        experience: { type: string, nullable: true }
+        decision_note: { type: string, nullable: true }
+        applied_at: { type: string, format: date-time, nullable: true }
+        decided_at: { type: string, format: date-time, nullable: true }
+        position:
+          $ref: '#/components/schemas/EventPosition'
+        event:
+          $ref: '#/components/schemas/Event'
+
+    ApplicationCollection:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+        links: { type: object }
+        meta: { type: object }
+
+    StoreEoEventInput:
+      type: object
+      required: [title, category_id]
+      properties:
+        title: { type: string, maxLength: 255 }
+        category_id: { type: integer }
+        description: { type: string, maxLength: 5000, nullable: true }
+        location: { type: string, maxLength: 255, nullable: true }
+        city: { type: string, maxLength: 100, nullable: true }
+        start_date: { type: string, format: date, nullable: true }
+        end_date: { type: string, format: date, nullable: true }
+        start_time: { type: string, example: '08:00', nullable: true }
+        end_time: { type: string, example: '17:00', nullable: true }
+        registration_deadline: { type: string, format: date, nullable: true }
+        contact_info: { type: string, nullable: true }
+        coordination_link: { type: string, format: uri, nullable: true }
+        pic_name: { type: string, nullable: true }
+        pic_phone: { type: string, nullable: true }
+        benefits:
+          type: array
+          items: { type: string }
+
+    PatchEoEventInput:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        category_id: { type: integer }
+        description: { type: string, maxLength: 5000, nullable: true }
+        location: { type: string, maxLength: 255, nullable: true }
+        city: { type: string, maxLength: 100, nullable: true }
+
+    ErrorMessage:
+      type: object
+      properties:
+        message: { type: string }
+
+    ValidationError:
+      type: object
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
