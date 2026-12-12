@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminNavbarController;
 use App\Http\Controllers\Admin\EoVerificationController;
 use App\Http\Controllers\Admin\NewsDateController;
 use App\Http\Controllers\Admin\NewsModerationController;
+use App\Http\Controllers\Admin\NewsReminderTestController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewEventController;
 use App\Http\Controllers\Admin\TransactionController;
@@ -362,6 +363,7 @@ Route::middleware(['auth:admin,crew,eo', 'verified', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/news', [NewsDateController::class, 'index'])->name('news.index');
+        Route::post('/news/reminders/test', NewsReminderTestController::class)->middleware('throttle:3,1')->name('news.reminders.test');
         Route::post('/news/{news}/approve', [NewsModerationController::class, 'approve'])->name('news.approve');
         Route::post('/news/{news}/reject', [NewsModerationController::class, 'reject'])->name('news.reject');
         Route::post('/news/{news}/takedown', [NewsModerationController::class, 'takedown'])->name('news.takedown');
