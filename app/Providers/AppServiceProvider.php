@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Enums\NewsStatus;
 use App\Models\Event;
+use App\Models\NewsArticle;
 use App\Policies\EventPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        view()->composer('components.layouts.admin', function (View $view): void {
+            $view->with('pendingNewsCount', NewsArticle::query()->where('status', NewsStatus::PendingReview)->count());
+        });
+
         if ($this->app->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }

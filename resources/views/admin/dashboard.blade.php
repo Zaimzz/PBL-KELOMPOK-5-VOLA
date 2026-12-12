@@ -19,7 +19,7 @@
                     Selamat {{ $greetingTime }}, {{ auth()->user()->name }}! 👋
                 </h1>
                 <p class="text-indigo-100 text-sm mt-1.5 max-w-xl leading-relaxed">
-                    Ada <strong class="text-white font-bold">{{ $pendingEoCount }} penyelenggara</strong> baru yang butuh verifikasi dan <strong class="text-white font-bold">{{ $pendingReviewEventCount }} event</strong> menanti kurasi kelayakan hari ini.
+                    Ada <strong class="text-white font-bold">{{ $pendingEoCount }} penyelenggara</strong> baru yang butuh verifikasi, <strong class="text-white font-bold">{{ $pendingReviewEventCount }} event</strong> menanti kurasi, dan <strong class="text-white font-bold">{{ $pendingNewsCount }} berita</strong> menunggu tinjauan hari ini.
                 </p>
             </div>
 
@@ -228,7 +228,7 @@
                         </svg>
                     </div>
                     <h3 class="text-gray-900 font-bold text-sm mb-1">Semua Antrean Bersih!</h3>
-                    <p class="text-xs text-gray-500">Tidak ada pengajuan event atau verifikasi EO yang tertunda saat ini.</p>
+                    <p class="text-xs text-gray-500">Tidak ada pengajuan event, berita, atau verifikasi EO yang tertunda saat ini.</p>
                 </div>
             @else
                 <div class="space-y-3">
@@ -246,6 +246,10 @@
                                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                                 </svg>
+                                            @elseif($action['type'] == 'news')
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v15H4z M8 9h8 M8 13h8 M8 17h4" />
+                                                </svg>
                                             @else
                                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -257,6 +261,10 @@
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                             </svg>
+                                        @elseif($action['type'] == 'news')
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v15H4z M8 9h8 M8 13h8 M8 17h4" />
+                                            </svg>
                                         @else
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
@@ -266,8 +274,8 @@
                                 </div>
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-2 mb-1.5 w-full">
-                                        <span class="whitespace-nowrap shrink-0 text-[10px] font-bold uppercase tracking-wider {{ $action['type'] == 'event' ? 'text-indigo-700 bg-indigo-50 border border-indigo-200/50' : 'text-amber-700 bg-amber-50 border border-amber-200/50' }} px-2 py-0.5 rounded-full">
-                                            {{ $action['type'] == 'event' ? 'Pengajuan Event' : 'Verifikasi EO' }}
+                                        <span class="whitespace-nowrap shrink-0 text-[10px] font-bold uppercase tracking-wider {{ match ($action['type']) { 'event' => 'text-indigo-700 bg-indigo-50 border border-indigo-200/50', 'news' => 'text-emerald-700 bg-emerald-50 border border-emerald-200/50', default => 'text-amber-700 bg-amber-50 border border-amber-200/50' } }} px-2 py-0.5 rounded-full">
+                                            {{ match ($action['type']) { 'event' => 'Pengajuan Event', 'news' => 'Pengajuan Berita', default => 'Verifikasi EO' } }}
                                         </span>
                                         <span class="text-[11px] sm:text-xs text-gray-400 whitespace-nowrap shrink-0">&bull; {{ $action['time'] }}</span>
                                     </div>
@@ -276,7 +284,7 @@
                                 </div>
                             </div>
                             <div class="shrink-0 flex items-center justify-end sm:self-center">
-                                <a href="{{ $action['action_link'] }}" class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3.5 py-1.5 text-xs font-bold rounded-xl {{ $action['type'] == 'event' ? 'bg-brand-600 text-white hover:bg-brand-700 shadow-brand-500/20' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200' }} transition-all duration-200 shadow-xs active:scale-95">
+                                <a href="{{ $action['action_link'] }}" class="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3.5 py-1.5 text-xs font-bold rounded-xl {{ $action['type'] != 'eo' ? 'bg-brand-600 text-white hover:bg-brand-700 shadow-brand-500/20' : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200' }} transition-all duration-200 shadow-xs active:scale-95">
                                     <span>{{ $action['action_text'] }}</span>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>

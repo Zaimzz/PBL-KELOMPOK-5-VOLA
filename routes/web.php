@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\ActiveEventController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminNavbarController;
 use App\Http\Controllers\Admin\EoVerificationController;
+use App\Http\Controllers\Admin\NewsDateController;
+use App\Http\Controllers\Admin\NewsModerationController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewEventController;
 use App\Http\Controllers\Admin\TransactionController;
@@ -359,6 +361,12 @@ Route::middleware(['auth:admin,crew,eo', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('/news', [NewsDateController::class, 'index'])->name('news.index');
+        Route::post('/news/{news}/approve', [NewsModerationController::class, 'approve'])->name('news.approve');
+        Route::post('/news/{news}/reject', [NewsModerationController::class, 'reject'])->name('news.reject');
+        Route::post('/news/{news}/takedown', [NewsModerationController::class, 'takedown'])->name('news.takedown');
+        Route::get('/news-date', [NewsDateController::class, 'index'])->name('news-date.index');
+        Route::put('/news-date', [NewsDateController::class, 'update'])->name('news-date.update');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
