@@ -31,7 +31,7 @@
                 </div> --}}
 
                 @php
-                    $publicActiveUser = auth('web')->user() ?? auth('eo')->user() ?? auth('admin')->user();
+                    $publicActiveUser = auth('crew')->user() ?? auth('eo')->user() ?? auth('admin')->user();
                 @endphp
                 <div class="flex items-center gap-3">
                     @if ($publicActiveUser)

@@ -164,7 +164,8 @@
                                    name="q"
                                    aria-label="Cari event saya"
                                    x-model.debounce.150ms="searchQuery"
-                                   placeholder="Cari nama event, kategori, posisi, atau lokasi"
+                                   placeholder="Cari event"
+                                   data-responsive-placeholders='["Cari nama event, kategori, posisi, atau lokasi", "Cari event, kategori, atau lokasi", "Cari event atau lokasi", "Cari event"]'
                                    class="w-full pl-10 pr-10 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                             <div class="absolute right-2 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
                                 <button type="button"
@@ -409,7 +410,7 @@
                                  loading="{{ $loop->first ? 'eager' : 'lazy' }}"
                                  fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"
                                  decoding="async"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
+                                 onerror="this.onerror=null;this.removeAttribute('srcset');this.src='{{ asset('images/event-placeholder.svg') }}'"
                                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                         @else
                             <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-slate-400 bg-gradient-to-br from-slate-100 to-indigo-50/40">
@@ -507,7 +508,7 @@
                         </div>
 
                         {{-- Tombol Aksi Event --}}
-                        <div class="pt-3 border-t border-slate-100 flex items-center gap-1.5 mt-auto">
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5 mt-auto">
                             @if ($status === 'awaiting_payment' && Route::has('eo.billing.index'))
                                 <a href="{{ route('eo.billing.index', ['event_id' => $event->id]) }}"
                                    class="flex-1 h-9 px-3 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-95">

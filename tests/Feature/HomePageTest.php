@@ -120,7 +120,7 @@ it('returns admin-style event detail JSON for the public modal', function () {
         'role' => UserRole::Volunteer,
     ]);
 
-    $this->actingAs($crew, 'web')
+    $this->actingAs($crew, 'crew')
         ->getJson(route('events.show', $event->slug))
         ->assertOk()
         ->assertJsonPath('is_crew_authenticated', true)

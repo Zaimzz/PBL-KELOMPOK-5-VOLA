@@ -501,7 +501,7 @@
                                          width="400" height="300"
                                          loading="lazy"
                                          decoding="async"
-                                         onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'"
+                                         onerror="this.onerror=null;this.removeAttribute('srcset');this.src='{{ asset('images/event-placeholder.svg') }}'"
                                          class="w-full h-44 sm:h-40 object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.03]">
                                 @else
                                     <div class="w-full h-36 sm:h-40 flex flex-col items-center justify-center gap-1.5 text-slate-400">

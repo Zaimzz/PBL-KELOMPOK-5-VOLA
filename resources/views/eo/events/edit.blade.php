@@ -3,10 +3,14 @@
     $isLocked = ! in_array($event->status->value, ['draft', 'rejected']);
     $backUrl = $backNavigation['url'] ?? route('eo.events.index');
     $backLabel = $backNavigation['label'] ?? 'Kembali ke Event Saya';
+    $backSource = $backNavigation['source'] ?? 'events';
     $originMenu = $backNavigation['menu'] ?? 'events';
-    $previewParams = $originMenu !== 'events'
-        ? ['event' => $event, 'from' => 'edit', 'menu' => $originMenu]
-        : ['event' => $event, 'from' => 'edit'];
+    $previewParams = array_filter([
+        'event' => $event,
+        'from' => 'edit',
+        'menu' => $originMenu !== 'events' ? $originMenu : null,
+        'edit_from' => $backSource !== 'events' ? $backSource : null,
+    ], fn (mixed $value): bool => $value !== null);
 @endphp
 
 <div class="w-full space-y-6">
@@ -130,7 +134,7 @@
                                          alt="Poster event"
                                          width="800" height="600"
                                          class="w-full max-h-64 object-contain mx-auto block"
-                                         onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'">
+                                         onerror="this.onerror=null;this.removeAttribute('srcset');this.src='{{ asset('images/event-placeholder.svg') }}'">
                                     <span class="absolute top-3 right-3 inline-flex items-center gap-1 bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>

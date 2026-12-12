@@ -43,7 +43,7 @@ class AuthenticatedSessionController extends Controller
         $remember = $request->boolean('remember');
         $request->session()->put("auth_remember_{$guardName}", $remember);
 
-        if ($guardName === 'web') {
+        if ($guardName === 'crew') {
             $request->session()->put('auth_remember', $remember);
 
             if ($remember) {
@@ -72,22 +72,16 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
-     * Destroy an authenticated Crew (or fallback web/eo) session.
+     * Destroy an authenticated Crew session without affecting other role tabs.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        if (Auth::guard('web')->check()) {
-            Auth::guard('web')->logout();
-            $request->session()->forget(['auth_remember_web', 'auth_remember']);
+        if (Auth::guard('crew')->check()) {
+            Auth::guard('crew')->logout();
+            $request->session()->forget(['auth_remember_crew', 'auth_remember']);
 
             Cookie::queue(Cookie::forget('vola_remember'));
             Cookie::queue(Cookie::forget('vola_session_active'));
-        } elseif (Auth::guard('eo')->check()) {
-            Auth::guard('eo')->logout();
-            $request->session()->forget('auth_remember_eo');
-
-            Cookie::queue(Cookie::forget('vola_remember_eo'));
-            Cookie::queue(Cookie::forget('vola_session_active_eo'));
         }
 
         if ($this->noGuardsAuthenticated()) {
@@ -105,9 +99,9 @@ class AuthenticatedSessionController extends Controller
     {
         Auth::guard('eo')->logout();
 
-        if (Auth::guard('web')->user()?->role === UserRole::Eo) {
-            Auth::guard('web')->logout();
-            $request->session()->forget(['auth_remember_web', 'auth_remember']);
+        if (Auth::guard('crew')->user()?->role === UserRole::Eo) {
+            Auth::guard('crew')->logout();
+            $request->session()->forget(['auth_remember_crew', 'auth_remember']);
         }
 
         $request->session()->forget('auth_remember_eo');
@@ -125,7 +119,7 @@ class AuthenticatedSessionController extends Controller
 
     private function noGuardsAuthenticated(): bool
     {
-        return ! Auth::guard('web')->check()
+        return ! Auth::guard('crew')->check()
             && ! Auth::guard('eo')->check()
             && ! Auth::guard('admin')->check();
     }

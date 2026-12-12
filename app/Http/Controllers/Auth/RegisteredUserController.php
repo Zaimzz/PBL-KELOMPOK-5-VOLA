@@ -89,7 +89,7 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        $guardName = $user->role === UserRole::Eo ? 'eo' : 'web';
+        $guardName = $user->role === UserRole::Eo ? 'eo' : 'crew';
 
         Auth::guard($guardName)->login($user);
         Auth::shouldUse($guardName);
@@ -98,14 +98,13 @@ class RegisteredUserController extends Controller
             $request->session()->regenerate();
             $request->session()->put("auth_remember_{$guardName}", false);
 
-            if ($guardName === 'web') {
+            if ($guardName === 'crew') {
                 $request->session()->put('auth_remember', false);
             }
         }
 
         if ($guardName === 'eo') {
             Cookie::queue('vola_session_active_eo', '1', 0, '/', null, null, false, false, 'Lax');
-            Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
             Cookie::queue(Cookie::forget('vola_remember_eo'));
         } else {
             Cookie::queue('vola_session_active', '1', 0, '/', null, null, false, false, 'Lax');
