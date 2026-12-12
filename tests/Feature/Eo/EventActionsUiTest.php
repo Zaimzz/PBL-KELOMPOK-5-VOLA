@@ -145,7 +145,35 @@ test('pratinjau dari halaman edit mengarahkan tautan kembali ke edit rincian', f
         ->get(route('eo.events.show', ['event' => $event, 'from' => 'edit']))
         ->assertOk()
         ->assertSee('Kembali ke Edit Rincian')
-        ->assertSee(route('eo.events.edit', $event), false);
+        ->assertSee(route('eo.events.edit', ['event' => $event, 'from' => 'events']), false);
+
+    $this->actingAs($eo)
+        ->from(route('eo.events.show', ['event' => $event, 'from' => 'edit']))
+        ->get(route('eo.events.edit', ['event' => $event, 'from' => 'events']))
+        ->assertOk()
+        ->assertSee('Kembali ke Event Saya')
+        ->assertDontSee('Kembali ke Detail Event');
+
+    $this->actingAs($eo)
+        ->get(route('eo.events.edit', ['event' => $event, 'from' => 'dashboard']))
+        ->assertOk()
+        ->assertSee(route('eo.events.show', ['event' => $event, 'from' => 'edit', 'menu' => 'dashboard', 'edit_from' => 'dashboard']));
+
+    $this->actingAs($eo)
+        ->get(route('eo.events.show', ['event' => $event, 'from' => 'edit', 'menu' => 'dashboard', 'edit_from' => 'dashboard']))
+        ->assertOk()
+        ->assertSee('Kembali ke Edit Rincian')
+        ->assertSee(route('eo.events.edit', ['event' => $event, 'from' => 'dashboard', 'menu' => 'dashboard']));
+
+    $this->actingAs($eo)
+        ->get(route('eo.events.edit', ['event' => $event, 'from' => 'show']))
+        ->assertOk()
+        ->assertSee(route('eo.events.show', ['event' => $event, 'from' => 'edit', 'edit_from' => 'show']));
+
+    $this->actingAs($eo)
+        ->get(route('eo.events.show', ['event' => $event, 'from' => 'edit', 'edit_from' => 'show']))
+        ->assertOk()
+        ->assertSee(route('eo.events.edit', ['event' => $event, 'from' => 'show']), false);
 
     $this->actingAs($eo)
         ->get(route('eo.events.show', $event))

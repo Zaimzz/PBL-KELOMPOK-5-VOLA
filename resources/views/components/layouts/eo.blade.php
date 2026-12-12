@@ -5,7 +5,7 @@
 ])
 
 @php
-    $eoUser = auth()->user();
+    $eoUser = auth('eo')->user() ?? auth()->user();
     $eoOrganizer = $eoUser?->organizerProfile;
     $eoDisplayName = $eoUser?->name ?? 'EO';
     $eoOrganizationName = $eoOrganizer?->organization_name ?: 'Organisasi belum diisi';
@@ -92,8 +92,8 @@
             [
                 'key' => 'profile',
                 'label' => 'Pengaturan Akun',
-                'route' => 'profile.edit',
-                'active' => 'profile.*',
+                'route' => 'eo.profile.edit',
+                'active' => 'eo.profile.*',
                 'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z',
             ],
         ],
@@ -111,7 +111,7 @@
         $eoPreviousPath === 'eo/crew' => 'crew',
         str_starts_with($eoPreviousPath, 'eo/billing') => 'billing',
         $eoPreviousPath === 'eo/organization' => 'organization',
-        $eoPreviousPath === 'account/profile' => 'profile',
+        $eoPreviousPath === 'eo/account' || $eoPreviousPath === 'account/profile' => 'profile',
         default => null,
     };
 
@@ -132,7 +132,7 @@
         request()->routeIs('eo.crew.*') => 'crew',
         request()->routeIs('eo.billing.index') => 'billing',
         request()->routeIs('eo.organization') => 'organization',
-        request()->routeIs('profile.*') => 'profile',
+        request()->routeIs('eo.profile.*', 'profile.*') => 'profile',
         $eoIsInnerPage && in_array($eoExplicitMenu, $eoAllowedMenus, true) => $eoExplicitMenu,
         $eoIsInnerPage && in_array($eoFromQuery, $eoAllowedMenus, true) => $eoFromQuery,
         $eoIsInnerPage && $eoPreviousMenu !== null => $eoPreviousMenu,
@@ -143,7 +143,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="id" class="overscroll-none">
+<html lang="id" class="overscroll-none overflow-x-clip">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -462,29 +462,6 @@
 
                     {{-- Pencarian cepat --}}
                     <div class="relative flex-1 min-w-0 max-w-lg"
-                         x-data="{
-                             searchPlaceholder: 'Cari event',
-                             updatePlaceholder() {
-                                 const input = this.$refs.eoSearchInput;
-                                 if (!input) return;
-                                 const w = input.clientWidth;
-                                 if (w >= 380) {
-                                     this.searchPlaceholder = 'Cari event, kategori, kota, atau menu EO';
-                                 } else if (w >= 230) {
-                                     this.searchPlaceholder = 'Cari event atau menu';
-                                 } else {
-                                     this.searchPlaceholder = 'Cari event';
-                                 }
-                             }
-                         }"
-                         x-init="
-                             $nextTick(() => updatePlaceholder());
-                             if ('ResizeObserver' in window && $refs.eoSearchInput) {
-                                 const ro = new ResizeObserver(() => updatePlaceholder());
-                                 ro.observe($refs.eoSearchInput);
-                             }
-                         "
-                         @resize.window="updatePlaceholder()"
                          x-on:click.outside="searchOpen = false">
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 sm:pl-3.5 flex items-center pointer-events-none text-gray-400">
@@ -504,7 +481,7 @@
                                 x-on:keydown.escape="searchOpen = false; $el.blur()"
                                 x-on:keydown.enter.prevent="goToFirstResult()"
                                 placeholder="Cari event"
-                                :placeholder="searchPlaceholder"
+                                data-responsive-placeholders='["Cari event, kategori, kota, atau menu EO", "Cari event, kategori, atau menu EO", "Cari event atau menu", "Cari event"]'
                                 class="w-full pl-9 pr-8 sm:pl-10 sm:pr-9 py-2 text-xs sm:text-sm bg-gray-50 hover:bg-gray-100/70 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 focus:bg-white transition-all text-gray-800 placeholder:text-gray-400"
                             >
                             <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
@@ -1102,7 +1079,7 @@
                             showElement(entry.target);
                             obs.unobserve(entry.target);
                         });
-                    }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' });
+                    }, { threshold: 0.01, rootMargin: '0px 0px 60px 0px' });
 
                     revealItems.forEach((el) => {
                         if (!el.classList.contains('is-visible')) {
@@ -1116,7 +1093,7 @@
                         revealItems.forEach((el) => {
                             if (el.classList.contains('is-visible')) return;
                             const rect = el.getBoundingClientRect();
-                            if (rect.top < vh - 30 && rect.bottom > 30) {
+                            if (rect.top < vh + 40 && rect.bottom > 0) {
                                 const staggerDelay = Math.min(cascadeIndex * 80, 320);
                                 cascadeIndex++;
                                 showElement(el, staggerDelay);
@@ -1124,12 +1101,70 @@
                             }
                         });
                     });
+
+                    // Pastikan elemen tidak tertahan invisible bila event observer belum terpicu di perangkat mobile
+                    setTimeout(() => {
+                        revealItems.forEach((el) => {
+                            if (!el.classList.contains('is-visible')) {
+                                const rect = el.getBoundingClientRect();
+                                if (rect.top < (window.innerHeight || 900) + 120) {
+                                    showElement(el);
+                                    observer.unobserve(el);
+                                }
+                            }
+                        });
+                    }, 850);
                 } else {
                     revealItems.forEach((el) => showElement(el));
                 }
             };
 
             window.initEoReveals();
+
+            const measureCanvas = document.createElement('canvas');
+            const measureCtx = measureCanvas.getContext('2d');
+            const fitResponsivePlaceholder = (input) => {
+                if (!input || !measureCtx) return;
+                let candidates;
+                try {
+                    candidates = JSON.parse(input.dataset.responsivePlaceholders || '[]');
+                } catch {
+                    return;
+                }
+                if (!Array.isArray(candidates) || candidates.length === 0) return;
+                const style = getComputedStyle(input);
+                const paddingLeft = parseFloat(style.paddingLeft) || 0;
+                const paddingRight = parseFloat(style.paddingRight) || 0;
+                const availableWidth = input.clientWidth - paddingLeft - paddingRight - 8;
+                if (availableWidth <= 0) return;
+
+                measureCtx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+
+                let chosen = candidates[candidates.length - 1];
+                for (const text of candidates) {
+                    if (measureCtx.measureText(text).width <= availableWidth) {
+                        chosen = text;
+                        break;
+                    }
+                }
+                input.placeholder = chosen;
+            };
+
+            window.initEoResponsivePlaceholders = function () {
+                document.querySelectorAll('[data-responsive-placeholders]').forEach((input) => {
+                    fitResponsivePlaceholder(input);
+                    if ('ResizeObserver' in window && !input.dataset.roPlaceholderBound) {
+                        input.dataset.roPlaceholderBound = '1';
+                        new ResizeObserver(() => fitResponsivePlaceholder(input)).observe(input);
+                    }
+                });
+            };
+
+            window.initEoResponsivePlaceholders();
+            window.addEventListener('resize', window.initEoResponsivePlaceholders);
+            if (document.fonts?.ready) {
+                document.fonts.ready.then(window.initEoResponsivePlaceholders);
+            }
         })();
     </script>
 

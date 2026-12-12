@@ -47,11 +47,11 @@ class RegistrationTest extends TestCase
             'role' => 'eo',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('eo.dashboard', absolute: false));
-        $response->assertCookie('vola_session_active');
-
         $user = User::where('email', 'eo@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertAuthenticatedAs($user, 'eo');
+        $response->assertRedirect(route('eo.dashboard', absolute: false));
+        $response->assertCookie('vola_session_active_eo');
         $this->assertEquals(UserRole::Eo, $user->role);
         $this->assertEquals('EO Org Name', $user->organizerProfile->organization_name);
     }

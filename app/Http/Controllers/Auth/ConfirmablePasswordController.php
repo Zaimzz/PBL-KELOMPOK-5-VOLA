@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,8 +25,15 @@ class ConfirmablePasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        if (! Auth::guard('web')->validate([
-            'email' => $request->user()->email,
+        $user = $request->user();
+        $guardName = match ($user?->role) {
+            UserRole::Admin => 'admin',
+            UserRole::Eo => 'eo',
+            default => 'crew',
+        };
+
+        if (! Auth::guard($guardName)->validate([
+            'email' => $user->email,
             'password' => $request->password,
         ])) {
             throw ValidationException::withMessages([
@@ -35,6 +43,12 @@ class ConfirmablePasswordController extends Controller
 
         $request->session()->put('auth.password_confirmed_at', time());
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $dashboardRoute = match ($user?->role) {
+            UserRole::Admin => route('admin.dashboard', absolute: false),
+            UserRole::Eo => route('eo.dashboard', absolute: false),
+            default => route('dashboard', absolute: false),
+        };
+
+        return redirect()->intended($dashboardRoute);
     }
 }

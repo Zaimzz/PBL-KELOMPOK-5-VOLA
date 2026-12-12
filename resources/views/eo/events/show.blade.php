@@ -25,12 +25,10 @@
         $backLabel = $backNavigation['label'] ?? 'Kembali ke Event Saya';
         $isFromEdit = ($backNavigation['source'] ?? '') === 'edit';
         $originMenu = $backNavigation['menu'] ?? 'events';
-        $editRouteParams = $isFromEdit
-            ? ($originMenu !== 'events' ? ['event' => $event, 'menu' => $originMenu] : $event)
-            : ($originMenu !== 'events' ? ['event' => $event, 'from' => 'show', 'menu' => $originMenu] : ['event' => $event, 'from' => 'show']);
-        $positionEditParams = $originMenu !== 'events'
+        $editRouteParams = $originMenu !== 'events'
             ? ['event' => $event, 'from' => 'show', 'menu' => $originMenu]
-            : $event;
+            : ['event' => $event, 'from' => 'show'];
+        $editActionUrl = $isFromEdit ? $backUrl : route('eo.events.edit', $editRouteParams);
     @endphp
 
     <div class="w-full space-y-6">
@@ -65,7 +63,7 @@
                                  @endif
                                  alt="Poster {{ $event->title }}"
                                  class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                 onerror="this.onerror=null;this.src='{{ asset('images/event-placeholder.svg') }}'">
+                                 onerror="this.onerror=null;this.removeAttribute('srcset');this.src='{{ asset('images/event-placeholder.svg') }}'">
                         @else
                             <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 text-slate-400 bg-gradient-to-br from-slate-100 to-indigo-50/60">
                                 <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -160,7 +158,7 @@
                             @endcan
 
                             @can('update', $event)
-                                <a href="{{ route('eo.events.edit', $editRouteParams) }}"
+                                <a href="{{ $editActionUrl }}"
                                    class="inline-flex items-center gap-1.5 px-4 py-2 border border-indigo-200 bg-indigo-50/70 text-[#4F46E5] hover:bg-[#4F46E5] hover:border-[#4F46E5] hover:text-white text-xs sm:text-sm font-bold rounded-xl transition-all active:scale-95">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -296,7 +294,7 @@
                             </div>
                         </div>
                         @can('update', $event)
-                            <a href="{{ route('eo.events.edit', $positionEditParams) }}"
+                            <a href="{{ $editActionUrl }}"
                                class="text-xs font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
                                 <span>Kelola Posisi</span>
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -311,7 +309,7 @@
                             <p class="text-sm font-semibold text-slate-700">Belum ada posisi untuk event ini.</p>
                             @can('update', $event)
                                 <p class="text-xs text-slate-500 mt-1 mb-4">Tambahkan minimal 1 posisi crew agar event dapat diajukan untuk review.</p>
-                                <a href="{{ route('eo.events.edit', $positionEditParams) }}"
+                                <a href="{{ $editActionUrl }}"
                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors">
                                     <span>Tambah Posisi di Edit Rincian</span>
                                 </a>

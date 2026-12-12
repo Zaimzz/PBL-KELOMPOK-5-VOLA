@@ -31,9 +31,14 @@
         <span>Hapus Akun</span>
     </button>
 
+    @php
+        $targetUser = $user ?? auth()->user();
+        $useEoDestroyRoute = $targetUser?->role === \App\Enums\UserRole::Eo || request()->routeIs('eo.*');
+    @endphp
+
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" maxWidth="md" zIndex="50" focusable>
         <form method="post"
-              action="{{ route('profile.destroy') }}"
+              action="{{ $useEoDestroyRoute ? route('eo.profile.destroy') : route('profile.destroy') }}"
               x-data="{ showDeletePw: false, deletePw: '', deletePwError: '' }"
               x-on:submit="if (!deletePw.trim()) { $event.preventDefault(); deletePwError = 'Masukkan kata sandi Anda terlebih dahulu.'; }"
               class="p-5 flex flex-col space-y-3.5 text-center">

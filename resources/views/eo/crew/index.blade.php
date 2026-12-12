@@ -287,7 +287,8 @@
                                        type="text"
                                        aria-label="Cari nama crew"
                                        x-model.debounce.150ms="searchQuery"
-                                       placeholder="Cari nama crew, domisili, instansi, atau nomor WhatsApp..."
+                                       placeholder="Cari crew"
+                                       data-responsive-placeholders='["Cari nama crew, domisili, instansi, atau WhatsApp", "Cari crew, domisili, atau WhatsApp", "Cari crew atau domisili", "Cari crew"]'
                                        class="w-full pl-10 pr-10 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                                 <div class="absolute right-2 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
                                     <button type="button"

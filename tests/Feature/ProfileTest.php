@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -125,5 +127,69 @@ class ProfileTest extends TestCase
             ->assertRedirect('/account/profile');
 
         $this->assertNotNull($user->fresh());
+    }
+
+    public function test_eo_account_page_uses_eo_guard_when_crew_and_admin_are_also_logged_in(): void
+    {
+        $crew = User::factory()->volunteer()->create(['name' => 'Crew Tab', 'email' => 'crew-tab@example.com']);
+        $admin = User::factory()->create(['role' => UserRole::Admin, 'name' => 'Admin Tab', 'email' => 'admin-tab@example.com']);
+        $eoUser = User::factory()->eo()->create(['name' => 'EO Tab', 'email' => 'eo-tab@example.com']);
+        $eoUser->organizerProfile()->create(['organization_name' => 'EO Org Multi']);
+
+        $this->actingAs($crew, 'crew')
+            ->actingAs($admin, 'admin')
+            ->actingAs($eoUser, 'eo')
+            ->get(route('eo.profile.edit'))
+            ->assertOk()
+            ->assertSee('Keamanan &amp; Akun', false)
+            ->assertSee($eoUser->email)
+            ->assertDontSee($crew->email)
+            ->assertSee(route('eo.profile.update'), false)
+            ->assertSee(route('eo.password.update'), false)
+            ->assertSee(route('eo.profile.destroy'), false);
+
+        $this->actingAs($crew, 'crew')
+            ->actingAs($admin, 'admin')
+            ->actingAs($eoUser, 'eo')
+            ->patch(route('eo.profile.update'), [
+                'name' => 'EO Updated Name',
+                'email' => $eoUser->email,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('eo.profile.edit'));
+
+        $this->assertSame('EO Updated Name', $eoUser->fresh()->name);
+        $this->assertSame('Crew Tab', $crew->fresh()->name);
+
+        $crewPasswordHash = $crew->fresh()->password;
+
+        $this->actingAs($crew, 'crew')
+            ->actingAs($admin, 'admin')
+            ->actingAs($eoUser, 'eo')
+            ->from(route('eo.profile.edit'))
+            ->put(route('eo.password.update'), [
+                'current_password' => 'password',
+                'password' => 'new-eo-password-123',
+                'password_confirmation' => 'new-eo-password-123',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('eo.profile.edit'));
+
+        $this->assertTrue(Hash::check('new-eo-password-123', $eoUser->fresh()->password));
+        $this->assertSame($crewPasswordHash, $crew->fresh()->password);
+
+        $this->actingAs($crew, 'crew')
+            ->actingAs($admin, 'admin')
+            ->actingAs($eoUser, 'eo')
+            ->delete(route('eo.profile.destroy'), [
+                'password' => 'new-eo-password-123',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertNull($eoUser->fresh());
+        $this->assertGuest('eo');
+        $this->assertAuthenticatedAs($crew, 'crew');
+        $this->assertAuthenticatedAs($admin, 'admin');
     }
 }

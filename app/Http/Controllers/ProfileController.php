@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -28,7 +30,9 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        $redirectRoute = $request->routeIs('eo.*') ? 'eo.profile.edit' : 'profile.edit';
+
+        return Redirect::route($redirectRoute)->with('status', 'profile-updated');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -38,12 +42,31 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+        $guardName = match ($user->role) {
+            UserRole::Eo => 'eo',
+            UserRole::Admin => 'admin',
+            default => 'crew',
+        };
 
-        Auth::logout();
+        Auth::guard($guardName)->logout();
+
+        if ($guardName === 'eo') {
+            $request->session()->forget('auth_remember_eo');
+            Cookie::queue(Cookie::forget('vola_remember_eo'));
+            Cookie::queue(Cookie::forget('vola_session_active_eo'));
+        } elseif ($guardName === 'admin') {
+            $request->session()->forget('auth_remember_admin');
+            Cookie::queue(Cookie::forget('vola_remember_admin'));
+            Cookie::queue(Cookie::forget('vola_session_active_admin'));
+        } else {
+            $request->session()->forget(['auth_remember_crew', 'auth_remember']);
+            Cookie::queue(Cookie::forget('vola_remember'));
+            Cookie::queue(Cookie::forget('vola_session_active'));
+        }
 
         $user->delete();
 
-        if (! Auth::guard('web')->check() && ! Auth::guard('eo')->check() && ! Auth::guard('admin')->check()) {
+        if (! Auth::guard('crew')->check() && ! Auth::guard('eo')->check() && ! Auth::guard('admin')->check()) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();
         }

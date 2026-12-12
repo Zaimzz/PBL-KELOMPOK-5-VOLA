@@ -17,7 +17,12 @@
         </header>
     @endunless
 
-    <form method="post" action="{{ route('password.update') }}" class="space-y-4">
+    @php
+        $targetUser = $user ?? auth()->user();
+        $useEoPasswordRoute = $targetUser?->role === \App\Enums\UserRole::Eo || request()->routeIs('eo.*');
+    @endphp
+
+    <form method="post" action="{{ $useEoPasswordRoute ? route('eo.password.update') : route('password.update') }}" class="space-y-4">
         @csrf
         @method('put')
 

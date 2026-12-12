@@ -282,7 +282,8 @@
                                    x-model="searchQuery"
                                    x-on:input.debounce.450ms="$refs.filterForm.submit()"
                                    x-on:keydown.enter.prevent="$refs.filterForm.submit()"
-                                   placeholder="Cari nama pendaftar..."
+                                   placeholder="Cari pendaftar"
+                                   data-responsive-placeholders='["Cari nama pendaftar atau posisi", "Cari nama pendaftar", "Cari pendaftar"]'
                                    class="w-full pl-10 pr-10 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                             <div class="absolute right-2 flex items-center" x-show="searchQuery.trim() !== ''" x-cloak>
                                 <button type="button"

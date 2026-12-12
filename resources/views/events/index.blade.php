@@ -15,7 +15,7 @@
       @keydown.escape.window="mobileMenuOpen = false">
 
 @php
-    $activeUser = auth('web')->user() ?? auth('eo')->user() ?? auth('admin')->user();
+    $activeUser = auth('crew')->user() ?? auth('eo')->user() ?? auth('admin')->user();
     $dashboardUrl = $activeUser
         ? match ($activeUser->role) {
             \App\Enums\UserRole::Admin => route('admin.dashboard'),

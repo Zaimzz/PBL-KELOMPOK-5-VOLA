@@ -76,7 +76,7 @@ class LoginRequest extends FormRequest
      */
     public function guardName(): string
     {
-        return ($this->role ?: 'volunteer') === 'eo' ? 'eo' : 'web';
+        return ($this->role ?: 'volunteer') === 'eo' ? 'eo' : 'crew';
     }
 
     /**

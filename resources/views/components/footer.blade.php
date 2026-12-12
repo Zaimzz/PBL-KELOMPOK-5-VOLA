@@ -5,7 +5,7 @@
 @php
     $isHomePage = request()->routeIs('home');
     $sectionHref = static fn (string $hash): string => $isHomePage ? "#{$hash}" : route('home')."#{$hash}";
-    $exploreEventsUrl = auth('web')->check() ? route('search.index') : route('events.public.index');
+    $exploreEventsUrl = auth('crew')->check() ? route('search.index') : route('events.public.index');
     $createEventUrl = auth('eo')->check() ? route('eo.events.create') : route('register', ['role' => 'eo']);
 @endphp
 

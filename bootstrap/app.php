@@ -57,7 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('eo.dashboard');
             }
 
-            $user = $request->user('web') ?? $request->user('eo') ?? $request->user('admin');
+            $user = $request->user('crew') ?? $request->user('eo') ?? $request->user('admin');
 
             return match ($user?->role) {
                 UserRole::Admin => route('admin.dashboard'),

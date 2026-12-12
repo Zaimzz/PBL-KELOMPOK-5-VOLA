@@ -16,7 +16,7 @@ return [
     */
 
     'defaults' => [
-        'guard' => env('AUTH_GUARD', 'web'),
+        'guard' => env('AUTH_GUARD', 'crew'),
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
@@ -38,7 +38,7 @@ return [
     */
 
     'guards' => [
-        'web' => [
+        'crew' => [
             'driver' => 'session',
             'provider' => 'users',
         ],

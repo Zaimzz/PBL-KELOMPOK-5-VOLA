@@ -58,7 +58,7 @@ Route::middleware('guest:admin')->group(function () {
     Route::post('admin/login', [AdminAuthenticatedSessionController::class, 'store']);
 });
 
-Route::middleware('auth:web,eo,admin')->group(function () {
+Route::middleware('auth:crew,eo,admin')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 
@@ -81,8 +81,8 @@ Route::middleware('auth:web,eo,admin')->group(function () {
         ->name('logout');
 });
 
-Route::middleware('auth:eo,web')->post('eo/logout', [AuthenticatedSessionController::class, 'destroyEo'])
+Route::middleware('auth:eo,crew')->post('eo/logout', [AuthenticatedSessionController::class, 'destroyEo'])
     ->name('eo.logout');
 
-Route::middleware('auth:admin,web')->post('admin/logout', [AdminAuthenticatedSessionController::class, 'destroy'])
+Route::middleware('auth:admin,crew')->post('admin/logout', [AdminAuthenticatedSessionController::class, 'destroy'])
     ->name('admin.logout');

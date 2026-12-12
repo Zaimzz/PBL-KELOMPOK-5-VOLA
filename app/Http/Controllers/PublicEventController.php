@@ -103,7 +103,7 @@ class PublicEventController extends Controller
             $acceptedCount = $event->positions->sum(fn ($position) => $position->applications->count());
             $progressPercent = $totalQuota > 0 ? min(100, (int) round(($acceptedCount / $totalQuota) * 100)) : 0;
 
-            $applyUrl = auth('web')->check()
+            $applyUrl = auth('crew')->check()
                 ? route('events.detail', $event)
                 : route('register', ['role' => 'volunteer']);
 
@@ -137,7 +137,7 @@ class PublicEventController extends Controller
                     'description' => $position->description,
                 ])->values(),
                 'apply_url' => $applyUrl,
-                'is_crew_authenticated' => auth('web')->check(),
+                'is_crew_authenticated' => auth('crew')->check(),
             ]);
         }
 

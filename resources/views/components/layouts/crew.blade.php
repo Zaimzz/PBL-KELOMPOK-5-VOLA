@@ -22,7 +22,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 @php
-    $authUser = auth()->user();
+    $authUser = auth('crew')->user() ?? auth()->user();
     $profile = $authUser?->volunteerProfile;
     $displayName = $authUser?->name ?? 'Crew';
     

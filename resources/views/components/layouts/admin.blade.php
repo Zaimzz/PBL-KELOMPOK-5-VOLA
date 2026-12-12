@@ -23,12 +23,13 @@
     </style>
 
     @php
+        $adminUserId = auth('admin')->id() ?? auth()->id() ?? 0;
         $adminUnreadInitial = \Illuminate\Support\Facades\Cache::remember(
-            'admin_nav_unread_'.(auth()->id() ?? 0),
+            'admin_nav_unread_'.$adminUserId,
             30,
             fn () => \Illuminate\Support\Facades\DB::table('notifications')
                 ->where('notifiable_type', \App\Models\User::class)
-                ->where('notifiable_id', auth()->id())
+                ->where('notifiable_id', $adminUserId ?: null)
                 ->whereNull('read_at')
                 ->count()
         );

@@ -392,6 +392,7 @@ class EventController extends Controller
         $allowedSources = [...$topMenus, 'edit', 'show'];
         $source = strtolower(trim((string) $request->query('from', '')));
         $menuParam = strtolower(trim((string) $request->query('menu', '')));
+        $editFromParam = strtolower(trim((string) $request->query('edit_from', '')));
 
         if (! in_array($source, $allowedSources, true)) {
             $previousPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
@@ -401,7 +402,7 @@ class EventController extends Controller
                 $previousPath === 'eo/pendaftar' => 'applicants',
                 $previousPath === 'eo/crew' => 'crew',
                 $previousPath === 'eo/organization' => 'organization',
-                $previousPath === 'account/profile' => 'profile',
+                $previousPath === 'eo/account' || $previousPath === 'account/profile' => 'profile',
                 str_starts_with($previousPath, 'eo/billing') => 'billing',
                 $context === 'show' && $event !== null && preg_match('#^eo/events/'.$event->id.'/edit$#', $previousPath) === 1 => 'edit',
                 $context === 'edit' && $event !== null && preg_match('#^eo/events/'.$event->id.'$#', $previousPath) === 1 => 'show',
@@ -423,7 +424,15 @@ class EventController extends Controller
             default => 'events',
         };
 
-        $editBackParams = $originMenu !== 'events' ? ['event' => $event, 'menu' => $originMenu] : $event;
+        $editOrigin = in_array($editFromParam, [...$topMenus, 'show'], true)
+            ? $editFromParam
+            : $originMenu;
+
+        $editBackParams = array_filter([
+            'event' => $event,
+            'from' => $editOrigin,
+            'menu' => $originMenu !== 'events' ? $originMenu : null,
+        ], fn (mixed $value): bool => $value !== null);
         $showBackParams = $originMenu !== 'events' ? ['event' => $event, 'menu' => $originMenu] : $event;
 
         return match ($source) {
@@ -461,7 +470,7 @@ class EventController extends Controller
                 'source' => 'profile',
                 'menu' => 'profile',
                 'label' => 'Kembali ke Pengaturan Akun',
-                'url' => route('profile.edit'),
+                'url' => route('eo.profile.edit'),
             ],
             'edit' => [
                 'source' => 'edit',

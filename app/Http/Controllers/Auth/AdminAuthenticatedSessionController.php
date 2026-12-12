@@ -51,9 +51,9 @@ class AdminAuthenticatedSessionController extends Controller
     {
         Auth::guard('admin')->logout();
 
-        if (Auth::guard('web')->user()?->role === UserRole::Admin) {
-            Auth::guard('web')->logout();
-            $request->session()->forget(['auth_remember_web', 'auth_remember']);
+        if (Auth::guard('crew')->user()?->role === UserRole::Admin) {
+            Auth::guard('crew')->logout();
+            $request->session()->forget(['auth_remember_crew', 'auth_remember']);
         }
 
         $request->session()->forget('auth_remember_admin');
@@ -61,7 +61,7 @@ class AdminAuthenticatedSessionController extends Controller
         Cookie::queue(Cookie::forget('vola_remember_admin'));
         Cookie::queue(Cookie::forget('vola_session_active_admin'));
 
-        if (! Auth::guard('web')->check() && ! Auth::guard('eo')->check() && ! Auth::guard('admin')->check()) {
+        if (! Auth::guard('crew')->check() && ! Auth::guard('eo')->check() && ! Auth::guard('admin')->check()) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();
         }

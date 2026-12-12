@@ -22,8 +22,8 @@ class EnsureValidSession
     public function handle(Request $request, Closure $next): Response
     {
         $guardConfigs = [
-            'web' => [
-                'remember_key' => 'auth_remember_web',
+            'crew' => [
+                'remember_key' => 'auth_remember_crew',
                 'session_cookie' => 'vola_session_active',
                 'remember_cookie' => 'vola_remember',
                 'login_route' => 'login',
@@ -58,7 +58,7 @@ class EnsureValidSession
                 Auth::guard($guardName)->logout();
                 $request->session()->forget($config['remember_key']);
 
-                if ($guardName === 'web') {
+                if ($guardName === 'crew') {
                     $request->session()->forget('auth_remember');
                 }
 
@@ -78,15 +78,15 @@ class EnsureValidSession
             }
 
             // Periksa apakah guard ini login tanpa 'Ingat saya'
-            $rememberFlag = $guardName === 'web'
-                ? $request->session()->get('auth_remember_web', $request->session()->get('auth_remember'))
+            $rememberFlag = $guardName === 'crew'
+                ? $request->session()->get('auth_remember_crew', $request->session()->get('auth_remember'))
                 : $request->session()->get($config['remember_key']);
 
             if ($rememberFlag === false && ! $request->hasCookie($config['session_cookie'])) {
                 Auth::guard($guardName)->logout();
                 $request->session()->forget($config['remember_key']);
 
-                if ($guardName === 'web') {
+                if ($guardName === 'crew') {
                     $request->session()->forget('auth_remember');
                 }
 
@@ -94,7 +94,7 @@ class EnsureValidSession
             }
         }
 
-        $noActiveGuards = ! Auth::guard('web')->check()
+        $noActiveGuards = ! Auth::guard('crew')->check()
             && ! Auth::guard('eo')->check()
             && ! Auth::guard('admin')->check();
 
@@ -116,7 +116,7 @@ class EnsureValidSession
             $request->isMethod('GET')
             && ! $request->expectsJson()
             && ! $request->is('api/*', 'eo/api/*', 'admin/api/*')
-            && ($request->user('web') || $request->user('eo') || $request->user('admin'))
+            && ($request->user('crew') || $request->user('eo') || $request->user('admin'))
             && ! $response->isRedirection()
             && str_contains((string) $response->headers->get('Content-Type', 'text/html'), 'text/html')
         ) {
@@ -137,6 +137,6 @@ class EnsureValidSession
             return 'eo';
         }
 
-        return 'web';
+        return 'crew';
     }
 }

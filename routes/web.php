@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewEventController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\EmailVerificationNotificationController;
+use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Crew\ApplicationController;
 use App\Http\Controllers\Crew\CrewDashboardController;
 use App\Http\Controllers\Crew\CrewNavbarController;
@@ -76,7 +78,7 @@ Route::get('/', function () {
 })->name('home');
 
 // Pengaturan profil umum untuk akun non-volunteer.
-Route::middleware(['auth:web,eo,admin', 'verified'])->prefix('account')->name('profile.')->group(function () {
+Route::middleware(['auth:crew,eo,admin', 'verified'])->prefix('account')->name('profile.')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('edit');
 
@@ -88,7 +90,7 @@ Route::middleware(['auth:web,eo,admin', 'verified'])->prefix('account')->name('p
 });
 
 // Route Crew (Volunteer)
-Route::middleware(['auth:web,eo,admin', 'verified', 'role:volunteer'])->group(function () {
+Route::middleware(['auth:crew,eo,admin', 'verified', 'role:volunteer'])->group(function () {
     Route::get('/dashboard', [CrewDashboardController::class, 'index'])
         ->name('dashboard');
 
@@ -181,7 +183,7 @@ Route::get('/events/{slug}', [PublicEventController::class, 'show'])
     ->name('events.show');
 
 // Route Event Organizer (EO)
-Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
+Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
     ->prefix('eo')
     ->name('eo.')
     ->group(function () {
@@ -193,6 +195,22 @@ Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
 
         Route::get('/organization/edit', [OrganizerProfileController::class, 'edit'])
             ->name('organization.edit');
+
+        Route::get('/account', [ProfileController::class, 'edit'])
+            ->name('profile.edit');
+
+        Route::patch('/account', [ProfileController::class, 'update'])
+            ->name('profile.update');
+
+        Route::delete('/account', [ProfileController::class, 'destroy'])
+            ->name('profile.destroy');
+
+        Route::put('/password', [PasswordController::class, 'update'])
+            ->name('password.update');
+
+        Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+            ->middleware('throttle:6,1')
+            ->name('verification.send');
 
         Route::put('/organization', [OrganizerProfileController::class, 'update'])
             ->name('organization.update');
@@ -301,7 +319,7 @@ Route::middleware(['auth:eo,web,admin', 'verified', 'role:eo'])
     });
 
 // Route Admin
-Route::middleware(['auth:admin,web,eo', 'verified', 'role:admin'])
+Route::middleware(['auth:admin,crew,eo', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

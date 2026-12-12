@@ -17,11 +17,16 @@
         </header>
     @endunless
 
-    <form id="send-verification" method="post" action="{{ route('verification.send') }}">
+    @php
+        $targetUser = $user ?? auth()->user();
+        $useEoAccountRoutes = $targetUser?->role === \App\Enums\UserRole::Eo || request()->routeIs('eo.*');
+    @endphp
+
+    <form id="send-verification" method="post" action="{{ $useEoAccountRoutes ? route('eo.verification.send') : route('verification.send') }}">
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="space-y-4">
+    <form method="post" action="{{ $useEoAccountRoutes ? route('eo.profile.update') : route('profile.update') }}" class="space-y-4">
         @csrf
         @method('patch')
 
