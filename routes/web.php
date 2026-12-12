@@ -8,6 +8,9 @@ use App\Http\Controllers\Admin\ActiveEventController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminNavbarController;
 use App\Http\Controllers\Admin\EoVerificationController;
+use App\Http\Controllers\Admin\NewsDateController;
+use App\Http\Controllers\Admin\NewsModerationController;
+use App\Http\Controllers\Admin\NewsReminderTestController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewEventController;
 use App\Http\Controllers\Admin\TransactionController;
@@ -19,6 +22,7 @@ use App\Http\Controllers\Crew\CrewDashboardController;
 use App\Http\Controllers\Crew\CrewNavbarController;
 use App\Http\Controllers\Crew\EventDetailController;
 use App\Http\Controllers\Crew\HistoryController;
+use App\Http\Controllers\Crew\InterestedNewsController;
 use App\Http\Controllers\Crew\MyEventController;
 use App\Http\Controllers\Crew\NotificationController;
 use App\Http\Controllers\Crew\ProfileController as CrewProfileController;
@@ -32,17 +36,23 @@ use App\Http\Controllers\Eo\EoDashboardController;
 use App\Http\Controllers\Eo\EoNavbarController;
 use App\Http\Controllers\Eo\EventController;
 use App\Http\Controllers\Eo\EventPositionController;
+use App\Http\Controllers\Eo\NewsController as EoNewsController;
 use App\Http\Controllers\Eo\OrganizerProfileController;
 use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicEventController;
 use App\Models\Event;
 use App\Models\EventCategory;
+use App\Models\NewsArticle;
 use App\Models\OrganizerProfile;
 use App\Models\User;
+use App\Support\NewsRotation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
+Route::get('/', function (Request $request, NewsRotation $rotation) {
     $availableEvents = Event::query()
         ->where('status', EventStatus::Active)
         ->whereNotNull('published_at')
@@ -70,12 +80,36 @@ Route::get('/', function () {
             ->count(),
     ];
 
+    $newsArticles = $rotation->daily();
+    $newsDate = $rotation->date();
+    $newsPopupArticle = $request->integer('berita') > 0
+        ? NewsArticle::query()->visibleOn($newsDate)->with('author')->withCount('interestedUsers')->find($request->integer('berita'))
+        : null;
+    $newsUser = auth('crew')->user() ?? auth('eo')->user() ?? auth('admin')->user();
+    $newsIdsForInterest = $newsArticles->modelKeys();
+
+    if ($newsPopupArticle !== null) {
+        $newsIdsForInterest[] = $newsPopupArticle->id;
+    }
+
+    $interestedNewsIds = $newsUser
+        ? DB::table('news_interests')->where('user_id', $newsUser->id)->whereIn('news_article_id', $newsIdsForInterest)->pluck('news_article_id')
+        : collect();
+
     return view('welcome', compact(
         'events',
         'eventCategories',
-        'landingStats'
+        'landingStats',
+        'newsArticles',
+        'newsDate',
+        'newsPopupArticle',
+        'newsUser',
+        'interestedNewsIds'
     ));
 })->name('home');
+
+Route::post('/berita/{news}/tertarik', [NewsController::class, 'interest'])
+    ->middleware(['auth:crew,eo,admin', 'verified', 'throttle:30,1'])->name('news.interest');
 
 // Pengaturan profil umum untuk akun non-volunteer.
 Route::middleware(['auth:crew,eo,admin', 'verified'])->prefix('account')->name('profile.')->group(function () {
@@ -93,6 +127,9 @@ Route::middleware(['auth:crew,eo,admin', 'verified'])->prefix('account')->name('
 Route::middleware(['auth:crew,eo,admin', 'verified', 'role:volunteer'])->group(function () {
     Route::get('/dashboard', [CrewDashboardController::class, 'index'])
         ->name('dashboard');
+
+    Route::get('/berita-tertarik', InterestedNewsController::class)
+        ->name('crew.news.interested');
 
     // Route Profil Volunteer
     Route::get('/profile', [CrewProfileController::class, 'show'])
@@ -187,6 +224,8 @@ Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
     ->prefix('eo')
     ->name('eo.')
     ->group(function () {
+        Route::resource('news', EoNewsController::class)->except('show');
+        Route::post('/news/{news}/submit', [EoNewsController::class, 'submit'])->name('news.submit');
         Route::get('/dashboard', [EoDashboardController::class, 'index'])
             ->name('dashboard');
 
@@ -209,6 +248,7 @@ Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
             ->name('password.update');
 
         Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+            ->withoutMiddleware('verified')
             ->middleware('throttle:6,1')
             ->name('verification.send');
 
@@ -323,6 +363,13 @@ Route::middleware(['auth:admin,crew,eo', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('/news', [NewsDateController::class, 'index'])->name('news.index');
+        Route::post('/news/reminders/test', NewsReminderTestController::class)->middleware('throttle:3,1')->name('news.reminders.test');
+        Route::post('/news/{news}/approve', [NewsModerationController::class, 'approve'])->name('news.approve');
+        Route::post('/news/{news}/reject', [NewsModerationController::class, 'reject'])->name('news.reject');
+        Route::post('/news/{news}/takedown', [NewsModerationController::class, 'takedown'])->name('news.takedown');
+        Route::get('/news-date', [NewsDateController::class, 'index'])->name('news-date.index');
+        Route::put('/news-date', [NewsDateController::class, 'update'])->name('news-date.update');
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 

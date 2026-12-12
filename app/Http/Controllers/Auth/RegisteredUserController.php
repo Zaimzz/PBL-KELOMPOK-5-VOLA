@@ -18,6 +18,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -87,8 +88,6 @@ class RegisteredUserController extends Controller
             return $user;
         });
 
-        event(new Registered($user));
-
         $guardName = $user->role === UserRole::Eo ? 'eo' : 'crew';
 
         Auth::guard($guardName)->login($user);
@@ -111,12 +110,16 @@ class RegisteredUserController extends Controller
             Cookie::queue(Cookie::forget('vola_remember'));
         }
 
-        $dashboardRoute = match ($user->role) {
-            UserRole::Admin => route('admin.dashboard', absolute: false),
-            UserRole::Eo => route('eo.dashboard', absolute: false),
-            default => route('dashboard', absolute: false),
-        };
+        $response = to_route('verification.notice', ['account' => $user->id]);
 
-        return redirect($dashboardRoute);
+        try {
+            event(new Registered($user));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return $response->withErrors(['verification' => 'Akun berhasil dibuat, tetapi email verifikasi belum berhasil dikirim. Silakan coba kirim ulang.']);
+        }
+
+        return $response->with('status', 'verification-link-sent');
     }
 }

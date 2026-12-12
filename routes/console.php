@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('events:sync-status')->daily();
 Schedule::command('payments:expire')->daily();
+Schedule::command('news:send-volunteer-reminders')->hourly()->withoutOverlapping(60);

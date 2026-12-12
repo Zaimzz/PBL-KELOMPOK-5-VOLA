@@ -4,7 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -19,6 +21,8 @@ class RegistrationTest extends TestCase
 
     public function test_crew_can_register(): void
     {
+        Notification::fake();
+
         $response = $this->post('/register', [
             'name' => 'Crew Name',
             'email' => 'crew@example.com',
@@ -28,10 +32,12 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
         $response->assertCookie('vola_session_active');
 
         $user = User::where('email', 'crew@example.com')->first();
+        $response->assertRedirect(route('verification.notice', ['account' => $user->id]));
+        $this->assertNull($user->email_verified_at);
+        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
         $this->assertEquals(UserRole::Volunteer, $user->role);
         $this->assertEquals('Crew Name', $user->name);
         $this->assertNotNull($user->volunteerProfile);
@@ -39,6 +45,8 @@ class RegistrationTest extends TestCase
 
     public function test_eo_can_register(): void
     {
+        Notification::fake();
+
         $response = $this->post('/register', [
             'name' => 'EO Org Name',
             'email' => 'eo@example.com',
@@ -50,7 +58,9 @@ class RegistrationTest extends TestCase
         $user = User::where('email', 'eo@example.com')->first();
         $this->assertNotNull($user);
         $this->assertAuthenticatedAs($user, 'eo');
-        $response->assertRedirect(route('eo.dashboard', absolute: false));
+        $response->assertRedirect(route('verification.notice', ['account' => $user->id]));
+        $this->assertNull($user->email_verified_at);
+        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
         $response->assertCookie('vola_session_active_eo');
         $this->assertEquals(UserRole::Eo, $user->role);
         $this->assertEquals('EO Org Name', $user->organizerProfile->organization_name);

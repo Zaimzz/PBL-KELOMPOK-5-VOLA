@@ -78,6 +78,14 @@ it('falls back to the original file when an image cannot be decoded', function (
     Storage::disk('public')->assertExists($path);
 });
 
+it('strict image storage refuses undecodable images instead of storing an unconverted original', function () {
+    Storage::fake('public');
+    $file = UploadedFile::fake()->create('broken.png', 10, 'image/png');
+
+    expect(fn () => app(ImageUploadService::class)->storeImage($file, 'news'))->toThrow(RuntimeException::class);
+    expect(Storage::disk('public')->allFiles())->toBeEmpty();
+});
+
 it('creates missing poster variants for an existing WebP file', function () {
     Storage::fake('public');
     $file = UploadedFile::fake()->image('poster.jpg', 1200, 800);

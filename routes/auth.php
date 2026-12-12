@@ -11,16 +11,18 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Middleware\AuthenticateEmailVerification;
+use App\Http\Middleware\RedirectAuthenticatedEntry;
 use Illuminate\Support\Facades\Route;
 
-// Login, registrasi, reset password, dan Google OAuth dapat dibuka di tab lain
-// meskipun role berbeda (Crew/EO/Admin) sedang aktif di tab lain pada browser yang sama.
 Route::get('register', [RegisteredUserController::class, 'create'])
+    ->middleware(RedirectAuthenticatedEntry::class)
     ->name('register');
 
 Route::post('register', [RegisteredUserController::class, 'store']);
 
 Route::get('login', [AuthenticatedSessionController::class, 'create'])
+    ->middleware(RedirectAuthenticatedEntry::class)
     ->name('login');
 
 Route::post('login', [AuthenticatedSessionController::class, 'store']);
@@ -51,14 +53,15 @@ Route::get('auth/google/choose-role', [GoogleAuthController::class, 'showChooseR
 Route::post('auth/google/choose-role', [GoogleAuthController::class, 'chooseRole'])
     ->name('auth.google.chooseRole.store');
 
-Route::middleware('guest:admin')->group(function () {
-    Route::get('admin/login', [AdminAuthenticatedSessionController::class, 'create'])
-        ->name('admin.login');
+Route::get('admin/login', [AdminAuthenticatedSessionController::class, 'create'])
+    ->middleware(RedirectAuthenticatedEntry::class)
+    ->name('admin.login');
 
+Route::middleware('guest:admin')->group(function () {
     Route::post('admin/login', [AdminAuthenticatedSessionController::class, 'store']);
 });
 
-Route::middleware('auth:crew,eo,admin')->group(function () {
+Route::middleware(AuthenticateEmailVerification::class)->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 
@@ -69,7 +72,9 @@ Route::middleware('auth:crew,eo,admin')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('verification.send');
+});
 
+Route::middleware('auth:crew,eo,admin')->group(function () {
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');
 

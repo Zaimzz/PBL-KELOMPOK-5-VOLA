@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Throwable;
 
 class SettingsController extends Controller
 {
@@ -35,7 +36,25 @@ class SettingsController extends Controller
             'email.unique' => 'Alamat email ini sudah digunakan akun lain.',
         ]);
 
-        Auth::user()->update(['email' => $validated['email']]);
+        $user = $request->user();
+        $user->fill(['email' => $validated['email']]);
+
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+            $user->save();
+
+            $response = to_route('verification.notice', ['account' => $user->id]);
+
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (Throwable $exception) {
+                report($exception);
+
+                return $response->withErrors(['verification' => 'Email diperbarui, tetapi email verifikasi belum berhasil dikirim. Silakan coba kirim ulang.']);
+            }
+
+            return $response->with('status', 'verification-link-sent');
+        }
 
         return back()->with('status', 'Alamat email berhasil diperbarui.');
     }

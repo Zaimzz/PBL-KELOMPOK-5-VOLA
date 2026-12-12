@@ -53,10 +53,10 @@ it('converts image evidence to WebP while preserving PDF evidence', function (st
     'PDF evidence' => ['bukti.pdf', 'pdf'],
 ]);
 
-it('converts an organizer document image to WebP without changing verification status', function () {
+it('converts an editable organizer document image to WebP without changing verification status', function () {
     Storage::fake('public');
     $eo = User::factory()->eo()->create();
-    $profile = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $profile = OrganizerProfile::factory()->rejected()->create(['user_id' => $eo->id]);
     $document = UploadedFile::fake()->image('legal.png', 1200, 1600);
 
     $response = $this->actingAs($eo)->put(route('eo.organization.update'), [
@@ -65,13 +65,13 @@ it('converts an organizer document image to WebP without changing verification s
         'description' => $profile->description,
         'city' => $profile->city,
         'pic_name' => $profile->pic_name,
-        'pic_phone' => $profile->pic_phone,
+        'pic_phone' => '081234567890',
         'document' => $document,
     ]);
 
     $response->assertSessionHasNoErrors();
     $response->assertRedirect(route('eo.organization'));
     expect($profile->fresh()->document_path)->toEndWith('.webp');
-    expect($profile->fresh()->verification_status)->toBe(VerificationStatus::Verified);
+    expect($profile->fresh()->verification_status)->toBe(VerificationStatus::Rejected);
     Storage::disk('public')->assertExists($profile->fresh()->document_path);
 });

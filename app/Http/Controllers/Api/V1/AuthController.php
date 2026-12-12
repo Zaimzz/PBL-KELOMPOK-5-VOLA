@@ -33,6 +33,12 @@ class AuthController extends Controller
             ], 403);
         }
 
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Verifikasi alamat email Anda sebelum masuk.',
+            ], 403);
+        }
+
         $abilities = match ($user->role) {
             UserRole::Volunteer => ['events:read', 'applications:read', 'applications:write'],
             UserRole::Eo => ['events:read', 'events:write'],

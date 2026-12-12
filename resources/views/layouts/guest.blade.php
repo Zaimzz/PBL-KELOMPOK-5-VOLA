@@ -14,6 +14,15 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if (request()->routeIs('login', 'register', 'admin.login', 'verification.notice'))
+            <script>
+                window.addEventListener('pageshow', (event) => {
+                    if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                        window.location.reload();
+                    }
+                });
+            </script>
+        @endif
         
         <style>
             [x-cloak] { display: none !important; }

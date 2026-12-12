@@ -3,21 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\EventStatus;
+use App\Enums\NewsStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ReportStatus;
 use App\Enums\UserRole;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\NewsArticle;
 use App\Models\OrganizerProfile;
 use App\Models\Payment;
 use App\Models\Report;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $admin = auth()->user();
 
@@ -157,6 +160,27 @@ class AdminDashboardController extends Controller
 
         $stats['actionRequired'] = collect($stats['actionRequired']);
         $stats['recentActivities'] = collect($stats['recentActivities']);
+        $stats['pendingNewsCount'] = NewsArticle::query()->where('status', NewsStatus::PendingReview)->count();
+
+        $pendingNews = NewsArticle::query()->where('status', NewsStatus::PendingReview)
+            ->with('author.organizerProfile')->latest('submitted_at')->orderByDesc('id')->take(5)->get();
+
+        foreach ($pendingNews as $article) {
+            $submittedAt = $article->submitted_at ?? $article->created_at;
+            $stats['actionRequired']->push([
+                'type' => 'news',
+                'title' => $article->title,
+                'subtitle' => 'Penyelenggara: '.($article->author->organizerProfile?->organization_name ?: $article->author->name),
+                'raw_time' => $submittedAt->toIso8601String(),
+                'time' => $submittedAt->diffForHumans(),
+                'action_text' => 'Tinjau Berita',
+                'action_link' => route('admin.news.index', ['selected' => $article->id]),
+                'icon_color' => 'bg-emerald-50 text-emerald-700',
+                'image_url' => $article->cover_image_url,
+            ]);
+        }
+
+        $stats['actionRequired'] = $stats['actionRequired']->sortByDesc('raw_time')->values()->take(5);
 
         // 2. Dynamic Greeting
         $hour = (int) now()->format('H');

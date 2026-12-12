@@ -9,8 +9,11 @@ use App\Models\EventPosition;
 use App\Models\OrganizerProfile;
 use App\Models\User;
 use App\Models\VolunteerProfile;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class CrewPerformanceTest extends TestCase
@@ -365,6 +368,8 @@ class CrewPerformanceTest extends TestCase
 
     public function test_crew_actions_enforce_complete_validation(): void
     {
+        $this->freezeTime();
+        Notification::fake();
         [$user, $profile] = $this->createVolunteer();
 
         $this->actingAs($user)
@@ -376,9 +381,14 @@ class CrewPerformanceTest extends TestCase
         $this->actingAs($user)
             ->from(route('settings.index'))
             ->put(route('settings.update.email'), ['email' => '  Relawan.Baru@Example.COM  '])
-            ->assertRedirect(route('settings.index'))
+            ->assertRedirect(route('verification.notice', ['account' => $user->id]))
             ->assertSessionHasNoErrors();
         $this->assertSame('relawan.baru@example.com', $user->fresh()->email);
+        $this->assertNull($user->fresh()->email_verified_at);
+        Notification::assertSentToTimes($user, VerifyEmail::class, 1);
+        $this->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $user->id, 'hash' => sha1($user->fresh()->email),
+        ]))->assertRedirect(route('dashboard', absolute: false).'?verified=1');
 
         $this->actingAs($user)
             ->from(route('crew.profile.show'))

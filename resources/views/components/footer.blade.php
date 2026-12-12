@@ -65,7 +65,7 @@
                 'links' => [
                     ['label' => 'Cari Event', 'href' => $exploreEventsUrl],
                     ['label' => 'Daftar Crew', 'href' => route('register', ['role' => 'volunteer'])],
-                    ['label' => 'Pusat Wawasan', 'href' => $sectionHref('wawasan')],
+                    ['label' => 'Berita & Kegiatan', 'href' => $sectionHref('berita')],
                 ],
             ],
             [
@@ -82,7 +82,7 @@
                 'heading' => 'Perusahaan',
                 'links' => [
                     ['label' => 'Tentang VOLA', 'href' => $sectionHref('tentang')],
-                    ['label' => 'Edukasi Crew', 'href' => $sectionHref('wawasan')],
+                    ['label' => 'Berita EO', 'href' => $sectionHref('berita')],
                     ['label' => 'Kembali ke Atas ↑', 'href' => $sectionHref('beranda')],
                 ],
             ],

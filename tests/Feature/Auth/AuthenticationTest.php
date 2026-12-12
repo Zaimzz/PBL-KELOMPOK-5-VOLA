@@ -437,10 +437,10 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($crew, 'crew');
 
-        // Tab 2: Buka /admin/login dan login sebagai Admin tanpa memutus sesi Crew
+        // Halaman login kembali ke beranda; login role lain tetap menjaga sesi Crew.
         $this->withUnencryptedCookie('vola_session_active', '1')
             ->get('/admin/login')
-            ->assertOk();
+            ->assertRedirect(route('home'));
 
         $this->withUnencryptedCookie('vola_session_active', '1')
             ->post('/admin/login', [
@@ -452,11 +452,11 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($crew, 'crew');
         $this->assertAuthenticatedAs($admin, 'admin');
 
-        // Tab 3: Buka /login dan login sebagai EO tanpa memutus sesi Crew & Admin
+        // Halaman login kembali ke beranda tanpa memutus sesi Crew dan Admin.
         $this->withUnencryptedCookies([
             'vola_session_active' => '1',
             'vola_session_active_admin' => '1',
-        ])->get('/login')->assertOk();
+        ])->get('/login')->assertRedirect(route('home'));
 
         $this->withUnencryptedCookies([
             'vola_session_active' => '1',

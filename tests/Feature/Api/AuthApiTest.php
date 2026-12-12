@@ -119,3 +119,25 @@ test('logout-all revokes all user tokens', function (): void {
 
     expect($user->tokens()->count())->toBe(0);
 });
+
+test('unverified account cannot receive an API token and gets 403', function (): void {
+    $user = User::factory()->unverified()->create();
+
+    $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertForbidden()->assertJsonPath('message', 'Verifikasi alamat email Anda sebelum masuk.');
+
+    expect($user->tokens()->count())->toBe(0);
+});
+
+test('unverified account with an old API token is blocked from protected endpoints but can logout', function (): void {
+    $user = User::factory()->unverified()->create();
+    $token = $user->createToken('old-device', ['applications:read', 'applications:write'])->plainTextToken;
+
+    $this->withToken($token)->getJson('/api/v1/me')->assertForbidden();
+    $this->getJson('/api/v1/applications')->assertForbidden();
+    $this->postJson('/api/v1/applications', [])->assertForbidden();
+    $this->postJson('/api/v1/logout')->assertNoContent();
+
+    expect($user->tokens()->count())->toBe(0);
+    $this->assertDatabaseCount('applications', 0);
+});

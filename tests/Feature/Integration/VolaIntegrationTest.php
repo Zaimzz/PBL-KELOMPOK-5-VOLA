@@ -16,9 +16,11 @@ use App\Models\VolunteerProfile;
 use App\Notifications\ApplicationDecided;
 use App\Notifications\EventApprovedNotification;
 use App\Notifications\EventRejectedNotification;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 // ============================================================================
 // INTEGRATION TESTING VOLA (VOLA-TP-01 Bab 7.2 — INT-01 s.d. INT-13)
@@ -38,6 +40,8 @@ function buildMidtransSignature(string $orderId, string $statusCode, string $gro
 // role berbeda tidak dapat mengakses halaman Crew.
 // ----------------------------------------------------------------------------
 test('INT-01: registrasi, login, redirect role, dan pengelolaan profil Crew dengan pembatasan akses lintas role', function () {
+    $this->freezeTime();
+    Notification::fake();
     // 1. Crew registrasi
     $this->post('/register', [
         'name' => 'Rina Volunteer',
@@ -45,11 +49,17 @@ test('INT-01: registrasi, login, redirect role, dan pengelolaan profil Crew deng
         'password' => 'Password123',
         'password_confirmation' => 'Password123',
         'role' => 'volunteer',
-    ])->assertRedirect(route('dashboard', absolute: false));
+    ])->assertRedirect();
 
     $crew = User::where('email', 'rina.crew@vola.test')->firstOrFail();
     expect($crew->role)->toBe(UserRole::Volunteer);
     expect($crew->volunteerProfile)->not->toBeNull();
+    Notification::assertSentToTimes($crew, VerifyEmail::class, 1);
+    $this->withUnencryptedCookie('vola_session_active', '1')
+        ->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $crew->id, 'hash' => sha1($crew->email),
+        ]))->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+    $crew->refresh();
 
     // 2. Crew mengakses & memperbarui profilnya (membawa cookie sesi aktif dari registrasi)
     $this->withUnencryptedCookie('vola_session_active', '1')
@@ -88,6 +98,8 @@ test('INT-01: registrasi, login, redirect role, dan pengelolaan profil Crew deng
 // -> ajukan verifikasi -> status pending dan muncul di antrean Admin.
 // ----------------------------------------------------------------------------
 test('INT-02: registrasi EO, kelengkapan profil organisasi, upload dokumen legalitas, hingga status pending di Admin', function () {
+    $this->freezeTime();
+    Notification::fake();
     Storage::fake('public');
 
     // 1. EO registrasi
@@ -97,10 +109,16 @@ test('INT-02: registrasi EO, kelengkapan profil organisasi, upload dokumen legal
         'password' => 'Password123',
         'password_confirmation' => 'Password123',
         'role' => 'eo',
-    ])->assertRedirect(route('eo.dashboard', absolute: false));
+    ])->assertRedirect();
 
     $eo = User::where('email', 'mch.eo@vola.test')->firstOrFail();
     expect($eo->role)->toBe(UserRole::Eo);
+    Notification::assertSentToTimes($eo, VerifyEmail::class, 1);
+    $this->withUnencryptedCookie('vola_session_active_eo', '1')
+        ->get(URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $eo->id, 'hash' => sha1($eo->email),
+        ]))->assertRedirect(route('eo.dashboard', absolute: false).'?verified=1');
+    $eo->refresh();
 
     // 2. EO melengkapi profil organisasi & upload dokumen legalitas (membawa cookie sesi aktif)
     $eoCookies = [

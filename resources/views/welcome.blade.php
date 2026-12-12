@@ -10,6 +10,13 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                window.location.reload();
+            }
+        });
+    </script>
 </head>
 <body class="lp-page overscroll-none font-sans bg-white text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-700"
       x-data="{ mobileMenuOpen: false, scrolled: false }"
@@ -64,83 +71,7 @@
         ];
     });
 
-    $insightArticles = [
-        'cv-crew' => [
-            'badge' => 'Tips Karir',
-            'badgeClass' => 'bg-indigo-50 text-brand-700',
-            'readTime' => '3 menit baca',
-            'image' => asset('images/dashboard-crew/green-marathon.webp'),
-            'title' => 'Cara Bikin CV Crew Event yang Langsung Dilirik Promotor',
-            'intro' => 'Promotor dan Event Organizer biasanya meninjau puluhan hingga ratusan pendaftar Crew dalam waktu singkat. CV yang ringkas, relevan, dan fokus pada aksi lapangan akan jauh lebih cepat menarik perhatian.',
-            'points' => [
-                [
-                    'heading' => '1. Tonjolkan Peran & Skala Acara',
-                    'body' => 'Jangan hanya menulis "Panitia Acara". Tuliskan divisi spesifik seperti Liaison Officer, Crowd Control, Stage Crew, atau Registrasi beserta estimasi jumlah pengunjung yang pernah ditangani.',
-                ],
-                [
-                    'heading' => '2. Cantumkan Keahlian Operasional Praktis',
-                    'body' => 'Sebutkan kemampuan seperti penggunaan HT/radio komunikasi, pemindaian QR tiket, bahasa Inggris aktif, atau manajemen antrean. Detail ini langsung membantu EO menempatkanmu di divisi tepat.',
-                ],
-                [
-                    'heading' => '3. Lengkapi Profil Digital di VOLA',
-                    'body' => 'Gunakan foto profil yang rapi, pastikan nomor WhatsApp aktif, serta sertakan ringkasan ketersediaan waktu agar proses seleksi dan penjadwalan briefing berjalan cepat.',
-                ],
-            ],
-            'closing' => 'Siap mencoba peluang pertamamu sebagai Crew? Jelajahi daftar event terbuka dan temukan divisi yang paling cocok dengan minatmu.',
-            'ctaLabel' => 'Jelajahi Event Terbuka',
-            'ctaUrl' => $exploreEventsUrl,
-        ],
-        'koordinator-lapangan' => [
-            'badge' => 'Kisah Sukses',
-            'badgeClass' => 'bg-amber-100/80 text-amber-800',
-            'readTime' => '4 menit baca',
-            'image' => asset('images/dashboard-crew/tech-summit.webp'),
-            'title' => 'Dari Crew ke Koordinator Lapangan: Pengalaman Nyata di Event',
-            'intro' => 'Banyak koordinator lapangan profesional memulai karier mereka dari posisi Crew gate atau registrasi. Kunci percepatannya ada pada konsistensi, inisiatif, dan cara berkomunikasi saat hari-H.',
-            'points' => [
-                [
-                    'heading' => '1. Pahami Alur Acara Secara Menyeluruh',
-                    'body' => 'Selain menguasai tugas di pos sendiri, pelajari rundown utama, titik medis, pintu darurat, serta jalur VIP. Crew yang paham situasi besar selalu dipercaya saat terjadi perubahan mendadak.',
-                ],
-                [
-                    'heading' => '2. Komunikasi Tenang & Terstruktur',
-                    'body' => 'Saat terjadi kepadatan antrean atau kendala teknis, laporkan kondisi secara singkat: lokasi, masalah, dan bantuan yang dibutuhkan. Gaya komunikasi seperti ini sangat dihargai oleh Stage Manager.',
-                ],
-                [
-                    'heading' => '3. Bangun Rekam Jejak & Evaluasi Diri',
-                    'body' => 'Simpan sertifikat, dokumentasi kerja tim, dan catatan evaluasi setelah acara selesai. Portofolio Crew yang konsisten membuka jalan menuju peran koordinator di event berskala lebih besar.',
-                ],
-            ],
-            'closing' => 'Mulai bangun portofolio Crew dari sekarang bersama berbagai penyelenggara terverifikasi di VOLA.',
-            'ctaLabel' => 'Jelajahi Event Terbuka',
-            'ctaUrl' => $exploreEventsUrl,
-        ],
-        'persiapan-hari-h' => [
-            'badge' => 'Info EO',
-            'badgeClass' => 'bg-emerald-50 text-emerald-700',
-            'readTime' => '5 menit baca',
-            'image' => asset('images/dashboard-crew/java-jazz.webp'),
-            'title' => 'Persiapan Hari-H Festival agar Berlangsung Aman & Tertib',
-            'intro' => 'Keberhasilan festival berskala menengah hingga besar sangat ditentukan oleh kesiapan Crew sebelum pintu venue dibuka. Perencanaan tim yang rapi mengurangi risiko bottleneck dan kelelahan saat bertugas.',
-            'points' => [
-                [
-                    'heading' => '1. Petakan Kuota Crew Berdasarkan Titik Padat',
-                    'body' => 'Hitung kebutuhan Crew per divisi (ticketing, usher, keamanan area, FOH, hingga medis) dan sediakan 10–15% Crew cadangan (floater) untuk rotasi istirahat.',
-                ],
-                [
-                    'heading' => '2. Wajibkan Technical Meeting & Briefing Alur',
-                    'body' => 'Bagikan peta venue, kanal komunikasi darurat, serta SOP eskalasi masalah minimal H-2 sebelum acara agar setiap Crew memahami tanggung jawabnya sejak awal.',
-                ],
-                [
-                    'heading' => '3. Kelola Seleksi & Absensi Terpusat',
-                    'body' => 'Gunakan sistem rekrutmen terpusat seperti VOLA untuk menyaring calon Crew sesuai keahlian, mengonfirmasi kehadiran Crew, dan memastikan koordinasi tim lebih terukur.',
-                ],
-            ],
-            'closing' => 'Sedang merencanakan konser, expo, atau festival? Publikasikan kebutuhan Crew Anda lebih cepat melalui dasbor EO VOLA.',
-            'ctaLabel' => 'Daftarkan Event Sekarang',
-            'ctaUrl' => $createEventUrl,
-        ],
-    ];
+
 @endphp
 
 <!-- Scroll Progress Bar -->
@@ -167,17 +98,13 @@
         <nav class="hidden md:flex items-center md:gap-5 lg:gap-8" id="lp-navigation" aria-label="Navigasi utama">
             <a href="#beranda" class="lp-nav-link is-active text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap" aria-current="location">Beranda</a>
             <a href="#event" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Cari Event</a>
-            <a href="#wawasan" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Wawasan</a>
+            <a href="#berita" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Berita</a>
             <a href="#tentang" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Tentang</a>
         </nav>
 
         <!-- Kanan: Tombol Aksi + Burger Dropdown Toggle (< md) -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             @if ($activeUser)
-                <a href="{{ route('login') }}"
-                   class="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:border-brand-500 hover:text-brand-600 transition-all">
-                    Masuk
-                </a>
                 <a href="{{ $dashboardUrl }}"
                    class="lp-btn-shimmer inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 hover:-translate-y-0.5 transition-all">
                     Dashboard
@@ -234,12 +161,12 @@
                     </svg>
                     <span>Cari Event</span>
                 </a>
-                <a href="#wawasan" @click="mobileMenuOpen = false"
+                <a href="#berita" @click="mobileMenuOpen = false"
                    class="lp-mobile-nav-link flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50/80 hover:bg-indigo-50 hover:text-brand-600 transition-colors">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
-                    <span>Wawasan</span>
+                    <span>Berita</span>
                 </a>
                 <a href="#tentang" @click="mobileMenuOpen = false"
                    class="lp-mobile-nav-link flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50/80 hover:bg-indigo-50 hover:text-brand-600 transition-colors">
@@ -652,116 +579,7 @@
     <!-- =================================================
          INSIGHTS / PUSAT WAWASAN CREW EVENT
     ================================================= -->
-    <section id="wawasan" class="py-16 sm:py-20 lg:py-24 bg-[#FFFBEB] border-y border-amber-200/60 scroll-mt-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="lp-reveal max-w-2xl mx-auto text-center">
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-bold tracking-wider uppercase">
-                    Pusat Edukasi
-                </span>
-                <h2 class="mt-3 text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 tracking-tight">
-                    Pusat Wawasan Crew Event
-                </h2>
-                <p class="mt-3 text-sm sm:text-base text-slate-600">
-                    Tips praktis, panduan lapangan, dan kisah inspiratif untuk memulai perjalananmu sebagai Crew di industri event.
-                </p>
-            </div>
-
-            <div class="mt-8 sm:mt-12 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
-                <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-xl hover:shadow-amber-900/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="0">
-                    <div class="overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/10] bg-slate-100 shrink-0">
-                        <img src="{{ asset('images/dashboard-crew/green-marathon.webp').'?v=20261126' }}"
-                             alt="Tips membangun CV Crew event"
-                             loading="lazy"
-                             width="800"
-                             height="500"
-                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                    </div>
-                    <div class="p-3.5 sm:p-5 lg:p-6 flex flex-col flex-1 min-w-0">
-                        <span class="self-start inline-flex px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-50 text-brand-700 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase">
-                            Tips Karir
-                        </span>
-                        <h3 class="mt-2 sm:mt-3 text-xs sm:text-base font-bold text-slate-900 leading-snug line-clamp-3 group-hover:text-brand-600 transition-colors">
-                            Cara Bikin CV Crew Event yang Langsung Dilirik Promotor
-                        </h3>
-                        <p class="mt-1.5 sm:mt-2 text-[11px] sm:text-sm text-slate-500 leading-relaxed flex-1 line-clamp-3">
-                            Kenali keterampilan operasional dasar, tonjolkan pengalaman kepanitiaan, dan susun portofolio digital yang ringkas namun kuat.
-                        </p>
-                        <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs">
-                            <span class="text-slate-400 font-medium">3 menit baca</span>
-                            <button type="button"
-                                    @click="$dispatch('open-public-article', { key: 'cv-crew' })"
-                                    class="inline-flex items-center gap-1 font-bold text-brand-600 hover:text-brand-700 cursor-pointer">
-                                <span>Baca selengkapnya</span>
-                                <span aria-hidden="true">→</span>
-                            </button>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-xl hover:shadow-amber-900/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="100">
-                    <div class="overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/10] bg-slate-100 shrink-0">
-                        <img src="{{ asset('images/dashboard-crew/tech-summit.webp').'?v=20261126' }}"
-                             alt="Kisah perjalanan Crew menjadi koordinator lapangan"
-                             loading="lazy"
-                             width="800"
-                             height="500"
-                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                    </div>
-                    <div class="p-3.5 sm:p-5 lg:p-6 flex flex-col flex-1 min-w-0">
-                        <span class="self-start inline-flex px-2.5 py-0.5 sm:py-1 rounded-full bg-amber-100/80 text-amber-800 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase">
-                            Kisah Sukses
-                        </span>
-                        <h3 class="mt-2 sm:mt-3 text-xs sm:text-base font-bold text-slate-900 leading-snug line-clamp-3 group-hover:text-brand-600 transition-colors">
-                            Dari Crew ke Koordinator Lapangan: Pengalaman Nyata di Event
-                        </h3>
-                        <p class="mt-1.5 sm:mt-2 text-[11px] sm:text-sm text-slate-500 leading-relaxed flex-1 line-clamp-3">
-                            Pengalaman langsung di lapangan melatih komunikasi cepat, kepemimpinan tim, serta kemampuan beradaptasi di situasi dinamis.
-                        </p>
-                        <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs">
-                            <span class="text-slate-400 font-medium">4 menit baca</span>
-                            <button type="button"
-                                    @click="$dispatch('open-public-article', { key: 'koordinator-lapangan' })"
-                                    class="inline-flex items-center gap-1 font-bold text-brand-600 hover:text-brand-700 cursor-pointer">
-                                <span>Baca selengkapnya</span>
-                                <span aria-hidden="true">→</span>
-                            </button>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="lp-reveal group min-w-0 flex flex-row lg:flex-col overflow-hidden bg-white rounded-xl sm:rounded-2xl border border-amber-200/70 shadow-sm hover:shadow-xl hover:shadow-amber-900/10 hover:-translate-y-1.5 transition-all duration-300" data-reveal-delay="180">
-                    <div class="overflow-hidden w-2/5 sm:w-[38%] lg:w-full lg:aspect-[16/10] bg-slate-100 shrink-0">
-                        <img src="{{ asset('images/dashboard-crew/java-jazz.webp').'?v=20261126' }}"
-                             alt="Persiapan hari H festival musik agar tertib dan lancar"
-                             loading="lazy"
-                             width="800"
-                             height="500"
-                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                    </div>
-                    <div class="p-3.5 sm:p-5 lg:p-6 flex flex-col flex-1 min-w-0">
-                        <span class="self-start inline-flex px-2.5 py-0.5 sm:py-1 rounded-full bg-emerald-50 text-emerald-700 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase">
-                            Info EO
-                        </span>
-                        <h3 class="mt-2 sm:mt-3 text-xs sm:text-base font-bold text-slate-900 leading-snug line-clamp-3 group-hover:text-brand-600 transition-colors">
-                            Persiapan Hari-H Festival agar Berlangsung Aman &amp; Tertib
-                        </h3>
-                        <p class="mt-1.5 sm:mt-2 text-[11px] sm:text-sm text-slate-500 leading-relaxed flex-1 line-clamp-3">
-                            Perencanaan kuota per divisi, briefing alur komunikasi, dan pembagian peran yang jelas membantu acara berjalan mulus.
-                        </p>
-                        <div class="mt-3 sm:mt-5 pt-2.5 sm:pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs">
-                            <span class="text-slate-400 font-medium">5 menit baca</span>
-                            <button type="button"
-                                    @click="$dispatch('open-public-article', { key: 'persiapan-hari-h' })"
-                                    class="inline-flex items-center gap-1 font-bold text-brand-600 hover:text-brand-700 cursor-pointer">
-                                <span>Baca selengkapnya</span>
-                                <span aria-hidden="true">→</span>
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
+    <x-news-carousel :articles="$newsArticles" :date="$newsDate" :popup-article="$newsPopupArticle" :user="$newsUser" :interested-ids="$interestedNewsIds" />
 
     <!-- =================================================
          TESTIMONIALS / KESAN PENGUJI BETA KAMI
@@ -861,77 +679,7 @@
 <!-- Modal Detail Event (Bergaya Admin) -->
 <x-public-event-modal />
 
-<!-- Modal Baca Artikel Pusat Wawasan -->
-<div x-data="{
-        articles: @js($insightArticles),
-        activeArticle: null,
-        openArticle(key) {
-            if (!key || !this.articles[key]) return;
-            this.activeArticle = this.articles[key];
-            this.$dispatch('open-modal', 'public-article-modal');
-        }
-    }"
-    @open-public-article.window="openArticle($event.detail.key)">
-    <x-modal name="public-article-modal" :show="false" maxWidth="2xl" zIndex="50">
-        <template x-if="activeArticle">
-            <div class="p-5 flex flex-col flex-1 min-h-0 overflow-hidden font-sans">
-                <!-- Header -->
-                <div class="pb-3 border-b border-gray-100 shrink-0">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase"
-                                  :class="activeArticle.badgeClass"
-                                  x-text="activeArticle.badge"></span>
-                            <span class="text-[11px] font-medium text-gray-400" x-text="activeArticle.readTime"></span>
-                        </div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-gray-900 mt-1.5 leading-snug"
-                            x-text="activeArticle.title"></h2>
-                    </div>
-                </div>
 
-                <!-- Scrollable Content -->
-                <div class="space-y-4 text-xs sm:text-sm text-slate-600 flex-1 overflow-y-auto overscroll-y-contain min-h-0 py-3.5 pr-1 custom-scrollbar">
-                    <div class="overflow-hidden rounded-xl aspect-[16/9] bg-slate-100 border border-slate-200/70">
-                        <img :src="activeArticle.image"
-                             :alt="activeArticle.title"
-                             x-on:error="if (activeArticle) $el.src = '{{ asset('images/event-placeholder.svg') }}'"
-                             class="w-full h-full object-cover">
-                    </div>
-
-                    <p class="leading-relaxed text-slate-700 font-medium" x-text="activeArticle.intro"></p>
-
-                    <div class="space-y-3">
-                        <template x-for="point in activeArticle.points" :key="point.heading">
-                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                                <h3 class="text-xs sm:text-sm font-bold text-slate-900" x-text="point.heading"></h3>
-                                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" x-text="point.body"></p>
-                            </div>
-                        </template>
-                    </div>
-
-                    <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-indigo-900 leading-relaxed"
-                         x-text="activeArticle.closing"></div>
-                </div>
-
-                <!-- Footer -->
-                <div class="pt-3 border-t border-gray-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 shrink-0">
-                    <button type="button"
-                            @click="$dispatch('close-modal', 'public-article-modal')"
-                            class="px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 transition-colors">
-                        Tutup
-                    </button>
-                    <a :href="activeArticle.ctaUrl"
-                       class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-colors">
-                        <span x-text="activeArticle.ctaLabel"></span>
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </template>
-    </x-modal>
-</div>
 
 <!-- =================================================
      FOOTER (Reusable Component)
@@ -945,7 +693,7 @@
     const desktopLinks = Array.from(document.querySelectorAll('#lp-navigation a[href^="#"]'));
     const mobileLinks = Array.from(document.querySelectorAll('#lp-mobile-nav a[href^="#"]'));
     const allNavLinks = [...desktopLinks, ...mobileLinks];
-    const sectionIds = ['beranda', 'tentang', 'event', 'wawasan'];
+    const sectionIds = ['beranda', 'tentang', 'event', 'berita'];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
     let navTargetSectionId = null;

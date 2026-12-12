@@ -171,6 +171,11 @@ input::-webkit-credentials-auto-fill-button {
     }
 }
 
+.news-card-highlight {
+    border-color: #ea580c !important;
+    box-shadow: 0 0 0 2px #fbbf24, 0 0 0 5px rgba(249, 115, 22, .38), 0 0 26px 7px rgba(234, 88, 12, .4), 0 10px 28px -8px rgba(220, 38, 38, .28);
+}
+
 /* Custom scrollbar for Glassmorphism Auth Cards */
 .custom-scrollbar::-webkit-scrollbar {
     width: 5px;

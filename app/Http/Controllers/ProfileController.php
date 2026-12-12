@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Throwable;
 
 class ProfileController extends Controller
 {
@@ -24,11 +25,27 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
+        $emailChanged = $request->user()->isDirty('email');
+
+        if ($emailChanged) {
             $request->user()->email_verified_at = null;
         }
 
         $request->user()->save();
+
+        if ($emailChanged) {
+            $response = to_route('verification.notice', ['account' => $request->user()->id]);
+
+            try {
+                $request->user()->sendEmailVerificationNotification();
+            } catch (Throwable $exception) {
+                report($exception);
+
+                return $response->withErrors(['verification' => 'Email diperbarui, tetapi email verifikasi belum berhasil dikirim. Silakan coba kirim ulang.']);
+            }
+
+            return $response->with('status', 'verification-link-sent');
+        }
 
         $redirectRoute = $request->routeIs('eo.*') ? 'eo.profile.edit' : 'profile.edit';
 

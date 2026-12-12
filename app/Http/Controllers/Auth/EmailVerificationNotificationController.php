@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Throwable;
 
 class EmailVerificationNotificationController extends Controller
 {
@@ -24,7 +25,13 @@ class EmailVerificationNotificationController extends Controller
             return redirect()->intended($dashboardRoute);
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->withErrors(['verification' => 'Email verifikasi belum berhasil dikirim. Silakan coba lagi.']);
+        }
 
         return back()->with('status', 'verification-link-sent');
     }

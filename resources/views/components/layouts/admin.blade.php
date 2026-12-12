@@ -316,6 +316,19 @@
                         @endif
                     </a>
 
+                    <a href="{{ route('admin.news.index') }}"
+                        class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('admin.news.*', 'admin.news-date.*') ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v15H4z M8 9h8 M8 13h8 M8 17h4" />
+                            </svg>
+                            Kelola Berita
+                        </div>
+                        @if ($pendingNewsCount > 0)
+                            <span aria-label="{{ $pendingNewsCount }} berita menunggu tinjauan" class="bg-amber-100 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">{{ $pendingNewsCount }}</span>
+                        @endif
+                    </a>
+
                     <!-- Pengguna -->
                     <a href="{{ route('admin.users.index') }}"
                         class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('admin.users*') ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
