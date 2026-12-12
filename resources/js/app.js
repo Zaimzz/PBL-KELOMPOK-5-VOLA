@@ -1,4 +1,6 @@
 import Alpine from 'alpinejs';
+import newsCarousel from './news-carousel';
+import newsForm from './news-form';
 
 window.Alpine = Alpine;
 
@@ -41,5 +43,8 @@ window.Alpine = Alpine;
         }
     });
 })();
+
+Alpine.data('newsCarousel', newsCarousel);
+Alpine.data('newsForm', newsForm);
 
 Alpine.start();

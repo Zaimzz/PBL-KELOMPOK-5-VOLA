@@ -49,6 +49,13 @@
                 'badge_class' => 'bg-red-100 text-red-700',
                 'badge_title' => 'event ditolak perlu diperbaiki',
             ],
+            [
+                'key' => 'news',
+                'label' => 'Berita',
+                'route' => 'eo.news.index',
+                'active' => 'eo.news.*',
+                'icon' => 'M4 5h16v14H4z M8 9h8 M8 13h8 M8 16h4',
+            ],
         ],
         'Rekrutmen' => [
             [
@@ -99,7 +106,7 @@
         ],
     ];
 
-    $eoAllowedMenus = ['dashboard', 'events', 'applicants', 'crew', 'billing', 'organization', 'profile'];
+    $eoAllowedMenus = ['dashboard', 'events', 'news', 'applicants', 'crew', 'billing', 'organization', 'profile'];
     $eoExplicitMenu = strtolower(trim((string) request()->query('menu', '')));
     $eoFromQuery = strtolower(trim((string) request()->query('from', '')));
     $eoPreviousPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
@@ -128,6 +135,7 @@
         in_array($activeMenu, $eoAllowedMenus, true) => $activeMenu,
         request()->routeIs('eo.dashboard') => 'dashboard',
         request()->routeIs('eo.events.index') => 'events',
+        request()->routeIs('eo.news.*') => 'news',
         request()->routeIs('eo.applicants.*') => 'applicants',
         request()->routeIs('eo.crew.*') => 'crew',
         request()->routeIs('eo.billing.index') => 'billing',

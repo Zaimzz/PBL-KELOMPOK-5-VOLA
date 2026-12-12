@@ -105,6 +105,15 @@
                 'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
             ],
         ],
+        'Berita' => [
+            [
+                'key' => 'news-interested',
+                'label' => 'Berita Tertarik',
+                'route' => 'crew.news.interested',
+                'active' => request()->routeIs('crew.news.*'),
+                'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
+            ],
+        ],
         'Aktivitas Saya' => [
             [
                 'key' => 'applications',
