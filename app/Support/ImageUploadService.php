@@ -18,6 +18,19 @@ class ImageUploadService
 
     private const MAX_PIXELS = 40_000_000;
 
+    public function storeImage(UploadedFile $file, string $directory, ?int $maxWidth = 2400): string
+    {
+        if (! $this->isSupportedImage($file)) {
+            throw new RuntimeException('Berkas harus berupa gambar JPG, PNG, WebP, atau AVIF.');
+        }
+
+        $webp = $this->convertToWebp($file->get(), $maxWidth);
+        $path = $this->joinPath($directory, pathinfo($file->hashName(), PATHINFO_FILENAME).'.webp');
+        $this->putWebp($path, $webp);
+
+        return $path;
+    }
+
     /**
      * Simpan gambar sebagai WebP atau simpan dokumen non-gambar tanpa perubahan.
      */
