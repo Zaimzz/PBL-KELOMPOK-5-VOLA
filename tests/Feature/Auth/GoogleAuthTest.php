@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\NewsArticle;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -55,9 +56,9 @@ class GoogleAuthTest extends TestCase
         ]);
     }
 
-    private function getGoogleCallback(): TestResponse
+    private function getGoogleCallback(array $session = []): TestResponse
     {
-        return $this->withSession(['supabase_google_code_verifier' => self::VERIFIER])
+        return $this->withSession(['supabase_google_code_verifier' => self::VERIFIER, ...$session])
             ->get(route('auth.google.callback', ['code' => 'test-auth-code']));
     }
 
@@ -155,9 +156,11 @@ class GoogleAuthTest extends TestCase
 
         $this->fakeSupabaseGoogleUser('google-linked-789', $user->name, 'linked@example.com');
 
-        $response = $this->getGoogleCallback();
+        $article = NewsArticle::factory()->create();
+        $popupUrl = route('home', ['berita' => $article->id]).'#berita';
+        $response = $this->getGoogleCallback(['url.intended' => $popupUrl]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect($popupUrl);
         $response->assertCookie('vola_session_active');
         $this->assertAuthenticatedAs($user);
     }

@@ -19,10 +19,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     });
 
     // Endpoint Terproteksi Token Sanctum
-    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+    Route::middleware(['auth:sanctum', 'verified', 'throttle:api'])->group(function (): void {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
-        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-        Route::post('/logout-all', [AuthController::class, 'logoutAll'])->name('logout-all');
+        Route::post('/logout', [AuthController::class, 'logout'])->withoutMiddleware('verified')->name('logout');
+        Route::post('/logout-all', [AuthController::class, 'logoutAll'])->withoutMiddleware('verified')->name('logout-all');
 
         // Lamaran Volunteer (dengan Token Abilities + Idempotency Key di POST)
         Route::get('/applications', [ApplicationController::class, 'index'])

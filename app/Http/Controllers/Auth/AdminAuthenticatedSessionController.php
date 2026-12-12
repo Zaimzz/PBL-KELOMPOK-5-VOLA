@@ -41,6 +41,10 @@ class AdminAuthenticatedSessionController extends Controller
             Cookie::queue(Cookie::forget('vola_remember_admin'));
         }
 
+        if (! Auth::guard('admin')->user()->hasVerifiedEmail()) {
+            return to_route('verification.notice', ['account' => Auth::guard('admin')->id()]);
+        }
+
         return redirect()->intended(route('admin.dashboard', absolute: false));
     }
 

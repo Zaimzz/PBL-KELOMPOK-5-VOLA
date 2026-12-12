@@ -248,6 +248,7 @@ Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
             ->name('password.update');
 
         Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+            ->withoutMiddleware('verified')
             ->middleware('throttle:6,1')
             ->name('verification.send');
 

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\NewsArticle;
+use App\Support\NewsRotation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,8 +18,16 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request, NewsRotation $rotation): View
     {
+        $articleId = $request->integer('berita');
+        $article = $articleId > 0 ? NewsArticle::query()->visibleOn($rotation->date())->find($articleId) : null;
+
+        if ($article) {
+            $request->session()->put('url.intended', route('home', ['berita' => $article->id]).'#berita');
+            $request->session()->flash('status', 'Masuk sebagai Crew untuk kembali ke berita yang kamu pilih.');
+        }
+
         return view('auth.login');
     }
 
@@ -61,6 +71,20 @@ class AuthenticatedSessionController extends Controller
                 Cookie::queue('vola_session_active_eo', '1', 0, '/', null, null, false, false, 'Lax');
                 Cookie::queue(Cookie::forget('vola_remember_eo'));
             }
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            $verificationNotice = route('verification.notice', ['account' => $user->id]);
+            $verificationPath = parse_url(route('verification.verify', [
+                'id' => $user->id,
+                'hash' => sha1($user->getEmailForVerification()),
+            ]), PHP_URL_PATH);
+
+            if (parse_url((string) $request->session()->get('url.intended', ''), PHP_URL_PATH) === $verificationPath) {
+                return redirect()->intended($verificationNotice);
+            }
+
+            return redirect($verificationNotice);
         }
 
         $dashboardRoute = match ($user->role) {
