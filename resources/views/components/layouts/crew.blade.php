@@ -758,7 +758,7 @@
      role="dialog"
      aria-modal="true"
      aria-labelledby="crew-confirm-modal-title"
-     style="display: none;">
+     style="display: none; z-index: 80;">
     <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
          @click="if (!isLoading) close()"></div>
 
