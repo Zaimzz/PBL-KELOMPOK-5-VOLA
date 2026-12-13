@@ -96,6 +96,7 @@ class RegisteredUserController extends Controller
         if ($request->hasSession()) {
             $request->session()->regenerate();
             $request->session()->put("auth_remember_{$guardName}", false);
+            $request->session()->flash('vola_tab_guard', $guardName);
 
             if ($guardName === 'crew') {
                 $request->session()->put('auth_remember', false);

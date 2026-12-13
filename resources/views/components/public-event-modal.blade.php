@@ -33,7 +33,12 @@
                     throw new Error('Gagal memuat rincian event (HTTP ' + response.status + ')');
                 }
 
-                this.currentEvent = await response.json();
+                const payload = await response.json();
+                if (window.__volaAuthIsolated && window.__volaResolvedTabGuard !== 'crew') {
+                    payload.is_crew_authenticated = false;
+                    payload.apply_url = @js(route('register', ['role' => 'volunteer']));
+                }
+                this.currentEvent = payload;
                 this.posterLoading = Boolean(this.currentEvent.has_poster && this.currentEvent.poster_url);
             } catch (error) {
                 this.hasError = true;

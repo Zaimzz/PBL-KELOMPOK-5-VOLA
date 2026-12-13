@@ -19,6 +19,9 @@
             display: none !important;
         }
     </style>
+    <script>
+        try { sessionStorage.setItem('vola_tab_guard', 'crew'); } catch (_) {}
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 @php

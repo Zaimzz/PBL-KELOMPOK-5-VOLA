@@ -2,7 +2,7 @@
     <div class="w-full bg-white/90 backdrop-blur-xl rounded-[28px] shadow-[0_20px_50px_rgba(69,52,230,0.08)] hover:shadow-[0_25px_60px_rgba(69,52,230,0.12)] p-6 sm:p-10 z-10 border border-white/80 transition-all duration-300 animate-card-entry">
         
         <div class="flex justify-center mb-5 animate-stagger-item delay-50">
-            <div class="flex items-center justify-center w-14 h-14 bg-indigo-50/90 rounded-2xl text-[#4534E6] shadow-sm border border-indigo-100/50">
+            <div class="flex items-center justify-center w-14 h-14 bg-indigo-50/90 rounded-2xl text-[#4534E6] shadow-sm border border-indigo-100/50 transition-transform duration-300 hover:scale-105">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v5h5" />
@@ -71,7 +71,7 @@
                     </div>
 
                     <!-- Crew -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio" name="role" value="volunteer" x-model="role" @change="errors.role = ''; errors.email = ''" class="sr-only" {{ old('role', 'volunteer') === 'volunteer' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'volunteer' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
@@ -83,7 +83,7 @@
                     </label>
 
                     <!-- EO -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio" name="role" value="eo" x-model="role" @change="errors.role = ''; errors.email = ''" class="sr-only" {{ old('role') === 'eo' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'eo' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
@@ -124,7 +124,7 @@
             <div class="pt-1 animate-stagger-item delay-250">
                 <button type="submit" 
                         :disabled="isSubmitting"
-                        class="group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                        class="lp-btn-shimmer group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
                     <span x-show="!isSubmitting" class="flex items-center justify-center transition-opacity duration-150">
                         <span>Kirim Tautan Reset</span>
                         <svg class="ml-2 w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>

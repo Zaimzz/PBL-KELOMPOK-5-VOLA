@@ -179,7 +179,7 @@
 
                     <button type="button"
                             @click="showPassword = !showPassword"
-                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 transition-colors duration-200"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 hover:scale-110 active:scale-95 transition-all duration-200"
                             aria-label="Toggle password visibility">
 
                         <!-- Password Hidden -->
@@ -294,7 +294,7 @@
 
                     <button type="button"
                             @click="showConfirmPassword = !showConfirmPassword"
-                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 transition-colors duration-200"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 hover:scale-110 active:scale-95 transition-all duration-200"
                             aria-label="Toggle confirm password visibility">
 
                         <!-- Password Hidden -->
@@ -334,7 +334,7 @@
             <div class="pt-1.5 animate-stagger-item delay-300">
                 <button type="submit"
                         :disabled="isSubmitting"
-                        class="group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                        class="lp-btn-shimmer group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
 
                     <span x-show="!isSubmitting"
                           class="flex items-center justify-center transition-opacity duration-150">

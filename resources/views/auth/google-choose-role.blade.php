@@ -53,7 +53,7 @@
                     </div>
 
                     <!-- Crew -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio" name="role" value="volunteer" x-model="role" @change="errors.role = ''" class="sr-only" {{ old('role', 'volunteer') === 'volunteer' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'volunteer' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
@@ -65,7 +65,7 @@
                     </label>
 
                     <!-- EO -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio" name="role" value="eo" x-model="role" @change="errors.role = ''" class="sr-only" {{ old('role') === 'eo' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'eo' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
@@ -82,7 +82,7 @@
             <div class="pt-1 animate-stagger-item delay-200">
                 <button type="submit"
                         :disabled="isSubmitting"
-                        class="group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                        class="lp-btn-shimmer group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
                     <span x-show="!isSubmitting" class="flex items-center justify-center transition-opacity duration-150">
                         <span x-text="role === 'volunteer' ? 'Selesaikan sebagai Crew' : 'Selesaikan sebagai Event Organizer'"></span>
                         <svg class="ml-2 w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>

@@ -118,7 +118,7 @@
                     </div>
 
                     <!-- Crew -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio"
                                name="role"
                                value="volunteer"
@@ -144,7 +144,7 @@
                     </label>
 
                     <!-- Event Organizer -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio"
                                name="role"
                                value="eo"
@@ -257,7 +257,7 @@
                     <!-- Toggle Password Visibility -->
                     <button type="button"
                             @click="showPassword = !showPassword"
-                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 transition-colors duration-200"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 hover:scale-110 active:scale-95 transition-all duration-200"
                             aria-label="Toggle password visibility">
 
                         <!-- Password Hidden -->
@@ -333,7 +333,7 @@
             <div class="pt-1 animate-stagger-item delay-350">
                 <button type="submit"
                         :disabled="isSubmitting"
-                        class="group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                        class="lp-btn-shimmer group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
 
                     <span x-show="!isSubmitting"
                           class="flex items-center justify-center transition-opacity duration-150">
@@ -393,9 +393,9 @@
 
                 <div>
                     <a href="{{ route('auth.google.redirect') }}"
-                       class="w-full inline-flex justify-center items-center py-3.5 px-4 rounded-xl bg-[#F8F9FA]/90 hover:bg-white text-sm font-semibold text-gray-700 border border-gray-200/70 hover:border-gray-300 hover:shadow-sm active:scale-95 transition-all duration-200">
+                       class="group w-full inline-flex justify-center items-center py-3.5 px-4 rounded-xl bg-[#F8F9FA]/90 hover:bg-white text-sm font-semibold text-gray-700 border border-gray-200/70 hover:border-gray-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200">
 
-                        <svg class="w-5 h-5 mr-3 flex-shrink-0"
+                        <svg class="w-5 h-5 mr-3 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
                              viewBox="0 0 24 24"
                              fill="none"
                              xmlns="http://www.w3.org/2000/svg">

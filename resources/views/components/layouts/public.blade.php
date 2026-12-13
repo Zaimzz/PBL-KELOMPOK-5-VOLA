@@ -15,6 +15,7 @@
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-public-tab-sync />
 </head>
 <body class="antialiased bg-gray-50 text-gray-900">
 
@@ -30,19 +31,8 @@
                     <a href="{{ route('events.index') }}" class="text-sm text-gray-600 hover:text-brand-600">Cari Event</a>
                 </div> --}}
 
-                @php
-                    $publicActiveUser = auth('crew')->user() ?? auth('eo')->user() ?? auth('admin')->user();
-                @endphp
                 <div class="flex items-center gap-3">
-                    @if ($publicActiveUser)
-                        <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-brand-600">Masuk</a>
-                        <a href="{{ match($publicActiveUser->role) { \App\Enums\UserRole::Admin => route('admin.dashboard'), \App\Enums\UserRole::Eo => route('eo.dashboard'), default => route('dashboard') } }}" class="text-sm font-medium text-brand-600">Dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}" class="text-sm text-gray-600 hover:text-brand-600">Masuk</a>
-                        <a href="{{ route('register') }}" class="text-sm px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700">
-                            Daftar
-                        </a>
-                    @endif
+                    <x-public-auth-actions />
                 </div>
             </div>
         </div>

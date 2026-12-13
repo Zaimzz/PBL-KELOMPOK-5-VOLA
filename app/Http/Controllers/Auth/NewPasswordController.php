@@ -49,8 +49,8 @@ class NewPasswordController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',
             'password.min' => 'Kata sandi minimal 8 karakter.',
-            'password.letters' => 'Kata sandi minimal 8 karakter.',
-            'password.numbers' => 'Kata sandi minimal 8 karakter.',
+            'password.letters' => 'Kata sandi harus minimal 8 karakter dan mengandung huruf serta angka.',
+            'password.numbers' => 'Kata sandi harus minimal 8 karakter dan mengandung huruf serta angka.',
         ]);
 
         $status = Password::broker()->reset(
