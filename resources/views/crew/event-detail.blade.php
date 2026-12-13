@@ -21,6 +21,10 @@
             return this.positions.find(p => p.id === this.selectedPositionId) || null;
         },
         selectPosition(positionId) {
+            const target = this.positions.find(p => p.id === positionId);
+            if (target && target.is_full && !target.is_applied) {
+                return;
+            }
             this.selectedPositionId = positionId;
             this.selectionHint = false;
             this.showApplicationForm = false;
@@ -50,6 +54,11 @@
             }
             if (this.selectedPosition && this.selectedPosition.is_applied) {
                 this.modalMessage = 'Kamu sudah melamar untuk posisi ini. Silakan pilih posisi lain jika ingin mendaftar di event ini.';
+                this.showErrorModal = true;
+                return;
+            }
+            if (this.selectedPosition && this.selectedPosition.is_full) {
+                this.modalMessage = 'Kuota untuk posisi ini sudah terpenuhi. Silakan pilih posisi lain yang masih tersedia.';
                 this.showErrorModal = true;
                 return;
             }
@@ -555,11 +564,10 @@
                     <!-- Daftar Posisi Volunteer -->
                     <div class="divide-y divide-slate-100">
                         @foreach($positions as $position)
-                            <div class="relative px-5 sm:px-6 py-5 transition-colors cursor-pointer"
-                                 :class="selectedPositionId === {{ $position['id'] }}
-                                    ? 'bg-indigo-50/55'
-                                    : 'hover:bg-slate-50/70'"
-                                 @click="selectPosition({{ $position['id'] }})">
+                            @php($isPositionFull = !empty($position['is_full']) && empty($position['is_applied']))
+                            <div class="relative px-5 sm:px-6 py-5 transition-colors {{ $isPositionFull ? 'bg-slate-50/70 opacity-85 cursor-not-allowed' : 'cursor-pointer' }}"
+                                 :class="{{ $isPositionFull ? "''" : "(selectedPositionId === {$position['id']} ? 'bg-indigo-50/55' : 'hover:bg-slate-50/70')" }}"
+                                 @if(!$isPositionFull) @click="selectPosition({{ $position['id'] }})" @endif>
                                 <span x-show="selectedPositionId === {{ $position['id'] }}"
                                       x-cloak
                                       class="pointer-events-none absolute inset-y-0 left-0 w-1 bg-brand-600"
@@ -570,9 +578,15 @@
                                         <h3 class="text-base font-bold text-slate-900 leading-snug">{{ $position['title'] }}</h3>
 
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="inline-flex items-center px-2.5 py-0.5 bg-amber-50 text-amber-700 text-[11px] font-bold rounded-full border border-amber-200/70">
-                                                Sisa {{ $position['sisa_kursi'] }} Kursi
-                                            </span>
+                                            @if(!empty($position['is_full']))
+                                                <span class="inline-flex items-center px-2.5 py-0.5 bg-rose-50 text-rose-700 text-[11px] font-bold rounded-full border border-rose-200/70">
+                                                    Kuota Penuh
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2.5 py-0.5 bg-amber-50 text-amber-700 text-[11px] font-bold rounded-full border border-amber-200/70">
+                                                    Sisa {{ $position['sisa_kursi'] }} Kursi
+                                                </span>
+                                            @endif
 
                                             <span class="inline-flex items-center gap-1 text-xs text-slate-500">
                                                 &bull; Kuota <strong class="font-semibold text-slate-700">{{ $position['quota'] }} Orang</strong>
@@ -595,22 +609,31 @@
                                         </div>
                                     </div>
 
-                                    <button type="button"
-                                            @click.stop="selectPosition({{ $position['id'] }})"
-                                            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer"
-                                            :class="selectedPositionId === {{ $position['id'] }}
-                                                ? 'bg-brand-600 text-white shadow-xs hover:bg-brand-700'
-                                                : 'bg-indigo-50 text-brand-700 border border-indigo-200/70 hover:bg-indigo-100'">
-                                        <svg x-show="selectedPositionId === {{ $position['id'] }}" x-cloak class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                                        </svg>
-                                        <span x-text="selectedPositionId === {{ $position['id'] }}
-                                            ? 'Dipilih'
-                                            : (positions.find(p => p.id === {{ $position['id'] }})?.is_applied ? 'Lihat Pilihan' : 'Pilih Posisi')"></span>
-                                        <svg x-show="selectedPositionId !== {{ $position['id'] }}" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
-                                        </svg>
-                                    </button>
+                                    @if($isPositionFull)
+                                        <button type="button"
+                                                disabled
+                                                aria-disabled="true"
+                                                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl whitespace-nowrap bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
+                                            <span>Kuota Penuh</span>
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                                @click.stop="selectPosition({{ $position['id'] }})"
+                                                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all whitespace-nowrap cursor-pointer"
+                                                :class="selectedPositionId === {{ $position['id'] }}
+                                                    ? 'bg-brand-600 text-white shadow-xs hover:bg-brand-700'
+                                                    : 'bg-indigo-50 text-brand-700 border border-indigo-200/70 hover:bg-indigo-100'">
+                                            <svg x-show="selectedPositionId === {{ $position['id'] }}" x-cloak class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span x-text="selectedPositionId === {{ $position['id'] }}
+                                                ? 'Dipilih'
+                                                : (positions.find(p => p.id === {{ $position['id'] }})?.is_applied ? 'Lihat Pilihan' : 'Pilih Posisi')"></span>
+                                            <svg x-show="selectedPositionId !== {{ $position['id'] }}" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                                            </svg>
+                                        </button>
+                                    @endif
                                 </div>
 
                                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{{ $position['description'] }}</p>

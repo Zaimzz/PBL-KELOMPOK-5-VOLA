@@ -26,17 +26,18 @@ class AdminDashboardController extends Controller
 
         // Statistik dashboard jarang berubah per menit; cache menghilangkan
         // belasan round-trip query ke database remote di setiap navigasi.
-        $stats = Cache::remember('admin_dashboard_stats_v2_'.$admin->id, 60, function (): array {
+        $stats = Cache::remember('admin_dashboard_stats_v3_'.$admin->id.'_'.now()->format('Y-m'), 60, function (): array {
             $pendingEoCount = OrganizerProfile::where('verification_status', VerificationStatus::Pending)->count();
             $pendingReviewEventCount = Event::where('status', EventStatus::PendingReview)->count();
             $activeEventCount = Event::where('status', EventStatus::Active)->count();
-            $transactionCount = Payment::count();
 
-            // 1. Overview Metrics (At a Glance)
-            $monthlyRevenue = Payment::where('status', PaymentStatus::Paid)
+            // 1. Overview Metrics (At a Glance) — nominal & jumlah transaksi sama-sama periode bulan berjalan (Paid)
+            $monthlyPaidPayments = Payment::where('status', PaymentStatus::Paid)
                 ->whereYear('created_at', now()->year)
-                ->whereMonth('created_at', now()->month)
-                ->sum('amount');
+                ->whereMonth('created_at', now()->month);
+
+            $transactionCount = (clone $monthlyPaidPayments)->count();
+            $monthlyRevenue = (clone $monthlyPaidPayments)->sum('amount');
 
             $pendingReportsCount = class_exists(Report::class)
                 ? Report::whereIn('status', [ReportStatus::Pending, ReportStatus::InReview])->count()

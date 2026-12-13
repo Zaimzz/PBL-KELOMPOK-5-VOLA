@@ -118,6 +118,7 @@
                         <div class="min-w-0 leading-tight">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block truncate">Transaksi Bulan Ini</span>
                             <span class="text-sm font-extrabold text-slate-900 tabular-nums truncate block">Rp {{ number_format($monthlyRevenue, 0, ',', '.') }}</span>
+                            <span class="text-[10px] font-medium text-slate-500 tabular-nums block truncate">{{ number_format($transactionCount, 0, ',', '.') }} pembayaran lunas</span>
                         </div>
                     </div>
                     <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

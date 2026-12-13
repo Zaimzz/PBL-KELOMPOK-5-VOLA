@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Crew;
 
-use App\Enums\EventStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
@@ -32,9 +31,7 @@ class SearchController extends Controller
 
         $dbQuery = Event::query()
             ->with(['category', 'organizer', 'positions'])
-            ->where('status', EventStatus::Active)
-            ->whereNotNull('published_at')
-            ->whereDate('registration_deadline', '>=', now()->toDateString());
+            ->openForRegistration();
 
         $operator = $dbQuery->getConnection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
 

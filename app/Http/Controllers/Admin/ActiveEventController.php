@@ -64,9 +64,9 @@ class ActiveEventController extends Controller
             });
         }
 
-        // Status Filter
-        if ($request->filled('status') && $request->status !== 'all') {
-            $status = $request->status;
+        // Status Filter (default ke Event Aktif agar konsisten dengan angka Dashboard & metrik Total Event Aktif)
+        $status = $request->input('status', 'active');
+        if ($status !== 'all') {
             $today = now()->toDateString();
 
             if ($status === 'buka_rekrutmen') {

@@ -286,7 +286,7 @@ class CrewPerformanceTest extends TestCase
     {
         [$user, $profile] = $this->createVolunteer();
 
-        $event = Event::factory()->active()->create([
+        $event = Event::factory()->finished()->create([
             'organizer_id' => OrganizerProfile::factory()->verified()->create()->id,
             'title' => 'Konferensi Relawan Nasional',
         ]);

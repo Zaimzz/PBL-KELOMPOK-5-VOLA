@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Crew;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\EventStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Crew\ReportController as CrewReportController;
 use App\Models\Application;
+use App\Models\Event;
 use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -41,7 +43,9 @@ class HistoryController extends Controller
             ->with(['position.event.category', 'position.event.organizer'])
             ->orderByDesc('applied_at')
             ->orderByDesc('id')
-            ->get();
+            ->get()
+            ->filter(fn (Application $app): bool => $this->isEligibleForHistory($app))
+            ->values();
 
         $reportedUserIds = $allApplications
             ->map(fn (Application $app): ?int => $app->position?->event?->organizer?->user_id)
@@ -69,13 +73,28 @@ class HistoryController extends Controller
             );
         })->values();
 
-        [$counts, $totalCertificates] = Cache::remember('crew_history_counts_'.$profile->id, 60, function () use ($profile): array {
+        [$counts, $totalCertificates] = Cache::remember('crew_history_counts_v2_'.$profile->id.'_'.now()->toDateString(), 60, function () use ($profile): array {
+            $today = now()->toDateString();
+
             $appsSummary = Application::query()
                 ->join('event_positions', 'applications.position_id', '=', 'event_positions.id')
                 ->join('events', 'event_positions.event_id', '=', 'events.id')
                 ->leftJoin('event_categories', 'events.category_id', '=', 'event_categories.id')
                 ->where('applications.volunteer_profile_id', $profile->id)
-                ->whereIn('applications.status', ['accepted', 'rejected'])
+                ->where(function ($query) use ($today): void {
+                    $query->where('applications.status', ApplicationStatus::Rejected->value)
+                        ->orWhere(function ($acceptedQuery) use ($today): void {
+                            $acceptedQuery->where('applications.status', ApplicationStatus::Accepted->value)
+                                ->where(function ($completedQuery) use ($today): void {
+                                    $completedQuery->where('events.status', EventStatus::Finished->value)
+                                        ->orWhereDate('events.end_date', '<', $today)
+                                        ->orWhere(function ($fallbackQuery) use ($today): void {
+                                            $fallbackQuery->whereNull('events.end_date')
+                                                ->whereDate('events.start_date', '<', $today);
+                                        });
+                                });
+                        });
+                })
                 ->selectRaw("
                     LOWER(event_categories.name) as cat_name,
                     count(*) as total,
@@ -203,7 +222,7 @@ class HistoryController extends Controller
             ? $app->status->value
             : (string) $app->status;
 
-        if (! $event || $statusValue !== 'accepted') {
+        if (! $event || $statusValue !== 'accepted' || ! $this->isEventCompleted($event)) {
             abort(404, 'Sertifikat tidak tersedia untuk lamaran ini.');
         }
 
@@ -250,7 +269,9 @@ class HistoryController extends Controller
             ->whereIn('status', ['accepted', 'rejected'])
             ->with(['position.event.category', 'position.event.organizer'])
             ->orderByDesc('applied_at')
-            ->get();
+            ->get()
+            ->filter(fn (Application $app): bool => $this->isEligibleForHistory($app))
+            ->values();
 
         $displayName = $user->name ?? 'Volunteer';
         $displayEmail = $user->email ?? '-';
@@ -305,5 +326,37 @@ class HistoryController extends Controller
         ))
             ->header('Content-Type', 'text/html')
             ->header('Content-Disposition', 'inline; filename="'.$filename.'"');
+    }
+
+    private function isEligibleForHistory(Application $app): bool
+    {
+        $statusValue = $app->status instanceof ApplicationStatus
+            ? $app->status->value
+            : (string) $app->status;
+
+        if ($statusValue === ApplicationStatus::Rejected->value) {
+            return true;
+        }
+
+        if ($statusValue !== ApplicationStatus::Accepted->value) {
+            return false;
+        }
+
+        return $this->isEventCompleted($app->position?->event);
+    }
+
+    private function isEventCompleted(?Event $event): bool
+    {
+        if (! $event) {
+            return false;
+        }
+
+        if ($event->status === EventStatus::Finished) {
+            return true;
+        }
+
+        $referenceEndDate = $event->end_date ?? $event->start_date;
+
+        return $referenceEndDate !== null && now()->greaterThan($referenceEndDate->copy()->endOfDay());
     }
 }

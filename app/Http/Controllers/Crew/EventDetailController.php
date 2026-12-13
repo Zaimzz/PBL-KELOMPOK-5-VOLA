@@ -127,8 +127,11 @@ class EventDetailController extends Controller
                 'Networking dengan profesional di bidangnya',
             ];
 
-        $isFinished = $model->status === EventStatus::Finished;
+        $eventEndDate = $model->end_date ?? $model->start_date;
+        $isFinished = $model->status === EventStatus::Finished
+            || ($eventEndDate !== null && $eventEndDate->lt(today()));
         $isRegistrationOpen = $model->status === EventStatus::Active
+            && ! $isFinished
             && (! $model->registration_deadline || ! $model->registration_deadline->lt(today()));
         $eventStatusLabel = $isFinished
             ? 'Event Selesai'
@@ -227,6 +230,7 @@ class EventDetailController extends Controller
                 'requirements' => $requirements,
                 'is_selected' => false,
                 'is_applied' => in_array($pos->id, $appliedPositionIds, true),
+                'is_full' => $quota > 0 && $filled >= $quota,
                 'capacity' => $quota,
                 'filled' => $filled,
                 'percentage' => $pct,
