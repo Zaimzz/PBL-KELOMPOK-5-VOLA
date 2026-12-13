@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\EventStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Enums\VerificationStatus;
@@ -53,10 +52,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (Request $request, NewsRotation $rotation) {
-    $availableEvents = Event::query()
-        ->where('status', EventStatus::Active)
-        ->whereNotNull('published_at')
-        ->whereDate('registration_deadline', '>=', now()->toDateString());
+    $availableEvents = Event::query()->openForRegistration();
 
     $events = (clone $availableEvents)
         ->with(['category', 'organizer'])
@@ -272,37 +268,47 @@ Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
             ->name('events.show');
 
         Route::get('/events/{event}/edit', [EventController::class, 'edit'])
+            ->whereNumber('event')
             ->name('events.edit');
 
         Route::put('/events/{event}', [EventController::class, 'update'])
+            ->whereNumber('event')
             ->name('events.update');
 
         Route::delete('/events/{event}', [EventController::class, 'destroy'])
+            ->whereNumber('event')
             ->name('events.destroy');
 
         Route::post('/events/{event}/submit', [EventController::class, 'submit'])
+            ->whereNumber('event')
             ->middleware('eo.verified')
             ->name('events.submit');
 
         Route::post('/events/{event}/close', [EventController::class, 'close'])
+            ->whereNumber('event')
             ->name('events.close');
 
         Route::post('/events/{event}/finish', [EventController::class, 'finish'])
+            ->whereNumber('event')
             ->name('events.finish');
 
         Route::post('/events/{event}/positions', [EventPositionController::class, 'store'])
+            ->whereNumber('event')
             ->name('events.positions.store');
 
         Route::post('/events/{event}/positions/bulk', [EventPositionController::class, 'storeMany'])
+            ->whereNumber('event')
             ->name('events.positions.store-many');
 
         Route::get('/position-recommendation', [EventPositionController::class, 'recommendation'])
             ->name('positions.recommendation');
 
         Route::put('/events/{event}/positions/{position}', [EventPositionController::class, 'update'])
+            ->whereNumber(['event', 'position'])
             ->name('events.positions.update');
 
         Route::delete('/events/{event}/positions/{position}', [EventPositionController::class, 'destroy'])
+            ->whereNumber(['event', 'position'])
             ->name('events.positions.destroy');
 
         // Pendaftar (Applicant Management)
@@ -310,9 +316,11 @@ Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
             ->name('applicants.index');
 
         Route::patch('/pendaftar/{application}/accept', [ApplicantController::class, 'accept'])
+            ->whereNumber('application')
             ->name('applicants.accept');
 
         Route::patch('/pendaftar/{application}/reject', [ApplicantController::class, 'reject'])
+            ->whereNumber('application')
             ->name('applicants.reject');
 
         // Koordinasi Crew
@@ -330,21 +338,27 @@ Route::middleware(['auth:eo,crew,admin', 'verified', 'role:eo'])
             ->name('billing.invoice.create');
 
         Route::get('/billing/{payment}', [BillingController::class, 'show'])
+            ->whereNumber('payment')
             ->name('billing.show');
 
         Route::get('/billing/{payment}/invoice', [BillingController::class, 'previewInvoice'])
+            ->whereNumber('payment')
             ->name('billing.preview');
 
         Route::get('/billing/{payment}/download', [BillingController::class, 'downloadInvoice'])
+            ->whereNumber('payment')
             ->name('billing.download');
 
         Route::get('/billing/{payment}/status', [BillingController::class, 'status'])
+            ->whereNumber('payment')
             ->name('billing.status');
 
         Route::get('/billing/{payment}/finish', [BillingController::class, 'finishPayment'])
+            ->whereNumber('payment')
             ->name('billing.finish');
 
         Route::post('/billing/{payment}/verify', [BillingController::class, 'verify'])
+            ->whereNumber('payment')
             ->name('billing.verify');
 
         // API Navbar EO (pencarian cepat & notifikasi topbar)

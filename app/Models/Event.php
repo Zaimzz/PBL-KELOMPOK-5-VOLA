@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventStatus;
 use App\Support\MediaStorage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -100,6 +101,23 @@ class Event extends Model
             'reviewed_at' => 'datetime',
             'published_at' => 'datetime',
         ];
+    }
+
+    public function scopeOpenForRegistration(Builder $query): Builder
+    {
+        $today = now()->toDateString();
+
+        return $query
+            ->where('status', EventStatus::Active)
+            ->whereNotNull('published_at')
+            ->whereDate('registration_deadline', '>=', $today)
+            ->where(function (Builder $dateQuery) use ($today): void {
+                $dateQuery->whereDate('end_date', '>=', $today)
+                    ->orWhere(function (Builder $fallbackQuery) use ($today): void {
+                        $fallbackQuery->whereNull('end_date')
+                            ->whereDate('start_date', '>=', $today);
+                    });
+            });
     }
 
     public function organizer(): BelongsTo

@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\IntendedRedirect;
 use App\Support\SupabaseAuthService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -309,6 +310,6 @@ class GoogleAuthController extends Controller
             default => route('dashboard', absolute: false),
         };
 
-        return redirect()->intended($dashboardRoute);
+        return IntendedRedirect::to($request, $user->role, $dashboardRoute);
     }
 }

@@ -121,7 +121,7 @@ class TransactionController extends Controller
 
         $growthPercentage = $lastMonthVolume > 0
             ? round((($thisMonthVolume - $lastMonthVolume) / $lastMonthVolume) * 100, 1)
-            : ($thisMonthVolume > 0 ? 14.2 : 0);
+            : ($thisMonthVolume > 0 ? 100.0 : 0.0);
 
         $successRate = $totalCount > 0 ? round(($paidCount / $totalCount) * 100, 1) : 100;
 
@@ -129,6 +129,7 @@ class TransactionController extends Controller
             'total_volume' => $totalVolume,
             'total_volume_formatted' => 'Rp '.number_format($totalVolume, 0, ',', '.'),
             'growth_rate' => ($growthPercentage >= 0 ? '+' : '').$growthPercentage.'%',
+            'growth_is_positive' => $growthPercentage >= 0,
             'successful_count' => $paidCount,
             'success_rate' => $successRate.'%',
             'pending_count' => $pendingCount,

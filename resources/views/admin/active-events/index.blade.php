@@ -150,8 +150,9 @@
 
                     <div x-data="{
                         open: false,
-                        selected: '{{ request('status', 'all') }}',
+                        selected: '{{ request('status', 'active') }}',
                         options: {
+                            'active': 'Event Aktif',
                             'all': 'Semua Status',
                             'buka_rekrutmen': 'Buka Rekrutmen',
                             'ditutup': 'Ditutup',
@@ -169,7 +170,7 @@
 
                         <button type="button" @click="open = !open"
                                 class="w-full flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-2xl text-xs sm:text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all text-left cursor-pointer">
-                            <span class="truncate" x-text="options[selected] || 'Semua Status'"></span>
+                            <span class="truncate" x-text="options[selected] || 'Event Aktif'"></span>
                             <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
                                  :class="{ 'rotate-180 text-brand-600': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />

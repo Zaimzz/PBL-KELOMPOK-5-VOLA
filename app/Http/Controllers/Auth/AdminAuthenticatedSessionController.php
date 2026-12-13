@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AdminLoginRequest;
+use App\Support\IntendedRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class AdminAuthenticatedSessionController extends Controller
             return to_route('verification.notice', ['account' => Auth::guard('admin')->id()]);
         }
 
-        return redirect()->intended(route('admin.dashboard', absolute: false));
+        return IntendedRedirect::to($request, UserRole::Admin, route('admin.dashboard', absolute: false));
     }
 
     /**

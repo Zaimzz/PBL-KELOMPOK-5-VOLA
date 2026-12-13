@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\NewsArticle;
+use App\Support\IntendedRedirect;
 use App\Support\NewsRotation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,7 +94,7 @@ class AuthenticatedSessionController extends Controller
             default => route('dashboard', absolute: false),
         };
 
-        return redirect()->intended($dashboardRoute);
+        return IntendedRedirect::to($request, $user->role, $dashboardRoute);
     }
 
     /**

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ApplicationStatus;
-use App\Enums\EventStatus;
 use App\Models\Event;
 use App\Models\EventCategory;
 use Illuminate\Http\JsonResponse;
@@ -22,10 +21,7 @@ class PublicEventController extends Controller
             $sort = 'terbaru';
         }
 
-        $baseOpenQuery = Event::query()
-            ->where('status', EventStatus::Active)
-            ->whereNotNull('published_at')
-            ->whereDate('registration_deadline', '>=', now()->toDateString());
+        $baseOpenQuery = Event::query()->openForRegistration();
 
         $totalOpenEvents = (clone $baseOpenQuery)->count();
 
@@ -93,9 +89,7 @@ class PublicEventController extends Controller
                 },
             ])
             ->where('slug', $slug)
-            ->where('status', EventStatus::Active)
-            ->whereNotNull('published_at')
-            ->whereDate('registration_deadline', '>=', now()->toDateString())
+            ->openForRegistration()
             ->firstOrFail();
 
         if ($request->wantsJson() || $request->ajax()) {
