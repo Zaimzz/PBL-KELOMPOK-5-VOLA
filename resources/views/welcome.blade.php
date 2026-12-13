@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <x-public-tab-sync />
     <script>
         window.addEventListener('pageshow', (event) => {
             if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
@@ -24,15 +25,6 @@
       @keydown.escape.window="mobileMenuOpen = false">
 
 @php
-    $activeUser = auth('crew')->user() ?? auth('eo')->user() ?? auth('admin')->user();
-    $dashboardUrl = $activeUser
-        ? match ($activeUser->role) {
-            \App\Enums\UserRole::Admin => route('admin.dashboard'),
-            \App\Enums\UserRole::Eo => route('eo.dashboard'),
-            default => route('dashboard'),
-        }
-        : route('login');
-
     $exploreEventsUrl = auth('crew')->check() ? route('search.index') : route('events.public.index');
     $createEventUrl = auth('eo')->check() ? route('eo.events.create') : route('register', ['role' => 'eo']);
 
@@ -104,21 +96,7 @@
 
         <!-- Kanan: Tombol Aksi + Burger Dropdown Toggle (< md) -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            @if ($activeUser)
-                <a href="{{ $dashboardUrl }}"
-                   class="lp-btn-shimmer inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 hover:-translate-y-0.5 transition-all">
-                    Dashboard
-                </a>
-            @else
-                <a href="{{ route('login') }}"
-                   class="inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:border-brand-500 hover:text-brand-600 transition-all">
-                    Masuk
-                </a>
-                <a href="{{ route('register') }}"
-                   class="lp-btn-shimmer inline-flex items-center justify-center px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/25 hover:-translate-y-0.5 transition-all">
-                    Daftar
-                </a>
-            @endif
+            <x-public-auth-actions />
 
             <button type="button"
                     @click="mobileMenuOpen = !mobileMenuOpen"
@@ -211,14 +189,16 @@
                     </p>
 
                     <div class="lp-reveal mt-6 sm:mt-7 flex flex-wrap items-center justify-start gap-2.5 sm:gap-3" data-reveal-delay="220">
-                        <a href="{{ $exploreEventsUrl }}"
+                        <a id="lp-hero-explore-cta"
+                           href="{{ $exploreEventsUrl }}"
                            class="lp-btn-shimmer group inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-500/25 hover:-translate-y-0.5 transition-all">
                             <span>Cari Event Sekarang</span>
                             <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                             </svg>
                         </a>
-                        <a href="{{ $createEventUrl }}"
+                        <a id="lp-hero-create-cta"
+                           href="{{ $createEventUrl }}"
                            class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 sm:py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-brand-500 text-slate-800 hover:text-brand-600 text-xs sm:text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition-all">
                             <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
@@ -226,6 +206,20 @@
                             <span>Buat Event</span>
                         </a>
                     </div>
+                    <script>
+                        (function () {
+                            if (!window.__volaAuthIsolated) return;
+                            var guard = window.__volaResolvedTabGuard;
+                            var explore = document.getElementById('lp-hero-explore-cta');
+                            var create = document.getElementById('lp-hero-create-cta');
+                            if (explore) {
+                                explore.setAttribute('href', guard === 'crew' ? @js(route('search.index')) : @js(route('events.public.index')));
+                            }
+                            if (create) {
+                                create.setAttribute('href', guard === 'eo' ? @js(route('eo.events.create')) : @js(route('register', ['role' => 'eo'])));
+                            }
+                        })();
+                    </script>
 
                     <!-- Trust Metrics Pills (Selalu Menyamping 1 Baris di Semua Ukuran Layar) -->
                     <div class="lp-reveal mt-6 sm:mt-7 flex flex-nowrap items-center justify-start gap-1.5 min-[400px]:gap-2 lg:gap-3 max-w-full" data-reveal-delay="300">

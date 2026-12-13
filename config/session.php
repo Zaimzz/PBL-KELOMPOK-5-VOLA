@@ -47,7 +47,10 @@ return [
     |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    'encrypt' => filter_var(
+        env('SESSION_ENCRYPT', env('APP_ENV') === 'production'),
+        FILTER_VALIDATE_BOOLEAN
+    ),
 
     /*
     |--------------------------------------------------------------------------
@@ -169,7 +172,9 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE') !== null && env('SESSION_SECURE_COOKIE') !== ''
+        ? filter_var(env('SESSION_SECURE_COOKIE'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+        : (str_starts_with((string) env('APP_URL', ''), 'https://') || env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------

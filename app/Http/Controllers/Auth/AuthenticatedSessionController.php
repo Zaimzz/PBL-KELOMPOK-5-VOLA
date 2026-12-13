@@ -52,6 +52,7 @@ class AuthenticatedSessionController extends Controller
 
         $remember = $request->boolean('remember');
         $request->session()->put("auth_remember_{$guardName}", $remember);
+        $request->session()->flash('vola_tab_guard', $guardName);
 
         if ($guardName === 'crew') {
             $request->session()->put('auth_remember', $remember);

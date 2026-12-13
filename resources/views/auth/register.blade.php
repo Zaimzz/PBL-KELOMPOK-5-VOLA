@@ -107,7 +107,7 @@
                     </div>
 
                     <!-- Crew -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio" name="role" value="volunteer" x-model="role" @change="errors.role = ''" class="sr-only" {{ $selectedRole === 'volunteer' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'volunteer' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
@@ -119,7 +119,7 @@
                     </label>
 
                     <!-- EO -->
-                    <label class="relative z-10 flex-1 cursor-pointer select-none">
+                    <label class="relative z-10 flex-1 cursor-pointer select-none transition-transform duration-150 active:scale-[0.98]">
                         <input type="radio" name="role" value="eo" x-model="role" @change="errors.role = ''" class="sr-only" {{ $selectedRole === 'eo' ? 'checked' : '' }}>
                         <div class="flex items-center justify-center py-2.5 px-2 sm:px-3 rounded-xl transition-all duration-200"
                              :class="role === 'eo' ? 'text-indigo-600 font-semibold' : 'text-gray-500 hover:text-gray-800 font-medium'">
@@ -193,7 +193,7 @@
                            placeholder="Buat kata sandi">
                     <button type="button" 
                             @click="showPassword = !showPassword" 
-                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 transition-colors duration-200"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 hover:scale-110 active:scale-95 transition-all duration-200"
                             aria-label="Toggle password visibility">
                         <!-- Eye-off (Password Hidden) -->
                         <svg x-show="!showPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -244,7 +244,7 @@
                            placeholder="Ulangi kata sandi">
                     <button type="button" 
                             @click="showConfirmPassword = !showConfirmPassword" 
-                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 transition-colors duration-200"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-indigo-600 hover:scale-110 active:scale-95 transition-all duration-200"
                             aria-label="Toggle confirm password visibility">
                         <!-- Eye-off (Password Hidden) -->
                         <svg x-show="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -267,7 +267,7 @@
             <div class="pt-1.5 animate-stagger-item delay-400">
                 <button type="submit" 
                         :disabled="isSubmitting"
-                        class="group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
+                        class="lp-btn-shimmer group relative w-full flex justify-center items-center py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#4534E6] hover:bg-[#3b2bc7] hover:shadow-[0_10px_25px_rgba(69,52,230,0.35)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all duration-200 disabled:opacity-75 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none">
                     <span x-show="!isSubmitting" class="flex items-center justify-center transition-opacity duration-150">
                         <span x-text="role === 'volunteer' ? 'Daftar sebagai Crew' : 'Daftar sebagai Event Organizer'"></span>
                         <svg class="ml-2 w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
@@ -295,8 +295,8 @@
             <!-- Google Register & Footer -->
             <div class="space-y-4 sm:space-y-5 animate-stagger-item delay-500">
                 <div>
-                    <a href="{{ route('auth.google.redirect') }}" class="w-full inline-flex justify-center items-center py-3.5 px-4 rounded-xl bg-[#F8F9FA]/90 hover:bg-white text-sm font-semibold text-gray-700 border border-gray-200/70 hover:border-gray-300 hover:shadow-sm active:scale-95 transition-all duration-200">
-                        <svg class="w-5 h-5 mr-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <a href="{{ route('auth.google.redirect') }}" class="group w-full inline-flex justify-center items-center py-3.5 px-4 rounded-xl bg-[#F8F9FA]/90 hover:bg-white text-sm font-semibold text-gray-700 border border-gray-200/70 hover:border-gray-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200">
+                        <svg class="w-5 h-5 mr-3 flex-shrink-0 transition-transform duration-200 group-hover:scale-110" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
                             <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.16v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
                             <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.16C1.43 8.55 1 10.22 1 12s.43 3.45 1.16 4.93l2.85-2.22.83-.62z" fill="#FBBC05"/>

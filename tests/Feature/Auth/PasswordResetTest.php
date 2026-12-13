@@ -163,6 +163,17 @@ class PasswordResetTest extends TestCase
         $response->assertSessionHasErrors([
             'password' => 'Kata sandi minimal 8 karakter.',
         ]);
+
+        $missingNumberResponse = $this->post('/reset-password', [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'abcdefgh',
+            'password_confirmation' => 'abcdefgh',
+        ]);
+
+        $missingNumberResponse->assertSessionHasErrors([
+            'password' => 'Kata sandi harus minimal 8 karakter dan mengandung huruf serta angka.',
+        ]);
     }
 
     public function test_password_reset_fails_if_password_confirmation_mismatches(): void

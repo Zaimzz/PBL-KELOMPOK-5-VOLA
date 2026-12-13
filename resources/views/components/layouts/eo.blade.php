@@ -168,6 +168,9 @@
             display: none !important;
         }
     </style>
+    <script>
+        try { sessionStorage.setItem('vola_tab_guard', 'eo'); } catch (_) {}
+    </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

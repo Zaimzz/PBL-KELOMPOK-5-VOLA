@@ -32,6 +32,7 @@ class AdminAuthenticatedSessionController extends Controller
 
         $remember = $request->boolean('remember');
         $request->session()->put('auth_remember_admin', $remember);
+        $request->session()->flash('vola_tab_guard', 'admin');
 
         if ($remember) {
             Cookie::queue('vola_remember_admin', '1', 525600 * 5, '/', null, null, false, false, 'Lax');

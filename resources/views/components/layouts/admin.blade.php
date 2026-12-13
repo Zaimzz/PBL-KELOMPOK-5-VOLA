@@ -21,6 +21,9 @@
             display: none !important;
         }
     </style>
+    <script>
+        try { sessionStorage.setItem('vola_tab_guard', 'admin'); } catch (_) {}
+    </script>
 
     @php
         $adminUser = auth('admin')->user() ?? auth()->user();
@@ -244,7 +247,7 @@
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
             <!-- Logo -->
             <div class="h-16 flex items-center px-6 border-b border-gray-100 shrink-0">
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 group">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
                     <x-vola-logo class="transition-transform duration-200 group-hover:scale-[1.03]" />
                     <span class="text-xs text-indigo-700 font-semibold bg-indigo-50 px-2.5 py-0.5 rounded-full whitespace-nowrap">Admin</span>
                 </a>

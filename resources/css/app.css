@@ -1237,6 +1237,10 @@ html.lp-html {
     transform: translateX(120%) skewX(-20deg);
 }
 
+.lp-btn-shimmer:disabled::after {
+    display: none;
+}
+
 /* Seamless Infinite Category Marquee */
 .lp-marquee-mask {
     mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
@@ -1361,5 +1365,9 @@ html.lp-html {
 
     .crew-card-interactive:hover {
         transform: none !important;
+    }
+
+    .lp-btn-shimmer::after {
+        display: none !important;
     }
 }

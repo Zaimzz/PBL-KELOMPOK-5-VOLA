@@ -8,9 +8,9 @@ window.Alpine = Alpine;
 (function syncSessionState() {
     const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
     const guardStorageKeys = [
-        { remember: 'vola_remember', session: 'vola_session_active', match: (action) => action.includes('/logout') && !action.includes('/admin/logout') && !action.includes('/eo/logout') },
-        { remember: 'vola_remember_eo', session: 'vola_session_active_eo', match: (action) => action.includes('/eo/logout') },
-        { remember: 'vola_remember_admin', session: 'vola_session_active_admin', match: (action) => action.includes('/admin/logout') },
+        { guard: 'crew', remember: 'vola_remember', session: 'vola_session_active', match: (action) => action.includes('/logout') && !action.includes('/admin/logout') && !action.includes('/eo/logout') },
+        { guard: 'eo', remember: 'vola_remember_eo', session: 'vola_session_active_eo', match: (action) => action.includes('/eo/logout') },
+        { guard: 'admin', remember: 'vola_remember_admin', session: 'vola_session_active_admin', match: (action) => action.includes('/admin/logout') },
     ];
 
     // When user submits a role logout form, clear only that guard's cookies and storage
@@ -25,6 +25,9 @@ window.Alpine = Alpine;
         localStorage.removeItem(matchedGuard.remember);
         localStorage.removeItem('vola_remember_email');
         sessionStorage.removeItem(matchedGuard.session);
+        if (sessionStorage.getItem('vola_tab_guard') === matchedGuard.guard) {
+            sessionStorage.removeItem('vola_tab_guard');
+        }
         document.cookie = `${matchedGuard.remember}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
         document.cookie = `${matchedGuard.session}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${secureAttr}`;
     });

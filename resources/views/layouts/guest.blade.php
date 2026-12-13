@@ -13,8 +13,40 @@
         <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
         <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @if (request()->routeIs('login', 'register', 'admin.login', 'verification.notice'))
+        @if (session()->has('vola_tab_guard'))
+            <script>
+                try { sessionStorage.setItem('vola_tab_guard', @js(session('vola_tab_guard'))); } catch (_) {}
+            </script>
+        @endif
+        @if (request()->routeIs('login', 'register', 'admin.login'))
+            @php
+                $guestActiveGuards = [
+                    'crew' => auth('crew')->check(),
+                    'eo' => auth('eo')->check(),
+                    'admin' => auth('admin')->check(),
+                ];
+            @endphp
+            <script>
+                (function () {
+                    var activeGuards = @json($guestActiveGuards);
+                    try {
+                        var tabGuard = sessionStorage.getItem('vola_tab_guard');
+                        if (tabGuard && activeGuards[tabGuard]) {
+                            window.location.replace(@js(route('home')));
+                            return;
+                        }
+                        if (tabGuard && !activeGuards[tabGuard]) {
+                            sessionStorage.removeItem('vola_tab_guard');
+                        }
+                    } catch (_) {}
+                })();
+                window.addEventListener('pageshow', (event) => {
+                    if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                        window.location.reload();
+                    }
+                });
+            </script>
+        @elseif (request()->routeIs('verification.notice'))
             <script>
                 window.addEventListener('pageshow', (event) => {
                     if (event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
@@ -23,6 +55,7 @@
                 });
             </script>
         @endif
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         
         <style>
             [x-cloak] { display: none !important; }
@@ -67,10 +100,10 @@
              HEADER (Z-INDEX 20)
              ========================================================= -->
         <header class="relative z-20 w-full px-6 sm:px-8 py-5 flex justify-between items-center flex-shrink-0">
-            <a href="{{ route('home') }}" class="inline-flex items-center">
-                <x-vola-logo />
+            <a href="{{ route('home') }}" class="inline-flex items-center group">
+                <x-vola-logo class="transition-transform duration-200 group-hover:scale-[1.03]" />
             </a>
-            <a href="/" class="group flex items-center text-sm font-semibold text-gray-800 hover:text-indigo-700 transition-colors duration-200">
+            <a href="{{ route('home') }}" class="group inline-flex items-center text-sm font-semibold text-gray-800 hover:text-indigo-700 hover:-translate-y-0.5 active:scale-95 transition-all duration-200">
                 <svg class="w-4 h-4 mr-1.5 transition-transform duration-200 group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
@@ -86,12 +119,5 @@
                 {{ $slot }}
             </div>
         </main>
-        
-        <!-- =========================================================
-             FOOTER (Z-INDEX 20)
-             ========================================================= -->
-        <footer class="relative z-20 py-5 text-center text-xs font-medium text-gray-700 bg-white/80 backdrop-blur-sm flex-shrink-0">
-            &copy; {{ date('Y') }} VOLA Platform Relawan Indonesia. All rights reserved.
-        </footer>
     </body>
 </html>
