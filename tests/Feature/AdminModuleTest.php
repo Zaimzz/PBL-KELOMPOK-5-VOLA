@@ -153,8 +153,8 @@ class AdminModuleTest extends TestCase
         }
 
         foreach ($adminGetRoutes as $url) {
-            $this->actingAs($this->volunteerUser, 'web')
-                ->withSession(['auth_remember' => true])
+            $this->actingAs($this->volunteerUser, 'crew')
+                ->withSession(['auth_remember_crew' => true])
                 ->get($url)
                 ->assertForbidden();
 
@@ -172,8 +172,8 @@ class AdminModuleTest extends TestCase
         ];
 
         foreach ($adminPostRoutes as $url) {
-            $this->actingAs($this->volunteerUser, 'web')
-                ->withSession(['auth_remember' => true])
+            $this->actingAs($this->volunteerUser, 'crew')
+                ->withSession(['auth_remember_crew' => true])
                 ->post($url)
                 ->assertForbidden();
 

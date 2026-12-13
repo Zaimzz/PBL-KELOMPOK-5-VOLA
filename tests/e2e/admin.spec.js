@@ -66,7 +66,7 @@ test.describe.serial('Modul Admin VOLA (Playwright E2E)', () => {
     try {
       await page.goto('/admin/dashboard', { waitUntil: 'domcontentloaded' });
       await expect(page.getByText('PUSAT KONTROL UTAMA')).toBeVisible();
-      await expect(page.getByText('Total Event Berjalan')).toBeVisible();
+      await expect(page.getByText('Event Berjalan')).toBeVisible();
       await expect(page.locator('aside nav a[href*="/admin/eo-verifications"]').first()).toBeVisible();
       await expect(page.locator('aside nav a[href*="/admin/transactions"]').first()).toBeVisible();
     } finally {
