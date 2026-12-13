@@ -7,6 +7,7 @@
         <meta name="description" content="Kelola akun, profil, dan preferensi Anda di VOLA.">
 
         <title>{{ config('app.name', 'VOLA') }}</title>
+        <x-vola-favicon />
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

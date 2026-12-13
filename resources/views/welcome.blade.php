@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="VOLA menghubungkan Crew dengan peluang event dan membantu Event Organizer menemukan Crew terbaik di seluruh Indonesia.">
     <meta name="theme-color" content="#ffffff">
-    <title>VOLA — Temukan Event Impian, Bangun Pengalamanmu</title>
+    <title>VOLA | Platform Crew &amp; Event</title>
+    <x-vola-favicon />
     <link rel="preload" as="image" href="{{ asset('images/dashboard-crew/vola-hero-event-crew.webp').'?v=20261126' }}" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
