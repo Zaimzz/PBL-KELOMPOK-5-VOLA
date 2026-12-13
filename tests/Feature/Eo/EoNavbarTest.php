@@ -5,6 +5,7 @@ use App\Enums\EventStatus;
 use App\Models\Application;
 use App\Models\Event;
 use App\Models\EventPosition;
+use App\Models\NewsArticle;
 use App\Models\OrganizerProfile;
 use App\Models\User;
 use App\Models\VolunteerProfile;
@@ -177,4 +178,49 @@ test('endpoint notifikasi EO terproteksi sesuai role dan dapat menandai dibaca',
         ->assertJson(['success' => true]);
 
     expect($eo->fresh()->unreadNotifications()->count())->toBe(0);
+});
+
+test('sidebar EO dikelompokkan menjadi 3 grup seimbang dan halaman berita mendukung filter', function () {
+    $eo = User::factory()->eo()->create();
+    OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+
+    $draftNews = NewsArticle::factory()->draft()->for($eo, 'author')->create(['title' => 'Draft Kabar Konser']);
+    $approvedNews = NewsArticle::factory()->for($eo, 'author')->create(['title' => 'Rilis Festival Musim Panas']);
+
+    $dashboardHtml = $this->actingAs($eo)
+        ->get(route('eo.dashboard'))
+        ->assertOk()
+        ->getContent();
+
+    $dom = new DOMDocument;
+    @$dom->loadHTML('<?xml encoding="UTF-8">'.$dashboardHtml);
+    $sidebar = $dom->getElementsByTagName('aside')->item(0);
+    $nav = $sidebar->getElementsByTagName('nav')->item(0);
+
+    $groupTitles = [];
+    foreach ($nav->childNodes as $section) {
+        if (! $section instanceof DOMElement || $section->tagName !== 'div') {
+            continue;
+        }
+        $heading = $section->getElementsByTagName('p')->item(0);
+        $links = $section->getElementsByTagName('a');
+        expect($links->length)->toBeGreaterThan(1);
+        $groupTitles[] = trim($heading->textContent);
+    }
+
+    expect($groupTitles)->toBe(['Menu Utama', 'Rekrutmen', 'Keuangan & Akun']);
+
+    $this->getJson(route('eo.api.global-search', ['q' => 'berita']))
+        ->assertOk()
+        ->assertJsonPath('menus.0.title', 'Berita');
+
+    $this->get(route('eo.news.index', ['status' => 'draft']))
+        ->assertOk()
+        ->assertSee($draftNews->title)
+        ->assertDontSee($approvedNews->title);
+
+    $this->get(route('eo.news.index', ['search' => 'Festival']))
+        ->assertOk()
+        ->assertSee($approvedNews->title)
+        ->assertDontSee($draftNews->title);
 });

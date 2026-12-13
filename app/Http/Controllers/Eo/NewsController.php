@@ -23,9 +23,49 @@ class NewsController extends Controller
 
     public function index(Request $request, NewsRotation $rotation): View
     {
-        $articles = NewsArticle::query()->where('user_id', $request->user()->id)->withCount('interestedUsers')->latest()->paginate(12);
+        $userId = $request->user()->id;
+        $statusFilter = trim((string) $request->query('status', ''));
+        $searchQuery = trim((string) $request->query('search', ''));
+        $allowedStatuses = array_map(fn (NewsStatus $case): string => $case->value, NewsStatus::cases());
 
-        return view('eo.news.index', ['articles' => $articles, 'newsDate' => $rotation->date()]);
+        if (! in_array($statusFilter, $allowedStatuses, true)) {
+            $statusFilter = '';
+        }
+
+        $statusCounts = NewsArticle::query()
+            ->where('user_id', $userId)
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($count): int => (int) $count)
+            ->all();
+
+        $query = NewsArticle::query()
+            ->where('user_id', $userId)
+            ->withCount('interestedUsers');
+
+        if ($statusFilter !== '') {
+            $query->where('status', $statusFilter);
+        }
+
+        if ($searchQuery !== '') {
+            $operator = DB::connection()->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+            $pattern = '%'.$searchQuery.'%';
+            $query->where(function ($subQuery) use ($operator, $pattern): void {
+                $subQuery->where('title', $operator, $pattern)
+                    ->orWhere('summary', $operator, $pattern);
+            });
+        }
+
+        $articles = $query->latest()->paginate(12);
+
+        return view('eo.news.index', [
+            'articles' => $articles,
+            'newsDate' => $rotation->date(),
+            'statusCounts' => $statusCounts,
+            'statusFilter' => $statusFilter,
+            'searchQuery' => $searchQuery,
+        ]);
     }
 
     public function create(): View
