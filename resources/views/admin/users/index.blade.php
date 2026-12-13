@@ -1,57 +1,97 @@
 <x-layouts.admin title="Manajemen Pengguna">
 
-    <!-- Header & Breadcrumbs Section -->
-    <div class="mb-6 relative z-10 opacity-100 w-full max-w-full min-w-0 space-y-4">
-        <!-- Sisi Atas: Badge, Judul & Deskripsi Full-Width -->
-        <div class="w-full">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border mb-2.5 bg-sky-50 text-sky-700 border-sky-200/70">
-                <span class="relative flex h-2 w-2 mr-0.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-600"></span>
+    {{-- Hero & Ringkasan Metrik Pengguna --}}
+    <section class="crew-reveal relative overflow-hidden mb-6 rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-5 sm:p-7 shadow-sm">
+        <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+
+        <div class="relative z-10 space-y-5">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-200/80 text-amber-900 text-[11px] font-bold tracking-wider uppercase mb-3">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
+                    </span>
+                    <span>Direktori Akun &bull; Moderasi Akses</span>
                 </span>
-                <span>DIREKTORI AKUN • MODERASI AKSES</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.25]">
+                    Manajemen
+                    <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent">
+                        Pengguna
+                    </span>
+                </h1>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
+                    Kelola data seluruh crew dan penyelenggara event, pantau status akun, dan moderasi akses platform.
+                </p>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Manajemen <span class="text-amber-500">Pengguna</span></h1>
-            <p class="text-slate-600 text-sm mt-1 leading-relaxed">Kelola data seluruh crew dan penyelenggara event, pantau status akun, dan moderasi akses platform.</p>
+
+            {{-- Strip Ringkasan Metrik --}}
+            <div id="admin-metrics-container" class="pt-4 border-t border-indigo-100/80 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5 w-full">
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-50 text-[#4F46E5] border border-indigo-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Total Pengguna</p>
+                        <p class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">{{ number_format($stats['total_users'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Crew Aktif</p>
+                        <p class="text-sm font-extrabold text-sky-700 tabular-nums mt-0.5">{{ number_format($stats['active_volunteers'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Event Organizer</p>
+                        <p class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">{{ number_format($stats['total_eos'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Ditangguhkan</p>
+                        <p class="text-sm font-extrabold text-rose-600 tabular-nums mt-0.5">{{ number_format($stats['suspended_users'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <!-- Sisi Bawah: 4 Luxury Cards (Strictly 1 Col Mobile, 2x2 Tablet, 4 Sejajar Desktop XL) -->
-        <div id="admin-metrics-container" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 w-full">
-            <x-metric-card label="Total Pengguna" :value="number_format($stats['total_users'], 0, ',', '.')" bg="bg-indigo-50" text="text-indigo-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                </svg>
-            </x-metric-card>
-
-            <x-metric-card label="Crew Aktif" :value="number_format($stats['active_volunteers'], 0, ',', '.')" bg="bg-blue-50" text="text-blue-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                </svg>
-            </x-metric-card>
-
-            <x-metric-card label="Event Organizer" :value="number_format($stats['total_eos'], 0, ',', '.')" bg="bg-emerald-50" text="text-emerald-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                </svg>
-            </x-metric-card>
-
-            <x-metric-card label="Ditangguhkan" :value="number_format($stats['suspended_users'], 0, ',', '.')" bg="bg-rose-50" text="text-rose-600" valueClass="text-rose-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                </svg>
-            </x-metric-card>
-        </div>
-    </div>
-
-    <!-- Main Container with Alpine.js State -->
+    <!-- Konten Utama Manajemen Pengguna -->
     <div id="admin-content-container" x-data="userManager()" class="w-full max-w-full min-w-0 space-y-6">
 
-        <!-- Search & Filter Card -->
-        <x-card class="p-3">
-            <form action="{{ route('admin.users.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
-                <!-- Search Box -->
-                <div class="relative flex-1 w-full">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+        <!-- Bilah Pencarian & Filter Sebaris -->
+        <div class="relative z-20 bg-white rounded-3xl border border-slate-200/85 p-3.5 sm:p-4 shadow-sm">
+            <form action="{{ route('admin.users.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                @if (request('sort'))
+                    <input type="hidden" name="sort" value="{{ request('sort') }}">
+                @endif
+                @if (request('direction'))
+                    <input type="hidden" name="direction" value="{{ request('direction') }}">
+                @endif
+                <div class="relative flex-1 min-w-0 w-full">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                         </svg>
@@ -59,12 +99,12 @@
                     <input type="text"
                            name="search"
                            value="{{ request('search') }}"
-                           placeholder="Cari nama pengguna, email, kota, atau institusi"
-                           class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-colors">
+                           placeholder="Cari pengguna"
+                           data-responsive-placeholders='["Cari nama pengguna, email, kota, atau institusi", "Cari nama, email, atau institusi", "Cari nama atau institusi", "Cari pengguna", "Cari akun"]'
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-50/90 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all">
                 </div>
 
-                <!-- 2 Dropdown Filter (Berjejer Sejajar di Mobile/Tablet, Geser Saat Reset Muncul) -->
-                <div class="flex items-center gap-2 w-full lg:w-auto">
+                <div class="flex flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
                     <!-- Dropdown Peran -->
                     <div x-data="{ 
                             open: false, 
@@ -80,17 +120,17 @@
                                 $nextTick(() => { window.adminSubmitForm(this.$refs.hiddenRole.form); });
                             }
                         }" 
-                        class="relative flex-1 min-w-0 lg:w-48 lg:flex-none shrink-0"
+                        class="relative flex-1 min-w-0 lg:w-40 xl:w-44 lg:flex-none shrink-0"
                         @click.away="open = false">
                         
                         <input type="hidden" name="role" :value="selected" x-ref="hiddenRole">
 
                         <button type="button" 
                                 @click="open = !open" 
-                                class="w-full flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-gray-50 hover:bg-gray-100/80 border border-gray-200 rounded-xl text-sm text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-left">
+                                class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50/90 hover:bg-white border border-slate-200 hover:border-indigo-200 rounded-2xl text-xs sm:text-sm text-slate-700 font-semibold focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-[#4F46E5] transition-all text-left">
                             <span class="truncate" x-text="options[selected] || 'Semua Peran'"></span>
-                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" 
-                                 :class="{ 'rotate-180 text-brand-600': open }" 
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" 
+                                 :class="{ 'rotate-180 text-[#4F46E5]': open }" 
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
@@ -103,16 +143,16 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                              x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                             class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-gray-100 rounded-xl shadow-xl z-50 overflow-hidden" 
+                             class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-slate-200/80 rounded-2xl shadow-xl z-50 overflow-hidden" 
                              style="display: none;" 
                              x-cloak>
                             <template x-for="(label, key) in options" :key="key">
                                 <button type="button" 
                                         @click="select(key)"
                                         class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors"
-                                        :class="selected === key ? 'bg-brand-50 text-brand-700 font-bold' : 'text-gray-700 hover:bg-gray-50'">
+                                        :class="selected === key ? 'bg-indigo-50 text-[#4F46E5] font-bold' : 'text-slate-700 hover:bg-slate-50'">
                                     <span x-text="label"></span>
-                                    <svg x-show="selected === key" class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg x-show="selected === key" class="w-4 h-4 text-[#4F46E5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
                                 </button>
@@ -135,17 +175,17 @@
                                 $nextTick(() => { window.adminSubmitForm(this.$refs.hiddenStatus.form); });
                             }
                         }" 
-                        class="relative flex-1 min-w-0 lg:w-48 lg:flex-none shrink-0"
+                        class="relative flex-1 min-w-0 lg:w-40 xl:w-44 lg:flex-none shrink-0"
                         @click.away="open = false">
                         
                         <input type="hidden" name="status" :value="selected" x-ref="hiddenStatus">
 
                         <button type="button" 
                                 @click="open = !open" 
-                                class="w-full flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-gray-50 hover:bg-gray-100/80 border border-gray-200 rounded-xl text-sm text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-left">
+                                class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50/90 hover:bg-white border border-slate-200 hover:border-indigo-200 rounded-2xl text-xs sm:text-sm text-slate-700 font-semibold focus:outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-[#4F46E5] transition-all text-left">
                             <span class="truncate" x-text="options[selected] || 'Semua Status'"></span>
-                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200" 
-                                 :class="{ 'rotate-180 text-brand-600': open }" 
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200" 
+                                 :class="{ 'rotate-180 text-[#4F46E5]': open }" 
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
@@ -158,16 +198,16 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                              x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                             class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-gray-100 rounded-xl shadow-xl z-50 overflow-hidden" 
+                             class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-slate-200/80 rounded-2xl shadow-xl z-50 overflow-hidden" 
                              style="display: none;" 
                              x-cloak>
                             <template x-for="(label, key) in options" :key="key">
                                 <button type="button" 
                                         @click="select(key)"
                                         class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors"
-                                        :class="selected === key ? 'bg-brand-50 text-brand-700 font-bold' : 'text-gray-700 hover:bg-gray-50'">
+                                        :class="selected === key ? 'bg-indigo-50 text-[#4F46E5] font-bold' : 'text-slate-700 hover:bg-slate-50'">
                                     <span x-text="label"></span>
-                                    <svg x-show="selected === key" class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg x-show="selected === key" class="w-4 h-4 text-[#4F46E5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
                                 </button>
@@ -187,9 +227,9 @@
                                data-reset="true"
                                x-data="{ resetting: false }"
                                @click="resetting = true"
-                               class="group inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0">
-                                <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                                     :class="{ 'animate-spin text-brand-600': resetting }"
+                               class="group inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#4F46E5] rounded-xl hover:bg-indigo-50/70 active:scale-95 transition-all whitespace-nowrap shrink-0">
+                                <svg class="w-4 h-4 text-slate-400 group-hover:text-[#4F46E5] transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                                     :class="{ 'animate-spin text-[#4F46E5]': resetting }"
                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                 </svg>
@@ -199,19 +239,19 @@
                     @endif
                 </div>
             </form>
-        </x-card>
+        </div>
 
-        <!-- Data Table -->
-        <x-card padding="p-0" class="overflow-hidden shadow-sm border border-slate-200/90 w-full max-w-full min-w-0">
+        <!-- Tabel Data Pengguna -->
+        <div class="crew-reveal bg-white rounded-3xl border border-slate-200/85 shadow-sm overflow-hidden w-full max-w-full min-w-0">
             <div class="overflow-x-auto w-full">
                 <table class="table-fixed w-full min-w-[980px] text-left border-collapse">
                     <thead>
-                        <tr class="bg-gray-50/75 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                            <th class="py-4 px-5 sm:px-6 w-[18%] whitespace-nowrap">Nama / Pengguna</th>
-                            <th class="py-4 px-3 w-[14%] text-center whitespace-nowrap">Peran</th>
+                        <tr class="bg-gradient-to-r from-indigo-50/60 via-[#FAF9FF] to-white border-b border-indigo-100/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <x-sortable-table-heading class="border-r-0 py-4 px-5 sm:px-6 w-[18%] font-bold" label="Nama / Pengguna" column="name" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
+                            <x-sortable-table-heading class="border-r-0 py-4 px-3 w-[14%] font-bold text-center" label="Peran" column="role" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
                             <th class="py-4 px-5 w-[18%] whitespace-nowrap">Email & Kontak</th>
                             <th class="py-4 px-5 w-[15%] whitespace-nowrap">Asal / Institusi</th>
-                            <th class="py-4 px-3 w-[14%] text-center whitespace-nowrap">Status Akun</th>
+                            <x-sortable-table-heading class="border-r-0 py-4 px-3 w-[14%] font-bold text-center" label="Status Akun" column="status" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
                             <th class="py-4 px-3 w-[21%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
@@ -227,7 +267,7 @@
                                     : ($user->organizerProfile?->city ?? '-');
                                 $isActive = $user->status === \App\Enums\UserStatus::Active;
                             @endphp
-                            <tr class="hover:bg-gray-50/60 transition-colors">
+                            <tr class="hover:bg-indigo-50/25 transition-colors">
                                 <!-- Nama / Pengguna -->
                                 <td class="py-4 px-5 sm:px-6">
                                     <div class="flex items-center gap-2.5 min-w-0">
@@ -315,10 +355,9 @@
                                 <!-- Aksi -->
                                 <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex flex-wrap items-center justify-center gap-1.5">
-                                        <!-- Tombol Detail Akun -->
                                         <button type="button"
                                                 @click="openDetail({{ $user->id }})"
-                                                class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
+                                                class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-200 text-slate-700 hover:text-[#4F46E5] text-xs font-bold rounded-xl shadow-2xs transition-colors">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -326,11 +365,10 @@
                                             Detail
                                         </button>
 
-                                        <!-- Tombol Tangguhkan / Aktifkan -->
                                         @if($isActive)
                                             <button type="button"
                                                     @click="confirmStatusChange({{ $user->id }}, '{{ addslashes($user->name) }}', 'suspend')"
-                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-rose-50/80 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl shadow-2xs transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                                                 </svg>
@@ -339,7 +377,7 @@
                                         @else
                                             <button type="button"
                                                     @click="confirmStatusChange({{ $user->id }}, '{{ addslashes($user->name) }}', 'activate')"
-                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                 </svg>
@@ -351,12 +389,12 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 px-5 sm:px-6 text-center text-gray-400">
-                                    <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <td colspan="6" class="py-12 px-5 sm:px-6 text-center text-slate-400">
+                                    <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                                     </svg>
-                                    <p class="font-semibold text-gray-700">Tidak ada data pengguna yang ditemukan</p>
-                                    <p class="text-xs text-gray-400 mt-1">Coba sesuaikan kata kunci pencarian atau reset filter peran dan status.</p>
+                                    <p class="font-semibold text-slate-700">Tidak ada data pengguna yang ditemukan</p>
+                                    <p class="text-xs text-slate-400 mt-1">Coba sesuaikan kata kunci pencarian atau reset filter peran dan status.</p>
                                 </td>
                             </tr>
                         @endforelse
@@ -370,26 +408,27 @@
                     {{ $users->withQueryString()->links('components.pagination') }}
                 </div>
             @endif
-        </x-card>
+        </div>
 
-        <!-- Komponen Grafik: Distribusi Pertumbuhan Pengguna -->
-        <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <!-- Grafik Distribusi Pertumbuhan Pengguna -->
+        <div class="crew-reveal bg-white border border-slate-200/85 rounded-3xl shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white border-b border-indigo-100/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">Distribusi Pertumbuhan Pengguna</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Statistik tren pendaftaran Crew dan Event Organizer dalam 6 bulan terakhir</p>
+                    <h2 class="text-base font-extrabold text-slate-900">Distribusi Pertumbuhan Pengguna</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Statistik tren pendaftaran Crew dan Event Organizer dalam 6 bulan terakhir</p>
                 </div>
                 <div class="flex items-center gap-4 text-xs font-semibold">
                     <div class="flex items-center gap-2">
                         <span class="w-3 h-3 rounded-md bg-blue-500"></span>
-                        <span class="text-gray-600">Crew</span>
+                        <span class="text-slate-600">Crew</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-md bg-indigo-600"></span>
-                        <span class="text-gray-600">Event Organizer</span>
+                        <span class="w-3 h-3 rounded-md bg-[#4F46E5]"></span>
+                        <span class="text-slate-600">Event Organizer</span>
                     </div>
                 </div>
             </div>
+            <div class="p-6">
 
             <!-- Visual Bar Chart -->
             <div class="space-y-4">
@@ -431,10 +470,11 @@
                         </div>
                     @endforeach
                 </div>
-                <div class="flex items-center justify-between text-[11px] text-gray-400 px-1">
+                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
                     <span>* Data diperbarui secara real-time berdasarkan riwayat pendaftaran sistem</span>
                     <span>Skala Maksimum: {{ $growthChart['max_value'] }} Pendaftar</span>
                 </div>
+            </div>
             </div>
         </div>
 
@@ -503,13 +543,13 @@
                         <!-- Loaded Detail Content -->
                         <template x-if="!loadingUser && selectedUser">
                             <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
-                                <!-- Modal Header: px-5 py-3.5 -->
-                                <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
+                                <!-- Header Modal -->
+                                <div class="px-5 py-4 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white flex items-center justify-between shrink-0">
                                     <div class="flex items-center gap-3 min-w-0">
                                         <template x-if="selectedUser && selectedUser.avatar_url">
                                             <button type="button"
                                                     @click="window.openAdminLightbox(selectedUser.avatar_url, selectedUser.name, 'Foto Profil • ' + (selectedUser.role_label || 'Pengguna'), 'image')"
-                                                    class="w-10 h-10 rounded-xl bg-slate-900 overflow-hidden shrink-0 shadow-xs relative group/modalavatar cursor-pointer ring-1 ring-black/5 hover:ring-2 hover:ring-brand-500 hover:scale-105 transition-all duration-150"
+                                                    class="w-10 h-10 rounded-xl bg-slate-900 overflow-hidden shrink-0 shadow-xs relative group/modalavatar cursor-pointer ring-1 ring-black/5 hover:ring-2 hover:ring-[#4F46E5] hover:scale-105 transition-all duration-150"
                                                     title="Lihat foto profil">
                                                 <img :src="selectedUser.avatar_url"
                                                      :alt="selectedUser.name"
@@ -523,93 +563,97 @@
                                             </button>
                                         </template>
                                         <template x-if="!selectedUser || !selectedUser.avatar_url">
-                                            <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center font-extrabold text-xs overflow-hidden shrink-0 shadow-xs select-none">
+                                            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center font-extrabold text-xs overflow-hidden shrink-0 shadow-xs select-none border border-indigo-100">
                                                 <span x-text="selectedUser ? selectedUser.name.substring(0,2).toUpperCase() : 'US'"></span>
                                             </div>
                                         </template>
                                         <div class="min-w-0 flex-1">
-                                            <h3 class="text-sm font-extrabold text-gray-900 break-words" x-text="selectedUser ? selectedUser.name : 'Detail Akun'"></h3>
-                                            <div class="flex items-center gap-2 mt-0.5">
+                                            <h3 class="text-sm font-extrabold text-slate-900 break-words" x-text="selectedUser ? selectedUser.name : 'Detail Akun'"></h3>
+                                            <div class="flex flex-wrap items-center gap-2 mt-0.5">
                                                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                                                      :class="selectedUser && selectedUser.role === 'volunteer' ? 'bg-blue-50 text-blue-700' : 'bg-indigo-50 text-indigo-700'"
+                                                      :class="selectedUser && selectedUser.role === 'volunteer' ? 'bg-blue-50 text-blue-700' : 'bg-indigo-50 text-[#4F46E5]'"
                                                       x-text="selectedUser ? selectedUser.role_label : ''"></span>
-                                                <span class="text-[11px] text-gray-400" x-text="selectedUser ? selectedUser.joined_at : ''"></span>
+                                                <span class="text-[11px] text-slate-400" x-text="selectedUser ? selectedUser.joined_at : ''"></span>
                                             </div>
                                         </div>
                                     </div>
-                                    <button type="button" @click="closeDetailModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors shrink-0" title="Tutup Modal">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                        </svg>
-                                    </button>
                                 </div>
 
-                                <!-- Modal Body: p-5 with gap-3 or space-y-3 -->
-                                <div class="p-5 space-y-3 text-xs flex-1 overflow-y-auto overscroll-y-contain min-h-0 pr-1">
-                                    <div class="grid grid-cols-2 gap-2.5 bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                        <div>
-                                            <span class="text-gray-400 font-medium text-[11px]">Alamat Email</span>
-                                            <p class="font-bold text-gray-800 text-xs mt-0.5 truncate" x-text="selectedUser ? selectedUser.email : '-'"></p>
+                                <!-- Body Modal -->
+                                <div class="p-5 space-y-3 text-xs flex-1 overflow-y-auto overscroll-y-contain min-h-0">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/70">
+                                        <div class="min-w-0">
+                                            <span class="text-slate-400 font-semibold text-[11px]">Alamat Email</span>
+                                            <p class="font-bold text-slate-800 text-xs mt-0.5 break-all" x-text="selectedUser ? selectedUser.email : '-'"></p>
                                         </div>
-                                        <div>
-                                            <span class="text-gray-400 font-medium text-[11px]">Nomor WhatsApp/Kontak</span>
-                                            <p class="font-bold text-gray-800 text-xs mt-0.5" x-text="selectedUser ? selectedUser.phone : '-'"></p>
+                                        <div class="min-w-0">
+                                            <span class="text-slate-400 font-semibold text-[11px]">Nomor WhatsApp/Kontak</span>
+                                            <p class="font-bold text-slate-800 text-xs mt-0.5" x-text="selectedUser ? selectedUser.phone : '-'"></p>
                                         </div>
                                     </div>
 
-                                    <!-- Details for Crew -->
+                                    <!-- Detail untuk Crew -->
                                     <template x-if="selectedUser && selectedUser.role === 'volunteer' && selectedUser.details">
                                         <div class="space-y-2.5">
-                                            <div class="grid grid-cols-2 gap-2.5 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/70">
                                                 <div>
-                                                    <span class="text-gray-400 font-medium text-[11px]">Asal Institusi / Kampus</span>
-                                                    <p class="font-bold text-gray-800 mt-0.5" x-text="selectedUser.details.institution"></p>
+                                                    <span class="text-slate-400 font-semibold text-[11px]">Asal Institusi / Kampus</span>
+                                                    <p class="font-bold text-slate-800 mt-0.5" x-text="selectedUser.details.institution"></p>
                                                 </div>
                                                 <div>
-                                                    <span class="text-gray-400 font-medium text-[11px]">Kota Domisili</span>
-                                                    <p class="font-bold text-gray-800 mt-0.5" x-text="selectedUser.details.city"></p>
+                                                    <span class="text-slate-400 font-semibold text-[11px]">Kota Domisili</span>
+                                                    <p class="font-bold text-slate-800 mt-0.5" x-text="selectedUser.details.city"></p>
                                                 </div>
                                             </div>
                                             <div>
-                                                <span class="text-gray-400 font-medium text-[11px]">Bio / Pengantar Singkat</span>
-                                                <p class="text-gray-700 mt-0.5 leading-relaxed" x-text="selectedUser.details.bio"></p>
+                                                <span class="text-slate-400 font-semibold text-[11px]">Bio / Pengantar Singkat</span>
+                                                <p class="text-slate-700 mt-0.5 leading-relaxed" x-text="selectedUser.details.bio"></p>
                                             </div>
                                             <div>
-                                                <span class="text-gray-400 font-medium text-[11px]">Keahlian & Minat</span>
-                                                <p class="font-semibold text-gray-800 mt-0.5" x-text="selectedUser.details.skills"></p>
+                                                <span class="text-slate-400 font-semibold text-[11px]">Keahlian & Minat</span>
+                                                <p class="font-semibold text-slate-800 mt-0.5" x-text="selectedUser.details.skills"></p>
                                             </div>
                                         </div>
                                     </template>
 
-                                    <!-- Details for EO -->
+                                    <!-- Detail untuk EO -->
                                     <template x-if="selectedUser && selectedUser.role === 'eo' && selectedUser.details">
                                         <div class="space-y-2.5">
-                                            <div class="grid grid-cols-2 gap-2.5 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/70">
                                                 <div>
-                                                    <span class="text-gray-400 font-medium text-[11px]">Nama Organisasi</span>
-                                                    <p class="font-bold text-gray-800 mt-0.5" x-text="selectedUser.details.organization_name"></p>
+                                                    <span class="text-slate-400 font-semibold text-[11px]">Nama Organisasi</span>
+                                                    <p class="font-bold text-slate-800 mt-0.5" x-text="selectedUser.details.organization_name"></p>
                                                 </div>
                                                 <div>
-                                                    <span class="text-gray-400 font-medium text-[11px]">Jenis Organisasi</span>
-                                                    <p class="font-bold text-gray-800 mt-0.5" x-text="selectedUser.details.organization_type"></p>
+                                                    <span class="text-slate-400 font-semibold text-[11px]">Jenis Organisasi</span>
+                                                    <p class="font-bold text-slate-800 mt-0.5" x-text="selectedUser.details.organization_type"></p>
                                                 </div>
                                             </div>
-                                            <div class="grid grid-cols-2 gap-2.5 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/70">
                                                 <div>
-                                                    <span class="text-gray-400 font-medium text-[11px]">Penanggung Jawab (PIC)</span>
-                                                    <p class="font-bold text-gray-800 mt-0.5" x-text="selectedUser.details.pic_name"></p>
+                                                    <span class="text-slate-400 font-semibold text-[11px]">Penanggung Jawab (PIC)</span>
+                                                    <p class="font-bold text-slate-800 mt-0.5" x-text="selectedUser.details.pic_name"></p>
                                                 </div>
                                                 <div>
-                                                    <span class="text-gray-400 font-medium text-[11px]">Kontak PIC</span>
-                                                    <p class="font-bold text-gray-800 mt-0.5" x-text="selectedUser.details.pic_phone"></p>
+                                                    <span class="text-slate-400 font-semibold text-[11px]">Kontak PIC</span>
+                                                    <p class="font-bold text-slate-800 mt-0.5" x-text="selectedUser.details.pic_phone"></p>
                                                 </div>
                                             </div>
                                             <div>
-                                                <span class="text-gray-400 font-medium text-[11px]">Deskripsi Organisasi</span>
-                                                <p class="text-gray-700 mt-0.5 leading-relaxed" x-text="selectedUser.details.description"></p>
+                                                <span class="text-slate-400 font-semibold text-[11px]">Deskripsi Organisasi</span>
+                                                <p class="text-slate-700 mt-0.5 leading-relaxed" x-text="selectedUser.details.description"></p>
                                             </div>
                                         </div>
                                     </template>
+                                </div>
+
+                                <!-- Footer Modal -->
+                                <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/75 flex justify-end shrink-0">
+                                    <button type="button"
+                                            @click="closeDetailModal()"
+                                            class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors">
+                                        Tutup
+                                    </button>
                                 </div>
                             </div>
                         </template>

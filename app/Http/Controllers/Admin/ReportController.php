@@ -25,6 +25,8 @@ class ReportController extends Controller
         $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', 'string', 'in:all,pending,resolved,rejected'],
+            'sort' => ['nullable', 'string', 'in:created_at,reason,status'],
+            'direction' => ['nullable', 'string', 'in:asc,desc'],
         ]);
 
         // 1. Metrik Header (3 Status: Menunggu, Selesai, Ditolak)
@@ -69,9 +71,16 @@ class ReportController extends Controller
             }
         }
 
-        $reports = $query->latest('created_at')->paginate(10)->withQueryString();
+        $currentSort = $request->input('sort', 'created_at');
+        $currentDirection = $request->input('direction') === 'asc' ? 'asc' : 'desc';
 
-        return view('admin.reports.index', compact('reports', 'stats', 'statusFilter'));
+        $reports = $query
+            ->orderBy($currentSort, $currentDirection)
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.reports.index', compact('reports', 'stats', 'statusFilter', 'currentSort', 'currentDirection'));
     }
 
     /**
