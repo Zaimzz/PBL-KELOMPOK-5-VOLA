@@ -157,7 +157,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $description }}">
-    <title>{{ $title ?? 'Beranda EO' }} — Event Organizer</title>
+    <title>{{ $title ?? 'Beranda EO' }} | EO VOLA</title>
+    <x-vola-favicon />
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     {{-- Muat CSS font secara non-blocking agar render tidak menunggu server pihak ketiga --}}

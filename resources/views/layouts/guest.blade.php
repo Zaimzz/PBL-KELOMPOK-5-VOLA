@@ -7,6 +7,7 @@
         <meta name="description" content="Masuk atau daftar akun VOLA sebagai Crew dan Event Organizer untuk mengelola peluang event.">
 
         <title>{{ config('app.name', 'VOLA') }}</title>
+        <x-vola-favicon />
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

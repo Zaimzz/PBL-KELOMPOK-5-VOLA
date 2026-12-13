@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $event->title }} | VOLA</title>
+    <x-vola-favicon />
     @php
         $eventDescription = \Illuminate\Support\Str::limit(
             trim(preg_replace('/\s+/', ' ', strip_tags($event->description))),

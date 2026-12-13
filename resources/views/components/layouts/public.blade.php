@@ -1,6 +1,6 @@
 @props([
     'title' => null,
-    'description' => 'VOLA — platform rekrutmen crew dan publikasi event untuk Event Organizer dan Crew di Indonesia.',
+    'description' => 'VOLA adalah platform rekrutmen crew dan publikasi event untuk Event Organizer dan Crew di Indonesia.',
 ])
 
 <!DOCTYPE html>
@@ -9,7 +9,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $description }}">
-    <title>{{ $title ?? 'Vola - Platform Volunteer & Event' }}</title>
+    <title>{{ $title ?? 'VOLA | Platform Crew & Event' }}</title>
+    <x-vola-favicon />
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=poppins:400,500,600,700,800,900&display=swap" rel="stylesheet" />
