@@ -196,6 +196,18 @@ class CrewNavbarController extends Controller
                 ],
             ],
             [
+                'keywords' => ['berita', 'tertarik', 'artikel', 'kabar', 'pengingat'],
+                'item' => [
+                    'id' => 'crew_news',
+                    'title' => 'Berita Tertarik',
+                    'subtitle' => 'Lihat daftar berita dan jadwal open volunteer yang kamu simpan',
+                    'url' => route('crew.news.interested'),
+                    'badge' => 'Berita',
+                    'badge_color' => 'bg-rose-50 text-rose-700 border-rose-200',
+                    'icon' => 'heart',
+                ],
+            ],
+            [
                 'keywords' => ['lamaran', 'status', 'bukti', 'penerimaan', 'pengajuan'],
                 'item' => [
                     'id' => 'crew_apps',

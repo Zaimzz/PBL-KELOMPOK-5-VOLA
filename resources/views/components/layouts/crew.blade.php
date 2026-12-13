@@ -57,7 +57,7 @@
         ? strtoupper(substr($words[0], 0, 1) . substr($words[1], 0, 1))
         : strtoupper(substr($displayName, 0, 2));
 
-    $crewAllowedMenus = ['dashboard', 'search', 'applications', 'my-events', 'history', 'profile', 'settings'];
+    $crewAllowedMenus = ['dashboard', 'search', 'news-interested', 'applications', 'my-events', 'history', 'profile', 'settings'];
     $crewExplicitMenu = strtolower(trim((string) request()->query('menu', '')));
     $crewFromQuery = strtolower(trim((string) request()->query('from', '')));
     $previousCrewPath = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
@@ -65,6 +65,7 @@
     $previousCrewMenu = match (true) {
         $previousCrewPath === 'dashboard' => 'dashboard',
         str_starts_with($previousCrewPath, 'search') => 'search',
+        str_starts_with($previousCrewPath, 'berita-tertarik') => 'news-interested',
         str_starts_with($previousCrewPath, 'lamaran-saya') => 'applications',
         str_starts_with($previousCrewPath, 'event-saya') => 'my-events',
         str_starts_with($previousCrewPath, 'riwayat') => 'history',
@@ -79,6 +80,7 @@
         in_array($activeMenu, $crewAllowedMenus, true) => $activeMenu,
         request()->routeIs('dashboard') => 'dashboard',
         request()->routeIs('search.*') => 'search',
+        request()->routeIs('crew.news.*') => 'news-interested',
         request()->routeIs('applications.*') => 'applications',
         request()->routeIs('my-events.*') => 'my-events',
         request()->routeIs('history.*') => 'history',
@@ -107,13 +109,11 @@
                 'active' => request()->routeIs('search.*') || (request()->routeIs('events.detail') && ($resolvedActiveMenu === 'search' || $resolvedActiveMenu === null)),
                 'icon' => 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
             ],
-        ],
-        'Berita' => [
             [
                 'key' => 'news-interested',
                 'label' => 'Berita Tertarik',
                 'route' => 'crew.news.interested',
-                'active' => request()->routeIs('crew.news.*'),
+                'active' => request()->routeIs('crew.news.*') || $resolvedActiveMenu === 'news-interested',
                 'icon' => 'M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z',
             ],
         ],

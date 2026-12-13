@@ -1,35 +1,48 @@
 <x-layouts.eo :title="$article->exists ? 'Edit Berita' : 'Tambah Berita'">
     <div class="flex w-full flex-col gap-6">
         <nav aria-label="Navigasi kembali">
-            <a href="{{ route('eo.news.index') }}" class="group inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-brand-600">
-                <svg aria-hidden="true" class="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="m15 19-7-7 7-7" /></svg>
-                Kembali ke Berita
+            <a href="{{ route('eo.news.index') }}" class="group inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-500 transition-colors hover:text-brand-600">
+                <svg aria-hidden="true" class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="m15 19-7-7 7-7" /></svg>
+                <span>Kembali ke Berita</span>
             </a>
         </nav>
 
         <section class="crew-reveal relative overflow-hidden rounded-3xl border border-indigo-100/90 bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 p-6 shadow-sm sm:p-7">
-            <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber-200/30 blur-3xl" aria-hidden="true"></div>
-            <div class="relative max-w-3xl">
+            <div class="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-16 left-20 h-64 w-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+            <div class="relative z-10 max-w-3xl">
                 <span class="mb-2.5 inline-flex items-center gap-2 rounded-full border border-amber-200/80 bg-amber-100/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-900">
-                    <span aria-hidden="true" class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                    Draft Berita
+                    <span class="relative flex h-2 w-2" aria-hidden="true">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $article->status === \App\Enums\NewsStatus::Rejected ? 'bg-rose-400' : 'bg-emerald-400' }} opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 {{ $article->status === \App\Enums\NewsStatus::Rejected ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                    </span>
+                    <span>{{ $article->status === \App\Enums\NewsStatus::Rejected ? 'Revisi Berita Ditolak' : 'Draft Berita' }}</span>
                 </span>
-                <h1 class="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+                <h1 class="text-2xl font-extrabold leading-[1.2] tracking-tight text-slate-900 sm:text-3xl">
                     {{ $article->exists ? 'Edit Berita' : 'Buat Berita' }} &amp; <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent">Open Volunteer</span>
                 </h1>
                 <p class="mt-1.5 text-sm leading-relaxed text-slate-600">Bagikan informasi kegiatan dan jadwal open volunteer. Simpan sebagai draft, lalu ajukan untuk ditinjau admin.</p>
+
+                @if ($article->status === \App\Enums\NewsStatus::Rejected && $article->rejection_reason)
+                    <div class="mt-3 flex items-start gap-2.5 p-3.5 bg-rose-50 border border-rose-200/90 rounded-2xl text-rose-800 max-w-xl">
+                        <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-.833-1.964-.833-2.732 0L3.07 16.5c-.77.833.19 2.5 1.732 2.5z"/>
+                        </svg>
+                        <p class="text-xs sm:text-sm"><strong>Alasan Penolakan Admin:</strong> {{ $article->rejection_reason }}</p>
+                    </div>
+                @endif
             </div>
         </section>
 
         @if ($errors->any())
-            <div role="alert" class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
+            <x-alert type="danger">
                 <p class="font-semibold">Periksa kembali informasi berita Anda.</p>
                 <ul class="mt-2 list-inside list-disc">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
-            </div>
+            </x-alert>
         @endif
 
         <form method="POST" enctype="multipart/form-data" action="{{ $article->exists ? route('eo.news.update', $article) : route('eo.news.store') }}" x-data="newsForm(@js($article->hasCover() ? $article->cover_image_url : null))">
@@ -39,10 +52,10 @@
             @endif
 
             <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-                <section aria-labelledby="news-information-title" class="min-w-0 overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-sm lg:col-span-7">
+                <section aria-labelledby="news-information-title" class="crew-reveal min-w-0 overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-sm lg:col-span-7">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white px-5 py-4 sm:px-6">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-white text-sm font-extrabold text-brand-700">1</span>
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-white text-sm font-extrabold text-brand-700 shadow-2xs">1</span>
                             <div>
                                 <h2 id="news-information-title" class="text-sm font-bold text-slate-900 sm:text-base">Informasi Berita</h2>
                                 <p class="text-[11px] text-slate-500">Gambar sampul, judul, dan informasi lengkap kegiatan</p>
@@ -59,7 +72,7 @@
                                 <div x-show="!coverPreview" class="flex flex-col items-center gap-2.5 py-4 text-center">
                                     <svg aria-hidden="true" class="h-11 w-11 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m4 16 4.586-4.586a2 2 0 0 1 2.828 0L16 16m-2-2 1.586-1.586a2 2 0 0 1 2.828 0L20 14M6 20h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Zm1-13h.01" /></svg>
                                     <p class="text-sm text-slate-600">Tarik dan letakkan gambar di sini</p>
-                                    <button type="button" @click="$refs.coverInput.click()" class="rounded-lg px-3 py-2 text-sm font-bold text-brand-600 hover:bg-indigo-50">Pilih Gambar</button>
+                                    <button type="button" @click="$refs.coverInput.click()" class="rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-xs sm:text-sm font-bold text-brand-600 hover:bg-indigo-100 transition-all active:scale-95 cursor-pointer">Pilih Gambar</button>
                                     <p class="text-xs text-slate-400">JPG, PNG, WebP, atau AVIF · Maksimal 2 MB</p>
                                 </div>
                                 <div x-show="coverPreview" x-cloak class="flex flex-col gap-3">
@@ -97,9 +110,9 @@
                 </section>
 
                 <div class="flex min-w-0 flex-col gap-6 lg:sticky lg:top-24 lg:col-span-5">
-                    <section aria-labelledby="news-schedule-title" class="overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-sm">
+                    <section aria-labelledby="news-schedule-title" class="crew-reveal overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-sm">
                         <div class="flex items-center gap-3 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white px-5 py-4 sm:px-6">
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-white text-sm font-extrabold text-brand-700">2</span>
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-white text-sm font-extrabold text-brand-700 shadow-2xs">2</span>
                             <div>
                                 <h2 id="news-schedule-title" class="text-sm font-bold text-slate-900 sm:text-base">Jadwal Kegiatan</h2>
                                 <p class="text-[11px] text-slate-500">Tentukan hari acara dan pembukaan volunteer</p>
@@ -124,7 +137,7 @@
                         </div>
                     </section>
 
-                    <section aria-labelledby="news-next-step-title" class="flex flex-col gap-4 rounded-3xl border border-slate-200/85 bg-white p-5 shadow-sm">
+                    <section aria-labelledby="news-next-step-title" class="crew-reveal flex flex-col gap-4 rounded-3xl border border-slate-200/85 bg-white p-5 shadow-sm">
                         <div class="flex items-start gap-3">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-brand-600">
                                 <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
@@ -135,8 +148,8 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4 lg:grid-cols-1 xl:grid-cols-2">
-                            <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700">Simpan Draft</button>
-                            <a href="{{ route('eo.news.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:border-indigo-200 hover:bg-slate-50 hover:text-brand-600">Batal</a>
+                            <button type="submit" class="lp-btn-shimmer inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm shadow-indigo-500/20 hover:bg-brand-700 hover:-translate-y-0.5 transition-all active:scale-95 cursor-pointer">Simpan Draft</button>
+                            <a href="{{ route('eo.news.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:border-indigo-200 hover:bg-slate-50 hover:text-brand-600 transition-all active:scale-95">Batal</a>
                         </div>
                     </section>
                 </div>

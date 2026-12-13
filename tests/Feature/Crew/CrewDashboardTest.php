@@ -7,6 +7,7 @@ use App\Models\Application;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventPosition;
+use App\Models\NewsArticle;
 use App\Models\OrganizerProfile;
 use App\Models\User;
 use App\Models\VolunteerProfile;
@@ -175,5 +176,62 @@ class CrewDashboardTest extends TestCase
         auth()->logout();
 
         $this->get('/dashboard')->assertRedirect('/login');
+    }
+
+    public function test_crew_sidebar_is_grouped_into_three_balanced_sections_and_interested_news_supports_filters(): void
+    {
+        $this->freezeTime();
+        [$user] = $this->volunteer();
+
+        $soonArticle = NewsArticle::factory()->create([
+            'title' => 'Berita Dekat Minggu Ini',
+            'open_volunteer_date' => today()->addDays(2),
+            'activity_date' => today()->addDays(10),
+        ]);
+        $laterArticle = NewsArticle::factory()->create([
+            'title' => 'Berita Bulan Depan',
+            'open_volunteer_date' => today()->addDays(20),
+            'activity_date' => today()->addDays(30),
+        ]);
+
+        $soonArticle->interestedUsers()->attach($user, ['created_at' => now()]);
+        $laterArticle->interestedUsers()->attach($user, ['created_at' => now()]);
+
+        $html = $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->getContent();
+
+        $dom = new \DOMDocument;
+        @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
+        $sidebar = $dom->getElementsByTagName('aside')->item(0);
+        $nav = $sidebar->getElementsByTagName('nav')->item(0);
+
+        $groups = [];
+        foreach ($nav->childNodes as $section) {
+            if (! $section instanceof \DOMElement || $section->tagName !== 'div') {
+                continue;
+            }
+            $heading = $section->getElementsByTagName('p')->item(0);
+            $links = $section->getElementsByTagName('a');
+            $this->assertGreaterThan(1, $links->length);
+            $groups[] = trim($heading->textContent);
+        }
+
+        $this->assertSame(['Menu Utama', 'Aktivitas Saya', 'Akun'], $groups);
+
+        $this->getJson(route('crew.api.global-search', ['q' => 'berita']))
+            ->assertOk()
+            ->assertJsonPath('categories.0.items.0.title', 'Berita Tertarik');
+
+        $this->get(route('crew.news.interested', ['window' => 'soon']))
+            ->assertOk()
+            ->assertSee($soonArticle->title)
+            ->assertDontSee($laterArticle->title);
+
+        $this->get(route('crew.news.interested', ['search' => 'Bulan Depan']))
+            ->assertOk()
+            ->assertSee($laterArticle->title)
+            ->assertDontSee($soonArticle->title);
     }
 }
