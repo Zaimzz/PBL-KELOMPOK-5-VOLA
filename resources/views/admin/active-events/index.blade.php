@@ -1,71 +1,97 @@
 <x-layouts.admin title="Event Aktif">
 
-    <!-- Header Section -->
-    <div class="mb-6 relative z-10 opacity-100 space-y-4">
-        <!-- Blok Judul Full-Width -->
-        <div class="w-full">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border mb-2.5 bg-emerald-50 text-emerald-700 border-emerald-200/70">
-                <span class="relative flex h-2 w-2 mr-0.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
-                </span>
-                <span>DIREKTORI PLATFORM • EVENT PUBLIK</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Event <span class="text-amber-600">Aktif</span></h1>
-            <p class="text-slate-600 text-sm mt-1">Direktori seluruh event yang sedang berlangsung atau telah dipublikasikan di platform VOLA.</p>
+    <!-- Hero Event Aktif -->
+    <section class="crew-reveal relative z-20 rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-5 sm:p-7 shadow-sm mb-6">
+        <div class="pointer-events-none absolute inset-0 rounded-3xl overflow-hidden" aria-hidden="true">
+            <div class="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse"></div>
+            <div class="absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse"></div>
         </div>
 
-        <!-- Top Metrics Cards: Grid 1 Col (Mobile) -> 3 Cols (MD ke atas) Rata Kiri-Kanan -->
-        <div id="admin-metrics-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
-            <!-- Total Event Aktif -->
-            <x-metric-card label="Total Event Aktif" :value="number_format($stats['total_active'], 0, ',', '.')" bg="bg-indigo-50" text="text-brand-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-            </x-metric-card>
-
-            <!-- Crew Terdaftar -->
-            <x-metric-card label="Crew Terdaftar" :value="number_format($stats['registered_volunteers'], 0, ',', '.')" bg="bg-blue-50" text="text-blue-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-            </x-metric-card>
-
-            <!-- Buka Pendaftaran -->
-            <x-metric-card label="Buka Pendaftaran" :value="number_format($stats['open_registration'], 0, ',', '.')" bg="bg-amber-50" text="text-amber-600" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-            </x-metric-card>
-        </div>
-    </div>
-
-    <!-- Active Events Container (Alpine.js State for Detail Modal) -->
-    <div id="admin-content-container" x-data="activeEventsManager()" class="w-full max-w-full min-w-0 space-y-6">
-
-        <!-- Search & Filter Card -->
-        <x-card class="p-3">
-            <form action="{{ route('admin.active-events.index') }}" method="GET"
-                class="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
-                <!-- Search Box -->
-                <div class="relative flex-1 w-full">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />
-                        </svg>
-                    </div>
-                    <input type="text" name="search" value="{{ request('search') }}"
-                        placeholder="Cari nama event aktif, lokasi kota, atau penyelenggara"
-                        class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-colors">
+        <div class="relative z-10 space-y-5">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-200/80 text-amber-900 text-[11px] font-bold tracking-wider uppercase mb-3">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        <span>Direktori Platform &bull; Event Publik</span>
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.25]">
+                        Event
+                        <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent">
+                            Aktif
+                        </span>
+                    </h1>
+                    <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
+                        Direktori seluruh event yang sedang berlangsung atau telah dipublikasikan di platform VOLA.
+                    </p>
                 </div>
 
-                <!-- 2 Dropdown Filter (Berjejer Sejajar di Mobile/Tablet, Geser Saat Reset Muncul) -->
-                <div class="flex items-center gap-2 w-full lg:w-auto">
-                    <!-- Dropdown Kategori -->
+                <!-- Ringkasan Metrik Event Aktif -->
+                <div id="admin-metrics-container" class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 shrink-0">
+                    <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-50 text-brand-600 border border-indigo-100 inline-flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Total Event Aktif</p>
+                            <p class="text-sm font-extrabold text-slate-900 tabular-nums mt-0.5">{{ number_format($stats['total_active'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 inline-flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                        </span>
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Crew Terdaftar</p>
+                            <p class="text-sm font-extrabold text-sky-700 tabular-nums mt-0.5">{{ number_format($stats['registered_volunteers'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 sm:col-span-1 bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 inline-flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                        </span>
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Buka Pendaftaran</p>
+                            <p class="text-sm font-extrabold text-amber-700 tabular-nums mt-0.5">{{ number_format($stats['open_registration'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filter Terintegrasi -->
+            <form id="admin-filter-container" action="{{ route('admin.active-events.index') }}" method="GET"
+                  class="pt-4 border-t border-indigo-100/80 flex flex-col lg:flex-row lg:items-center gap-2.5">
+                @if (request('sort'))
+                    <input type="hidden" name="sort" value="{{ request('sort') }}">
+                @endif
+                @if (request('direction'))
+                    <input type="hidden" name="direction" value="{{ request('direction') }}">
+                @endif
+                <div class="flex-1 min-w-0 bg-white border border-slate-200/90 rounded-2xl p-1 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition-all">
+                    <div class="relative flex items-center">
+                        <svg class="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />
+                        </svg>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               aria-label="Cari event aktif"
+                               placeholder="Cari event"
+                               data-responsive-placeholders='["Cari nama event aktif, lokasi kota, atau penyelenggara", "Cari judul event, lokasi, atau EO", "Cari nama event, kota, atau EO", "Cari event atau EO", "Cari event"]'
+                               class="w-full pl-10 pr-4 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
+                    </div>
+                </div>
+
+                <!-- 2 Dropdown Filter & Reset Sebaris -->
+                <div class="flex flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
                     @php
                         $catOptions = [['value' => 'all', 'label' => 'Semua Kategori']];
                         foreach ($categories as $category) {
@@ -88,45 +114,40 @@
                             this.open = false;
                             $nextTick(() => { window.adminSubmitForm(this.$refs.hiddenCategory.form); });
                         }
-                    }" class="relative flex-1 min-w-0 lg:w-56 lg:flex-none shrink-0" @click.away="open = false">
+                    }" class="relative flex-1 min-w-0 sm:w-44 lg:flex-none shrink-0" @click.away="open = false">
 
                         <input type="hidden" name="category" :value="selected" x-ref="hiddenCategory">
 
                         <button type="button" @click="open = !open"
-                            class="w-full flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-gray-50 hover:bg-gray-100/80 border border-gray-200 rounded-xl text-sm text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-left">
+                                class="w-full flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-2xl text-xs sm:text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all text-left cursor-pointer">
                             <span class="truncate" x-text="selectedLabel"></span>
-                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
-                                :class="{ 'rotate-180 text-brand-600': open }" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
+                                 :class="{ 'rotate-180 text-brand-600': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
 
                         <div x-show="open" x-transition:enter="transition ease-out duration-150"
-                            x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave="transition ease-in duration-100"
-                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                            class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-gray-100 rounded-xl shadow-xl z-50 max-h-60 overflow-y-auto"
-                            style="display: none;" x-cloak>
+                             x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                             class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-slate-200/90 rounded-2xl shadow-xl z-50 max-h-60 overflow-y-auto"
+                             style="display: none;" x-cloak>
                             <template x-for="item in options" :key="item.value">
                                 <button type="button" @click="select(item.value)"
-                                    class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors"
-                                    :class="selected === item.value ? 'bg-brand-50 text-brand-700 font-bold' :
-                                        'text-gray-700 hover:bg-gray-50'">
+                                        class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors cursor-pointer"
+                                        :class="selected === item.value ? 'bg-indigo-50 text-brand-700 font-bold' : 'text-slate-700 hover:bg-slate-50'">
                                     <span x-text="item.label" class="truncate"></span>
-                                    <svg x-show="selected === item.value" class="w-4 h-4 text-brand-600 shrink-0 ml-2"
-                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
+                                    <svg x-show="selected === item.value" class="w-4 h-4 text-brand-600 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
                                 </button>
                             </template>
                         </div>
                     </div>
 
-                    <!-- Dropdown Status -->
                     <div x-data="{
                         open: false,
                         selected: '{{ request('status', 'all') }}',
@@ -142,39 +163,34 @@
                             this.open = false;
                             $nextTick(() => { window.adminSubmitForm(this.$refs.hiddenStatus.form); });
                         }
-                    }" class="relative flex-1 min-w-0 lg:w-52 lg:flex-none shrink-0" @click.away="open = false">
+                    }" class="relative flex-1 min-w-0 sm:w-44 lg:flex-none shrink-0" @click.away="open = false">
 
                         <input type="hidden" name="status" :value="selected" x-ref="hiddenStatus">
 
                         <button type="button" @click="open = !open"
-                            class="w-full flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-gray-50 hover:bg-gray-100/80 border border-gray-200 rounded-xl text-sm text-gray-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-left">
+                                class="w-full flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-2xl text-xs sm:text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all text-left cursor-pointer">
                             <span class="truncate" x-text="options[selected] || 'Semua Status'"></span>
-                            <svg class="w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200"
-                                :class="{ 'rotate-180 text-brand-600': open }" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 9l-7 7-7-7" />
+                            <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
+                                 :class="{ 'rotate-180 text-brand-600': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
 
                         <div x-show="open" x-transition:enter="transition ease-out duration-150"
-                            x-transition:enter-start="opacity-0 scale-95 translate-y-1"
-                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave="transition ease-in duration-100"
-                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                            class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-gray-100 rounded-xl shadow-xl z-50 overflow-hidden"
-                            style="display: none;" x-cloak>
+                             x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                             class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-slate-200/90 rounded-2xl shadow-xl z-50 overflow-hidden"
+                             style="display: none;" x-cloak>
                             <template x-for="(label, key) in options" :key="key">
                                 <button type="button" @click="select(key)"
-                                    class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors"
-                                    :class="selected === key ? 'bg-brand-50 text-brand-700 font-bold' :
-                                        'text-gray-700 hover:bg-gray-50'">
+                                        class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors cursor-pointer"
+                                        :class="selected === key ? 'bg-indigo-50 text-brand-700 font-bold' : 'text-slate-700 hover:bg-slate-50'">
                                     <span x-text="label"></span>
-                                    <svg x-show="selected === key" class="w-4 h-4 text-brand-600 shrink-0" fill="none"
-                                        stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                            d="M5 13l4 4L19 7" />
+                                    <svg x-show="selected === key" class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
                                 </button>
                             </template>
@@ -188,43 +204,59 @@
                     @endphp
 
                     @if($hasActiveFilter)
-                        <div class="shrink-0">
-                            <a href="{{ route('admin.active-events.index') }}" 
-                                data-reset="true"
-                                x-data="{ resetting: false }" 
-                                @click="resetting = true"
-                                class="group inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0">
-                                <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                                    :class="{ 'animate-spin text-brand-600': resetting }" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                                </svg>
-                                <span>Reset</span>
-                            </a>
-                        </div>
+                        <a href="{{ route('admin.active-events.index') }}"
+                           data-reset="true"
+                           x-data="{ resetting: false }"
+                           @click="resetting = true"
+                           class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0">
+                            <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                                 :class="{ 'animate-spin text-brand-600': resetting }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Reset</span>
+                        </a>
                     @endif
                 </div>
             </form>
-        </x-card>
+        </div>
+    </section>
 
-        <!-- Events Table Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden w-full max-w-full min-w-0">
+    <!-- Active Events Container (Alpine.js State for Detail Modal) -->
+    <div id="admin-content-container" x-data="activeEventsManager()" class="w-full max-w-full min-w-0 space-y-6">
+
+        <!-- Tabel Direktori Event Aktif -->
+        <div class="crew-reveal bg-white rounded-3xl border border-slate-200/85 shadow-sm overflow-hidden w-full max-w-full min-w-0">
+            <div class="px-5 sm:px-6 py-4 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white border border-indigo-100 text-brand-600 flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Direktori Event Aktif</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500">Pantau progres kuota rekrutmen, jadwal, dan penyelenggara event</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-brand-700 border border-indigo-200/70 text-[11px] font-bold">
+                    {{ number_format($events->total(), 0, ',', '.') }} Event
+                </span>
+            </div>
+
             <div class="overflow-x-auto w-full">
                 <table class="table-fixed w-full min-w-[1020px] text-left border-collapse">
                     <thead>
-                        <tr
-                            class="bg-gray-50/80 text-[11px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">
-                            <th class="py-4 px-5 sm:px-6 w-[21%] whitespace-nowrap">Nama Event</th>
-                            <th class="py-4 px-5 w-[14%] whitespace-nowrap">Penyelenggara</th>
-                            <th class="py-4 px-5 w-[11%] text-center whitespace-nowrap">Kategori</th>
-                            <th class="py-4 px-5 w-[14%] whitespace-nowrap">Tanggal & Lokasi</th>
-                            <th class="py-4 px-5 w-[13%] text-center whitespace-nowrap">Total Crew</th>
-                            <th class="py-4 px-3 w-[15%] text-center whitespace-nowrap">Status</th>
-                            <th class="py-4 px-3 w-[12%] text-center whitespace-nowrap">Aksi</th>
+                        <tr class="bg-gradient-to-r from-indigo-50/60 via-[#FAF9FF] to-white text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-indigo-100/80">
+                            <x-sortable-table-heading class="border-r-0 py-3.5 px-5 sm:px-6 w-[21%] font-bold" label="Nama Event" column="title" :current-sort="$currentSort ?? null" :current-direction="$currentDirection ?? 'asc'" />
+                            <th class="py-3.5 px-5 w-[14%] whitespace-nowrap">Penyelenggara</th>
+                            <th class="py-3.5 px-5 w-[11%] text-center whitespace-nowrap">Kategori</th>
+                            <x-sortable-table-heading class="border-r-0 py-3.5 px-5 w-[14%] font-bold" label="Tanggal & Lokasi" column="start_date" :current-sort="$currentSort ?? null" :current-direction="$currentDirection ?? 'asc'" />
+                            <x-sortable-table-heading class="border-r-0 py-3.5 px-5 w-[13%] font-bold text-center" label="Total Crew" column="accepted_crew_count" :current-sort="$currentSort ?? null" :current-direction="$currentDirection ?? 'asc'" />
+                            <x-sortable-table-heading class="border-r-0 py-3.5 px-3 w-[15%] font-bold text-center" label="Status" column="status" :current-sort="$currentSort ?? null" :current-direction="$currentDirection ?? 'asc'" />
+                            <th class="py-3.5 px-3 w-[12%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100 text-sm">
+                    <tbody class="divide-y divide-slate-200/75 text-sm">
                         @forelse($events as $event)
                             @php
                                 $totalQuota = $event->positions ? $event->positions->sum('quota') : 0;
@@ -399,7 +431,7 @@
                                 <td class="py-4 px-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center">
                                         <button type="button" x-on:click="openDetailModal({{ $event->id }})"
-                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
+                                            class="inline-flex items-center justify-center gap-1 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-200 text-slate-700 hover:text-[#4F46E5] text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer active:scale-95">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -407,7 +439,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                             </svg>
-                                            Detail
+                                            <span>Detail</span>
                                         </button>
                                     </div>
                                 </td>
@@ -424,9 +456,8 @@
                 </table>
             </div>
 
-            <!-- Pagination Bar -->
             @if ($events->total() > 0)
-                <div class="px-6 py-4 border-t border-slate-100">
+                <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/40">
                     {{ $events->withQueryString()->links('components.pagination') }}
                 </div>
             @endif
@@ -478,22 +509,15 @@
                 <template x-if="!loading && !hasError && currentEvent">
                     <div class="flex flex-col flex-1 min-h-0 overflow-hidden">
                         <!-- Modal Header -->
-                        <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 shrink-0">
+                        <div class="pb-3 border-b border-gray-100 shrink-0">
                             <div class="min-w-0">
-                                <span class="text-[11px] font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full"
+                                <span class="text-[11px] font-bold text-brand-600 bg-indigo-50 border border-indigo-200/70 px-2.5 py-0.5 rounded-full"
                                     x-text="currentEvent.event_code"></span>
-                                <h2 class="text-base sm:text-lg font-extrabold text-gray-900 mt-1 truncate"
+                                <h2 class="text-base sm:text-lg font-extrabold text-gray-900 mt-1.5 truncate"
                                     x-text="currentEvent.title"></h2>
                                 <p class="text-xs text-gray-500 truncate"
                                     x-text="'Penyelenggara: ' + currentEvent.organizer_name"></p>
                             </div>
-                            <button type="button" @click="$dispatch('close')"
-                                class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors shrink-0"
-                                title="Tutup Modal">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
                         </div>
 
                         <!-- Grid Details (Compact Internal Body) -->
@@ -630,6 +654,13 @@
                                     <p class="text-xs text-emerald-700" x-text="currentEvent.benefits.join(', ')"></p>
                                 </div>
                             </template>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex justify-end shrink-0">
+                            <button type="button" @click="$dispatch('close')"
+                                    class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                                Tutup
+                            </button>
                         </div>
                     </div>
                 </template>

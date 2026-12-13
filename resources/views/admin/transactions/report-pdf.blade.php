@@ -34,7 +34,7 @@
     </div>
 
     <!-- Menghapus rounded saat di-print (print:rounded-none) dan mengecilkan pading (print:p-0) -->
-    <div class="max-w-5xl mx-auto bg-white rounded-xl print:rounded-none border border-slate-200 print:border-none p-8 print:p-0 shadow-sm print:shadow-none print:max-w-full relative overflow-hidden">
+    <div class="max-w-5xl mx-auto bg-white rounded-xl print:rounded-none border border-slate-200 print:border-none p-5 sm:p-8 print:p-0 shadow-sm print:shadow-none print:max-w-full relative overflow-hidden">
         
         <div class="flex flex-col sm:flex-row justify-between items-start border-b border-slate-200 pb-5 mb-5">
             <div class="mb-4 sm:mb-0">
@@ -64,7 +64,7 @@
             </div>
         </div>
 
-        <div class="border border-slate-200 rounded-lg print:rounded-none overflow-hidden mb-6">
+        <div class="border border-slate-200 rounded-lg print:rounded-none overflow-x-auto print:overflow-visible mb-6">
             <table class="w-full text-left border-collapse text-xs print:text-[11px]">
                 <thead>
                     <tr class="bg-slate-50 print:bg-transparent text-slate-600 border-b border-slate-200">

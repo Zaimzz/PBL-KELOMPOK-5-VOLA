@@ -204,6 +204,7 @@
                     // Tentukan target selector yang didukung
                     const supportedSelectors = [
                         '#admin-metrics-container',
+                        '#admin-filter-container',
                         '#admin-content-container',
                         '#admin-detail-container',
                     ];
@@ -380,6 +381,8 @@
                 url.searchParams.has('role') ||
                 url.searchParams.has('period') ||
                 url.searchParams.has('month') ||
+                url.searchParams.has('sort') ||
+                url.searchParams.has('direction') ||
                 link.classList.contains('filter-link') ||
                 link.hasAttribute('data-reset') ||
                 (window.location.search !== '' && (url.search === '' || url.search === '?'))

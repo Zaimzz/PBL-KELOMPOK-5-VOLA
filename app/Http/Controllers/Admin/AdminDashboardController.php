@@ -161,6 +161,7 @@ class AdminDashboardController extends Controller
         $stats['actionRequired'] = collect($stats['actionRequired']);
         $stats['recentActivities'] = collect($stats['recentActivities']);
         $stats['pendingNewsCount'] = NewsArticle::query()->where('status', NewsStatus::PendingReview)->count();
+        $stats['publishedNewsCount'] = NewsArticle::query()->where('status', NewsStatus::Approved)->count();
 
         $pendingNews = NewsArticle::query()->where('status', NewsStatus::PendingReview)
             ->with('author.organizerProfile')->latest('submitted_at')->orderByDesc('id')->take(5)->get();

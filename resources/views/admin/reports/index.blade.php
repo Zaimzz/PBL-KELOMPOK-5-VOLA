@@ -1,53 +1,85 @@
 <x-layouts.admin title="Laporan Pengguna">
 
-    <!-- Header Section -->
-    <div class="mb-6 relative z-10 opacity-100 w-full max-w-full min-w-0 space-y-4">
-        <div class="w-full">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border mb-2.5 bg-rose-50 text-rose-700 border-rose-200/70">
-                <span class="relative flex h-2 w-2 mr-0.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-600"></span>
+    {{-- Hero & Ringkasan Metrik Laporan Pengguna --}}
+    <section class="crew-reveal relative overflow-hidden mb-6 rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-5 sm:p-7 shadow-sm">
+        <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-200/80 text-amber-900 text-[11px] font-bold tracking-wider uppercase mb-3">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                    </span>
+                    <span>Pusat Aduan &bull; Moderasi Komunitas</span>
                 </span>
-                <span>PUSAT ADUAN • MODERASI KOMUNITAS</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.25]" aria-label="Laporan Pengguna">
+                    Laporan
+                    <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent">
+                        Pengguna
+                    </span>
+                </h1>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
+                    Kelola aduan pelanggaran dari komunitas, verifikasi bukti pendukung, dan lakukan tindakan moderasi akun.
+                </p>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" aria-label="Laporan Pengguna">Laporan <span class="text-amber-500">Pengguna</span></h1>
-            <p class="text-slate-600 text-sm mt-1 leading-relaxed">Kelola aduan pelanggaran dari komunitas, verifikasi bukti pendukung, dan lakukan tindakan moderasi akun.</p>
+
+            {{-- Strip Ringkasan Metrik --}}
+            <div id="admin-metrics-container" class="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 shrink-0">
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 inline-flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Menunggu</p>
+                        <p class="text-sm font-extrabold text-amber-700 tabular-nums mt-0.5">{{ number_format($stats['pending'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 inline-flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Selesai</p>
+                        <p class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">{{ number_format($stats['resolved'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1 bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 inline-flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Ditolak</p>
+                        <p class="text-sm font-extrabold text-rose-600 tabular-nums mt-0.5">{{ number_format($stats['rejected'], 0, ',', '.') }}</p>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <!-- Header Metrics: 3 Luxury Cards Full-Width Grid (1 Col Mobile, 3 Cols SM ke atas) -->
-        <div id="admin-metrics-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-            <!-- Menunggu -->
-            <x-metric-card label="Menunggu" :value="number_format($stats['pending'], 0, ',', '.')" bg="bg-amber-100" text="text-amber-700" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </x-metric-card>
-
-            <!-- Selesai -->
-            <x-metric-card label="Selesai" :value="number_format($stats['resolved'], 0, ',', '.')" bg="bg-emerald-100" text="text-emerald-700" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                </svg>
-            </x-metric-card>
-
-            <!-- Ditolak -->
-            <x-metric-card label="Ditolak" :value="number_format($stats['rejected'], 0, ',', '.')" bg="bg-rose-100" text="text-rose-700" valueClass="text-rose-700" class="w-full sm:min-w-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                </svg>
-            </x-metric-card>
-        </div>
-    </div>
-
-    <!-- Main Container with Alpine.js State -->
+    <!-- Konten Utama Laporan -->
     <div id="admin-content-container" x-data="reportManager()" class="w-full max-w-full min-w-0 space-y-6">
 
-        <!-- Search & Filter Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-sm">
-            <form action="{{ route('admin.reports.index') }}" method="GET" class="flex flex-col lg:flex-row items-center gap-3">
-                <!-- Search Box -->
-                <div class="relative flex-1 w-full">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+        <!-- Bilah Pencarian & Filter Sebaris -->
+        <div class="bg-white rounded-3xl border border-slate-200/85 p-3.5 sm:p-4 shadow-sm">
+            <form action="{{ route('admin.reports.index') }}" method="GET" class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                @if (request('sort'))
+                    <input type="hidden" name="sort" value="{{ request('sort') }}">
+                @endif
+                @if (request('direction'))
+                    <input type="hidden" name="direction" value="{{ request('direction') }}">
+                @endif
+                <div class="relative flex-1 min-w-0 w-full">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                         </svg>
@@ -55,36 +87,37 @@
                     <input type="text"
                            name="search"
                            value="{{ request('search') }}"
-                           placeholder="Cari nomor tiket #RPT, nama pelapor, terlapor, atau alasan laporan"
-                           class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-colors">
+                           placeholder="Cari laporan"
+                           data-responsive-placeholders='["Cari nomor tiket #RPT, pelapor, terlapor, atau alasan", "Cari #RPT, pelapor, atau terlapor", "Cari #RPT atau pelapor", "Cari laporan", "Cari tiket"]'
+                           class="w-full pl-10 pr-4 py-2 bg-slate-50/90 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#4F46E5] focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all">
                 </div>
 
-                <!-- Filter Status Pills: Terpisah & Bersih (Clean Gap Pills - 4 Pilihan) -->
-                <div class="flex flex-row items-center justify-between sm:justify-start gap-2.5 w-full lg:w-auto shrink-0 transition-all duration-200">
+                <!-- Filter Status Pills + Reset Sebaris -->
+                <div class="flex flex-row items-center justify-between lg:justify-start gap-1.5 sm:gap-2 w-full lg:w-auto shrink-0 transition-all duration-200">
                     <input type="hidden" name="status" id="reportStatusInput" value="{{ $statusFilter }}">
 
-                    <div class="grid grid-cols-2 gap-2 flex-1 sm:flex-initial sm:flex sm:flex-nowrap sm:items-center text-xs">
+                    <div class="grid grid-cols-2 gap-1.5 flex-1 sm:flex-initial sm:flex sm:flex-nowrap sm:items-center text-xs">
                         <button type="button"
                                 onclick="setReportStatus('all')"
-                                class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'all' ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                                class="px-2.5 xl:px-3 py-2 font-bold rounded-full transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'all' ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/20' : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-indigo-50/60 hover:text-[#4F46E5]' }}">
                             Semua Status
                         </button>
 
                         <button type="button"
                                 onclick="setReportStatus('pending')"
-                                class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'pending' ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                                class="px-2.5 xl:px-3 py-2 font-bold rounded-full transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'pending' ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/20' : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-indigo-50/60 hover:text-[#4F46E5]' }}">
                             Menunggu
                         </button>
 
                         <button type="button"
                                 onclick="setReportStatus('resolved')"
-                                class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'resolved' ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                                class="px-2.5 xl:px-3 py-2 font-bold rounded-full transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'resolved' ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/20' : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-indigo-50/60 hover:text-[#4F46E5]' }}">
                             Selesai
                         </button>
 
                         <button type="button"
                                 onclick="setReportStatus('rejected')"
-                                class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'rejected' ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                                class="px-2.5 xl:px-3 py-2 font-bold rounded-full transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $statusFilter === 'rejected' ? 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/20' : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-indigo-50/60 hover:text-[#4F46E5]' }}">
                             Ditolak
                         </button>
                     </div>
@@ -99,9 +132,9 @@
                            data-reset="true"
                            x-data="{ resetting: false }"
                            @click="resetting = true"
-                           class="group inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 self-center">
-                            <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                                 :class="{ 'animate-spin text-brand-600': resetting }"
+                           class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#4F46E5] rounded-xl hover:bg-indigo-50/70 active:scale-95 transition-all whitespace-nowrap shrink-0 self-center">
+                            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#4F46E5] transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                                 :class="{ 'animate-spin text-[#4F46E5]': resetting }"
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
@@ -112,18 +145,18 @@
             </form>
         </div>
 
-        <!-- Data Table -->
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden w-full max-w-full">
+        <!-- Tabel Data Laporan -->
+        <div class="crew-reveal bg-white rounded-3xl border border-slate-200/85 shadow-sm overflow-hidden w-full max-w-full">
             <div class="overflow-x-auto w-full">
                 <table class="table-fixed w-full min-w-[1100px] text-left border-collapse">
                     <thead>
-                        <tr class="bg-gray-50/75 border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
-                            <th class="py-4 px-5 sm:px-6 w-[14%] whitespace-nowrap">ID Laporan</th>
+                        <tr class="bg-gradient-to-r from-indigo-50/60 via-[#FAF9FF] to-white border-b border-indigo-100/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            <x-sortable-table-heading class="border-r-0 py-4 px-5 sm:px-6 w-[14%] font-bold" label="ID Laporan" column="created_at" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
                             <th class="py-4 px-5 w-[16%] whitespace-nowrap">Pelapor</th>
                             <th class="py-4 px-5 w-[16%] whitespace-nowrap">Terlapor</th>
-                            <th class="py-4 px-5 w-[17%] whitespace-nowrap">Alasan Laporan</th>
+                            <x-sortable-table-heading class="border-r-0 py-4 px-5 w-[17%] font-bold" label="Alasan Laporan" column="reason" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
                             <th class="py-4 px-5 w-[12%] text-center whitespace-nowrap">Bukti</th>
-                            <th class="py-4 px-3 w-[12%] text-center whitespace-nowrap">Status</th>
+                            <x-sortable-table-heading class="border-r-0 py-4 px-3 w-[12%] font-bold text-center" label="Status" column="status" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
                             <th class="py-4 px-3 w-[13%] text-center whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
@@ -154,7 +187,7 @@
                                     default => 'Menunggu',
                                 };
                             @endphp
-                            <tr class="hover:bg-gray-50/60 transition-colors">
+                            <tr class="hover:bg-indigo-50/25 transition-colors">
                                 <!-- ID Laporan & Waktu -->
                                 <td class="py-4 px-5 sm:px-6 min-w-0">
                                     <div class="font-bold text-gray-900 text-xs tracking-tight truncate">#{{ $report->ticket_number }}</div>
@@ -210,14 +243,14 @@
                                         @endphp
                                         <button type="button"
                                                 onclick="window.openAdminLightbox('{{ $report->evidence_url }}', 'Bukti Laporan #{{ $report->ticket_number }}', 'Alasan: {{ addslashes($report->reason) }}', '{{ $isImgEvidence ? 'image' : 'pdf' }}')"
-                                                class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-brand-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer">
+                                                class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/80 text-[#4F46E5] text-xs font-bold rounded-xl shadow-2xs transition-colors cursor-pointer">
                                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
                                             </svg>
                                             <span>Lihat Bukti</span>
                                         </button>
                                     @else
-                                        <span class="text-xs text-gray-400 italic">Tidak ada</span>
+                                        <span class="text-xs text-slate-400 italic">Tidak ada</span>
                                     @endif
                                 </td>
 
@@ -237,7 +270,7 @@
                                         @if($isPending)
                                             <button type="button"
                                                     @click="openReportModal({{ $report->id }}, 'action')"
-                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                                                 </svg>
@@ -246,7 +279,7 @@
                                         @else
                                             <button type="button"
                                                     @click="openReportModal({{ $report->id }}, 'detail')"
-                                                    class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors">
+                                                    class="inline-flex items-center justify-center gap-1 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 hover:border-indigo-200 text-slate-700 hover:text-[#4F46E5] text-xs font-bold rounded-xl shadow-2xs transition-colors">
                                                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -315,28 +348,28 @@
                               class="flex flex-col flex-1 min-h-0 overflow-hidden">
                             @csrf
 
-                            <!-- Modal Header: px-5 py-3.5 -->
-                            <div class="px-5 py-3.5 border-b border-gray-100 bg-white shrink-0 flex items-center justify-between gap-4">
+                            <!-- Header Modal -->
+                            <div class="px-5 py-4 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white shrink-0 flex items-center justify-between gap-4">
                                 <div class="min-w-0 flex-1">
                                     <template x-if="loadingReport">
                                         <div class="flex items-center gap-2">
-                                            <span class="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full"
+                                            <span class="text-xs font-bold text-[#4F46E5] bg-indigo-50 px-2.5 py-0.5 rounded-full"
                                                   x-text="modalMode === 'action' ? 'Tindak Lanjut Laporan' : 'Detail Laporan'"></span>
-                                            <h3 class="text-sm sm:text-base font-extrabold text-gray-900 break-words">Memuat Berkas Aduan...</h3>
+                                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 break-words">Memuat Berkas Aduan...</h3>
                                         </div>
                                     </template>
 
                                     <template x-if="!loadingReport && selectedReport">
                                         <div>
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-[11px] font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full"
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-[11px] font-bold text-[#4F46E5] bg-indigo-50 px-2.5 py-0.5 rounded-full"
                                                       x-text="'#' + selectedReport.ticket_number"></span>
-                                                <span class="text-[11px] text-gray-400" x-text="selectedReport.created_at"></span>
+                                                <span class="text-[11px] text-slate-400" x-text="selectedReport.created_at"></span>
                                                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
                                                       :class="modalMode === 'action' ? 'bg-amber-50 text-amber-700 border border-amber-200/70' : (selectedReport.status === 'resolved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-rose-50 text-rose-700 border border-rose-200/70')"
                                                       x-text="modalMode === 'action' ? 'Tindak Lanjut' : selectedReport.status_label"></span>
                                             </div>
-                                            <h3 class="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 break-words"
+                                            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1 break-words"
                                                 x-text="modalMode === 'action' ? selectedReport.reason : ('Detail Laporan: ' + selectedReport.reason)"></h3>
                                         </div>
                                     </template>
@@ -344,16 +377,10 @@
                                     <template x-if="!loadingReport && reportError">
                                         <div>
                                             <h3 class="text-sm sm:text-base font-extrabold text-rose-600">Gagal Memuat Laporan</h3>
-                                            <p class="text-[11px] text-gray-400 mt-0.5">Silakan gunakan tombol coba lagi di bawah</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">Silakan gunakan tombol coba lagi di bawah</p>
                                         </div>
                                     </template>
                                 </div>
-
-                                <button type="button" @click="closeActionModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors shrink-0" title="Tutup Modal">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                    </svg>
-                                </button>
                             </div>
 
                             <!-- Modal Body: p-5 with gap-3 or space-y-3 -->
@@ -559,9 +586,9 @@
                                                     <div class="p-3 bg-slate-50/90 rounded-xl border border-slate-200/80 space-y-2.5">
                                                         <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Ringkasan Resolusi</span>
                                                         
-                                                        <div class="grid grid-cols-2 gap-2.5">
+                                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                                             <div>
-                                                                <span class="text-[10px] font-semibold text-gray-400 block">Status Laporan:</span>
+                                                                <span class="text-[10px] font-semibold text-slate-400 block">Status Laporan:</span>
                                                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold mt-1"
                                                                       :class="selectedReport.status === 'resolved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-rose-50 text-rose-700 border border-rose-200/70'">
                                                                     <span class="w-1.5 h-1.5 rounded-full shrink-0"
@@ -570,12 +597,12 @@
                                                                 </span>
                                                             </div>
                                                             <div>
-                                                                <span class="text-[10px] font-semibold text-gray-400 block">Tindakan Diambil:</span>
-                                                                <span class="text-xs font-bold text-gray-900 mt-1 block truncate" x-text="selectedReport.action_taken || '-'"></span>
+                                                                <span class="text-[10px] font-semibold text-slate-400 block">Tindakan Diambil:</span>
+                                                                <span class="text-xs font-bold text-slate-900 mt-1 block truncate" x-text="selectedReport.action_taken || '-'"></span>
                                                             </div>
                                                         </div>
 
-                                                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/60">
+                                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/60">
                                                             <div>
                                                                 <span class="text-[10px] font-semibold text-gray-400 block">Diselesaikan Oleh:</span>
                                                                 <span class="text-xs font-semibold text-gray-800 block truncate" x-text="selectedReport.resolved_by || 'Admin Moderasi'"></span>
@@ -602,17 +629,17 @@
                                 </template>
                             </div>
 
-                            <!-- Modal Footer: px-5 py-3 -->
-                            <div class="px-5 py-3 border-t border-gray-100 bg-gray-50/75 shrink-0 flex items-center justify-end gap-2.5 rounded-b-2xl">
+                            <!-- Footer Modal -->
+                            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/75 shrink-0 flex items-center justify-end gap-2.5 rounded-b-2xl">
                                 <template x-if="modalMode === 'action'">
                                     <div class="flex items-center gap-2.5">
                                         <button type="button" @click="actionModalOpen = false" :disabled="isSubmitting"
-                                                class="px-4 py-2 bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl transition-colors shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed">
+                                                class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed">
                                             Batal
                                         </button>
 
                                         <button type="submit" :disabled="isSubmitting || loadingReport || reportError !== null"
-                                                class="inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl transition-all shadow-xs disabled:opacity-80 disabled:cursor-not-allowed">
+                                                class="inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-[#4F46E5] hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-xs disabled:opacity-80 disabled:cursor-not-allowed">
                                             <svg x-show="isSubmitting" class="animate-spin -ml-1 mr-1.5 h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24" x-cloak>
                                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -624,7 +651,7 @@
 
                                 <template x-if="modalMode === 'detail'">
                                     <button type="button" @click="actionModalOpen = false"
-                                            class="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-xl transition-colors">
+                                            class="px-5 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors">
                                         Tutup
                                     </button>
                                 </template>

@@ -51,12 +51,22 @@ class EoVerificationController extends Controller
             $query->where('verification_status', $request->status);
         }
 
+        $allowedSorts = ['organization_name', 'pic_name', 'created_at', 'verification_status'];
+        $currentSort = in_array($request->input('sort'), $allowedSorts, true)
+            ? (string) $request->input('sort')
+            : 'created_at';
+        $currentDirection = $request->input('direction') === 'asc' ? 'asc' : 'desc';
+
         $selectedId = $request->filled('selected') ? (int) $request->selected : null;
         if ($selectedId) {
             $query->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [$selectedId]);
         }
 
-        $organizers = $query->latest()->paginate(5)->withQueryString();
+        $organizers = $query
+            ->orderBy($currentSort, $currentDirection)
+            ->orderByDesc('id')
+            ->paginate(5)
+            ->withQueryString();
 
         if ($selectedId) {
             if (! $organizers->getCollection()->contains('id', $selectedId)) {
@@ -102,7 +112,7 @@ class EoVerificationController extends Controller
             'rejected' => OrganizerProfile::where('verification_status', VerificationStatus::Rejected)->count(),
         ];
 
-        return view('admin.eo-verifications.index', compact('organizers', 'stats', 'organizersPayload'));
+        return view('admin.eo-verifications.index', compact('organizers', 'stats', 'organizersPayload', 'currentSort', 'currentDirection'));
     }
 
     public function approve(Request $request, OrganizerProfile $organizer)

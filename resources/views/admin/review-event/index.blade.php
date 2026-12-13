@@ -1,50 +1,58 @@
 <x-layouts.admin title="Review Event">
 
-    <!-- Header & Breadcrumbs -->
-    <div class="mb-6 relative z-10 opacity-100">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border mb-2.5 bg-amber-50 text-amber-700 border-amber-200/70">
-                    <span class="relative flex h-2 w-2 mr-0.5">
+    <!-- Hero Review Event -->
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-5 sm:p-7 shadow-sm mb-6">
+        <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div class="max-w-2xl">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-200/80 text-amber-900 text-[11px] font-bold tracking-wider uppercase mb-3">
+                    <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
                     </span>
-                    <span>PANEL KURASI • PENGAJUAN TERBUKA</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Review <span class="text-amber-500">Event</span></h1>
-                <p class="text-slate-600 text-sm mt-1">Kurasi dan tinjau kelayakan pengajuan event baru sebelum dipublikasikan ke feed pencarian crew.</p>
+                    <span>Panel Kurasi &bull; Pengajuan Terbuka</span>
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.25]">
+                    Review
+                    <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent">
+                        Event
+                    </span>
+                </h1>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
+                    Kurasi dan tinjau kelayakan pengajuan event baru sebelum dipublikasikan ke feed pencarian crew.
+                </p>
             </div>
 
-            <!-- Header Metrics: Luxury Cards -->
-            <div id="admin-metrics-container" class="w-full lg:w-auto grid grid-cols-2 gap-3 sm:gap-4">
-                <!-- Pengajuan Menunggu -->
-                <div class="w-full bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/10 hover:border-indigo-200/80 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Ringkasan Metrik Kurasi -->
+            <div id="admin-metrics-container" class="w-full lg:w-auto grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 shrink-0">
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                    </div>
-                    <div>
-                        <div class="text-lg font-extrabold text-slate-900">{{ number_format($stats['pending'], 0, ',', '.') }}</div>
-                        <div class="text-[11px] text-slate-600 font-medium">Pengajuan Menunggu</div>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Pengajuan Menunggu</p>
+                        <p class="text-sm font-extrabold text-amber-700 tabular-nums mt-0.5">{{ number_format($stats['pending'], 0, ',', '.') }}</p>
                     </div>
                 </div>
 
-                <!-- Disetujui Bulan Ini -->
-                <div class="w-full bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-indigo-500/10 hover:border-indigo-200/80 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                         </svg>
-                    </div>
-                    <div>
-                        <div class="text-lg font-extrabold text-slate-900">{{ number_format($stats['approved_this_month'], 0, ',', '.') }}</div>
-                        <div class="text-[11px] text-slate-600 font-medium">Disetujui Bulan Ini</div>
+                    </span>
+                    <div class="min-w-0 leading-tight">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Disetujui Bulan Ini</p>
+                        <p class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">{{ number_format($stats['approved_this_month'], 0, ',', '.') }}</p>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- Main Container with Alpine.js State -->
     <div id="admin-content-container" x-data="reviewEventApp(@js($eventsPayload), {{ $selectedEvent ? $selectedEvent['id'] : 'null' }})" class="space-y-6">
@@ -57,8 +65,8 @@
             <!-- ========================================== -->
             <div class="lg:col-span-7 space-y-4">
 
-                <!-- Header Antrean + Search & Filter dalam Satu Kartu -->
-                <x-card class="p-4 space-y-3.5">
+                <!-- Header Antrean + Search & Filter Sebaris -->
+                <div class="crew-reveal bg-white border border-slate-200/85 rounded-2xl shadow-sm overflow-visible">
                     @php
                         $currentStatus = request('status', 'all');
                         if (empty($currentStatus)) {
@@ -68,62 +76,101 @@
                             || (request('status') && request('status') !== 'all');
                     @endphp
 
-                    <!-- Baris Atas: Judul & Badge Jumlah Item -->
-                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-gray-100">
+                    <div class="px-5 py-3.5 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5">
-                            <h2 class="text-base font-bold text-gray-900">Daftar Antrean Kurasi</h2>
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-brand-700">
-                                {{ $events->total() }} Item
+                            <span class="w-8 h-8 rounded-xl bg-white border border-indigo-100 text-brand-600 flex items-center justify-center shrink-0 shadow-2xs">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
                             </span>
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900">Daftar Antrean Kurasi</h2>
                         </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-brand-700 border border-indigo-200/70">
+                            {{ $events->total() }} Item
+                        </span>
                     </div>
 
-                    <!-- Form Search & Filter Status -->
-                    <form action="{{ route('admin.review-events.index') }}" method="GET" class="space-y-3">
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <form action="{{ route('admin.review-events.index') }}" method="GET" class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2.5">
+                        <div class="flex-1 min-w-0 bg-slate-50/90 border border-slate-200/90 rounded-2xl p-1 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition-all">
+                            <div class="relative flex items-center">
+                                <svg class="absolute left-3 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                                 </svg>
+                                <input type="text"
+                                       name="search"
+                                       value="{{ request('search') }}"
+                                       aria-label="Cari pengajuan event"
+                                       placeholder="Cari event"
+                                       data-responsive-placeholders='["Cari judul event, kategori, atau penyelenggara", "Cari event, kategori, atau EO", "Cari event atau EO", "Cari event"]'
+                                       class="w-full pl-9 pr-3 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                             </div>
-                            <input type="text"
-                                   name="search"
-                                   value="{{ request('search') }}"
-                                   placeholder="Cari judul pengajuan event, kategori, atau nama penyelenggara"
-                                   class="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-colors">
                         </div>
 
-                        <!-- Filter Status Pills: 2x2 di mobile dengan Reset di kanan, 1 baris di desktop (Persis Pola Laporan) -->
-                        <div class="flex flex-row items-center justify-between sm:justify-start gap-2.5 w-full shrink-0 transition-all duration-200">
-                            <input type="hidden" name="status" id="statusFilterInput" value="{{ $currentStatus }}">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div x-data="{
+                                    open: false,
+                                    selected: '{{ $currentStatus }}',
+                                    options: {
+                                        'all': 'Semua Status',
+                                        'pending_review': 'Menunggu',
+                                        'active': 'Disetujui',
+                                        'rejected': 'Ditolak'
+                                    },
+                                    select(val) {
+                                        this.selected = val;
+                                        this.open = false;
+                                        const input = document.getElementById('statusFilterInput');
+                                        if (input) input.value = val;
+                                        $nextTick(() => { window.adminSubmitForm(this.$refs.statusHidden.form); });
+                                    }
+                                }"
+                                class="relative flex-1 sm:w-40 shrink-0"
+                                @click.away="open = false">
+                                <input type="hidden" name="status" id="statusFilterInput" :value="selected" x-ref="statusHidden">
 
-                            <div class="grid grid-cols-2 gap-2 flex-1 sm:flex-initial sm:flex sm:flex-nowrap sm:items-center text-xs">
-                                <button type="submit" onclick="document.getElementById('statusFilterInput').value='all'"
-                                        class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ in_array($currentStatus, ['all', '']) ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                                    Semua Status
+                                <button type="button"
+                                        @click="open = !open"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2 bg-slate-50/90 hover:bg-white border border-slate-200 hover:border-indigo-200 rounded-2xl text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all text-left cursor-pointer">
+                                    <span class="truncate" x-text="options[selected] || 'Semua Status'"></span>
+                                    <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200"
+                                         :class="{ 'rotate-180 text-[#4F46E5]': open }"
+                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                    </svg>
                                 </button>
-                                <button type="submit" onclick="document.getElementById('statusFilterInput').value='pending_review'"
-                                        class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ in_array($currentStatus, ['pending_review', 'pending']) ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                                    Menunggu
-                                </button>
-                                <button type="submit" onclick="document.getElementById('statusFilterInput').value='active'"
-                                        class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ in_array($currentStatus, ['active', 'approved']) ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                                    Disetujui
-                                </button>
-                                <button type="submit" onclick="document.getElementById('statusFilterInput').value='rejected'"
-                                        class="px-3.5 py-1.5 font-bold rounded-xl transition-all whitespace-nowrap justify-center text-center w-full sm:w-auto {{ $currentStatus === 'rejected' ? 'bg-brand-600 text-white shadow-xs' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                                    Ditolak
-                                </button>
+
+                                <div x-show="open"
+                                     x-transition:enter="transition ease-out duration-150"
+                                     x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                                     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave="transition ease-in duration-100"
+                                     x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                     x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                                     class="absolute left-0 right-0 mt-1.5 py-1.5 bg-white border border-slate-200/80 rounded-2xl shadow-xl z-50 overflow-hidden"
+                                     style="display: none;"
+                                     x-cloak>
+                                    <template x-for="(label, key) in options" :key="key">
+                                        <button type="button"
+                                                @click="select(key)"
+                                                class="w-full flex items-center justify-between px-3.5 py-2 text-xs sm:text-sm text-left transition-colors cursor-pointer"
+                                                :class="selected === key ? 'bg-indigo-50 text-[#4F46E5] font-bold' : 'text-slate-700 hover:bg-slate-50'">
+                                            <span x-text="label"></span>
+                                            <svg x-show="selected === key" class="w-4 h-4 text-[#4F46E5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        </button>
+                                    </template>
+                                </div>
                             </div>
 
                             @if($hasActiveFilter)
-                                <a href="{{ route('admin.review-events.index') }}" 
+                                <a href="{{ route('admin.review-events.index') }}"
                                    data-reset="true"
                                    x-data="{ resetting: false }"
                                    @click="resetting = true"
-                                   class="group inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 self-center">
-                                    <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
-                                         :class="{ 'animate-spin text-brand-600': resetting }"
+                                   class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-[#4F46E5] rounded-xl hover:bg-indigo-50/70 active:scale-95 transition-all whitespace-nowrap shrink-0">
+                                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#4F46E5] transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                                         :class="{ 'animate-spin text-[#4F46E5]': resetting }"
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                     </svg>
@@ -132,7 +179,7 @@
                             @endif
                         </div>
                     </form>
-                </x-card>
+                </div>
 
                 <!-- Cards Queue List -->
                 <div class="space-y-3">
@@ -277,7 +324,7 @@
 
                 <!-- Pagination Bar -->
                 @if ($events->total() > 0)
-                    <div class="bg-white border border-gray-100 rounded-2xl px-4 py-3 shadow-xs">
+                    <div class="bg-white border border-slate-200/85 rounded-2xl px-4 py-3 shadow-sm">
                         {{ $events->withQueryString()->links('components.pagination') }}
                     </div>
                 @endif
@@ -287,7 +334,7 @@
             <!-- PANEL KANAN: DETAIL PENGAJUAN EVENT (5 Cols)   -->
             <!-- ============================================== -->
             <div id="event-detail-preview-panel" class="lg:col-span-5">
-                <div class="sticky top-20 bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="sticky top-20 bg-white rounded-3xl border border-slate-200/85 shadow-sm overflow-hidden">
 
                     <template x-if="selectedEvent">
                         <div>
@@ -434,29 +481,29 @@
                                 <!-- Action Buttons at Bottom -->
                                 <div class="pt-2">
                                     <template x-if="selectedEvent.status === 'pending_review'">
-                                        <div class="flex flex-col sm:flex-row items-center gap-3">
-                                            <!-- Button Solid Biru: Setujui Event -->
-                                            <button 
-                                                type="button" 
+                                        <div class="flex flex-col sm:flex-row items-center gap-2.5">
+                                            <!-- Tombol Setujui Event -->
+                                            <button
+                                                type="button"
                                                 x-on:click="$dispatch('open-modal', 'approve-event-modal')"
-                                                class="w-full sm:flex-1 py-3 px-4 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:shadow"
+                                                class="lp-btn-shimmer w-full sm:flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-95"
                                             >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                                                 </svg>
-                                                Setujui Event
+                                                <span>Setujui Event</span>
                                             </button>
 
-                                            <!-- Button Solid Merah Muda: Tolak Pengajuan -->
-                                            <button 
-                                                type="button" 
+                                            <!-- Tombol Tolak Pengajuan -->
+                                            <button
+                                                type="button"
                                                 x-on:click="$dispatch('open-modal', 'reject-event-modal')"
-                                                class="w-full sm:flex-1 py-3 px-4 bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-200 font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors"
+                                                class="w-full sm:flex-1 py-2.5 px-4 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95"
                                             >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
                                                 </svg>
-                                                Tolak Pengajuan
+                                                <span>Tolak Pengajuan</span>
                                             </button>
                                         </div>
                                     </template>
@@ -575,9 +622,10 @@
                 </div>
 
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
-                    <x-secondary-button type="button" @click="resetForm(); show = false; $dispatch('close')">
-                        BATAL
-                    </x-secondary-button>
+                    <button type="button" @click="resetForm(); show = false; $dispatch('close')"
+                            class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                        Batal
+                    </button>
                     <button type="submit" class="inline-flex items-center px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
                         Kirim Penolakan
                     </button>
@@ -611,12 +659,13 @@
                 </p>
 
                 <div class="pt-2 flex justify-end gap-2 border-t border-gray-100">
-                    <x-secondary-button type="button" @click="show = false; $dispatch('close')">
-                        BATAL
-                    </x-secondary-button>
+                    <button type="button" @click="show = false; $dispatch('close')"
+                            class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                        Batal
+                    </button>
                     <button type="submit"
-                            class="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
-                        Setujui & Publikasikan
+                            class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
+                        Setujui &amp; Publikasikan
                     </button>
                 </div>
             </form>

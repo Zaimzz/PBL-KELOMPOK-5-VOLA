@@ -22,6 +22,8 @@ class ActiveEventController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'category' => ['nullable', 'string', 'max:50'],
             'status' => ['nullable', 'string', 'in:all,buka_rekrutmen,sedang_berjalan,selesai,ditutup,active,closed,finished'],
+            'sort' => ['nullable', 'string', 'in:title,start_date,accepted_crew_count,status'],
+            'direction' => ['nullable', 'string', 'in:asc,desc'],
         ]);
 
         $allowedStatuses = [
@@ -123,18 +125,38 @@ class ActiveEventController extends Controller
                 })->count(),
         ];
 
-        // Eager load relations to prevent N+1 queries
-        $events = $query->with([
+        $currentSort = $request->input('sort');
+        $currentDirection = $request->input('direction') === 'asc' ? 'asc' : 'desc';
+
+        $query->with([
             'organizer',
             'category',
             'positions.applications' => function ($q) {
                 $q->where('status', ApplicationStatus::Accepted);
             },
-        ])->latest('published_at')->latest('id')->paginate(5)->withQueryString();
+        ])->withCount([
+            'applications as accepted_crew_count' => function ($q) {
+                $q->where('applications.status', ApplicationStatus::Accepted);
+            },
+        ]);
+
+        if ($currentSort === 'title') {
+            $query->orderBy('title', $currentDirection);
+        } elseif ($currentSort === 'start_date') {
+            $query->orderBy('start_date', $currentDirection);
+        } elseif ($currentSort === 'accepted_crew_count') {
+            $query->orderBy('accepted_crew_count', $currentDirection);
+        } elseif ($currentSort === 'status') {
+            $query->orderBy('status', $currentDirection);
+        } else {
+            $query->latest('published_at');
+        }
+
+        $events = $query->latest('id')->paginate(5)->withQueryString();
 
         $categories = EventCategory::hydrate(Cache::remember('ref_event_categories', 3600, fn () => EventCategory::orderBy('name')->get()->map(fn (EventCategory $category): array => $category->getRawOriginal())->all()));
 
-        return view('admin.active-events.index', compact('events', 'stats', 'categories'));
+        return view('admin.active-events.index', compact('events', 'stats', 'categories', 'currentSort', 'currentDirection'));
     }
 
     /**

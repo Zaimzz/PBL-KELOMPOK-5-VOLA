@@ -9,24 +9,42 @@
     $createEventUrl = auth('eo')->check() ? route('eo.events.create') : route('register', ['role' => 'eo']);
 @endphp
 
-@if ($variant === 'crew' || $variant === 'eo')
+@if ($variant === 'crew' || $variant === 'eo' || $variant === 'admin')
     @php
-        $isEoFooter = $variant === 'eo';
-        $homeLink = $isEoFooter ? route('eo.dashboard') : route('dashboard');
-        $portalLabel = $isEoFooter ? 'Portal Event Organizer Indonesia' : 'Portal Event Crew Indonesia';
-        $tagline = $isEoFooter ? 'Kelola event. Temukan crew terbaik.' : 'Temukan peluang. Bangun pengalaman.';
-        $quickLinks = $isEoFooter
-            ? [
+        $homeLink = match ($variant) {
+            'eo' => route('eo.dashboard'),
+            'admin' => route('admin.dashboard'),
+            default => route('dashboard'),
+        };
+        $portalLabel = match ($variant) {
+            'eo' => 'Portal Event Organizer Indonesia',
+            'admin' => 'Portal Administrator VOLA',
+            default => 'Portal Event Crew Indonesia',
+        };
+        $tagline = match ($variant) {
+            'eo' => 'Kelola event. Temukan crew terbaik.',
+            'admin' => 'Jaga kualitas kurasi. Kawal ekosistem event.',
+            default => 'Temukan peluang. Bangun pengalaman.',
+        };
+        $quickLinks = match ($variant) {
+            'eo' => [
                 ['label' => 'Event Saya', 'href' => route('eo.events.index')],
                 ['label' => 'Pendaftar', 'href' => route('eo.applicants.index')],
                 ['label' => 'Koordinasi Crew', 'href' => route('eo.crew.index')],
                 ['label' => 'Tagihan', 'href' => route('eo.billing.index')],
-            ]
-            : [
+            ],
+            'admin' => [
+                ['label' => 'Verifikasi EO', 'href' => route('admin.eo-verifications')],
+                ['label' => 'Review Event', 'href' => route('admin.review-events.index')],
+                ['label' => 'Event Aktif', 'href' => route('admin.active-events.index')],
+                ['label' => 'Transaksi', 'href' => route('admin.transactions.index')],
+            ],
+            default => [
                 ['label' => 'Cari Event', 'href' => route('search.index')],
                 ['label' => 'Lamaran Saya', 'href' => route('applications.index')],
                 ['label' => 'Event Saya', 'href' => route('my-events.index')],
-            ];
+            ],
+        };
     @endphp
 
     <footer {{ $attributes->merge(['class' => 'border-t border-gray-200/70 bg-white/85 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-4 sm:py-5 font-sans']) }}>

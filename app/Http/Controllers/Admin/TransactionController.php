@@ -23,6 +23,8 @@ class TransactionController extends Controller
             'period' => ['nullable', 'string', 'max:50'],
             'month' => ['nullable', 'string', 'max:20'],
             'selected' => ['nullable', 'integer'],
+            'sort' => ['nullable', 'string', 'in:invoice_number,amount,created_at,payment_type,status'],
+            'direction' => ['nullable', 'string', 'in:asc,desc'],
         ]);
 
         // Auto-expire invoice 'Menunggu Pembayaran' yang sudah lewat batas waktu (expired_at < now() atau > 24 jam)
@@ -132,15 +134,22 @@ class TransactionController extends Controller
             'pending_count' => $pendingCount,
         ];
 
+        $currentSort = $request->input('sort', 'created_at');
+        $currentDirection = $request->input('direction') === 'asc' ? 'asc' : 'desc';
+
         // Prioritaskan transaksi yang diklik dari Aktivitas Terkini ke urutan paling atas
         if ($request->filled('selected')) {
             $query->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [(int) $request->selected]);
         }
 
         // Eager load and paginate
-        $transactions = $query->latest('created_at')->paginate(10)->withQueryString();
+        $transactions = $query
+            ->orderBy($currentSort, $currentDirection)
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
 
-        return view('admin.transactions.index', compact('transactions', 'stats'));
+        return view('admin.transactions.index', compact('transactions', 'stats', 'currentSort', 'currentDirection'));
     }
 
     /**

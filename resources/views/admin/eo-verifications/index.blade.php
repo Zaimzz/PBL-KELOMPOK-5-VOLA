@@ -1,97 +1,124 @@
 <x-layouts.admin title="Verifikasi EO">
 
-    <!-- Header & Breadcrumb -->
-    <div class="mb-6 relative z-10 opacity-100">
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border mb-2.5 bg-indigo-50 text-indigo-700 border-indigo-200/70">
-                    <span class="relative flex h-2 w-2 mr-0.5">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+    <!-- Hero Verifikasi EO -->
+    <section class="crew-reveal relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FAF9FF] to-indigo-50/90 border border-indigo-100/90 p-5 sm:p-7 shadow-sm mb-6">
+        <div class="pointer-events-none absolute -top-20 -right-16 w-56 h-56 rounded-full bg-amber-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-indigo-200/30 blur-3xl lp-glow-pulse" aria-hidden="true"></div>
+
+        <div class="relative z-10 space-y-5">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/90 border border-amber-200/80 text-amber-900 text-[11px] font-bold tracking-wider uppercase mb-3">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
+                        </span>
+                        <span>Manajemen Kemitraan &bull; Kurasi Legalitas</span>
                     </span>
-                    <span>MANAJEMEN KEMITRAAN • KURASI LEGALITAS</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-[1.25]">
+                        Verifikasi
+                        <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent">
+                            EO
+                        </span>
+                    </h1>
+                    <p class="mt-2 text-sm text-slate-600 leading-relaxed max-w-2xl">
+                        Tinjau dan validasi pendaftaran akun Event Organizer baru yang mengajukan akses ke platform VOLA.
+                    </p>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Verifikasi <span class="text-amber-600">EO</span></h1>
-                <p class="text-slate-600 text-sm mt-1">Tinjau dan validasi pendaftaran akun Event Organizer baru yang mengajukan akses ke platform VOLA.</p>
+
+                <!-- Ringkasan Status Verifikasi -->
+                <div id="admin-metrics-container" class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 shrink-0">
+                    <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 inline-flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </span>
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Menunggu Verifikasi</p>
+                            <p class="text-sm font-extrabold text-amber-700 tabular-nums mt-0.5">{{ number_format($stats['pending'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 inline-flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Terverifikasi</p>
+                            <p class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">{{ number_format($stats['verified'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-span-2 sm:col-span-1 bg-white/95 border border-slate-200/85 rounded-2xl px-3.5 py-2 shadow-2xs flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 inline-flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </span>
+                        <div class="min-w-0 leading-tight">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">Ditolak</p>
+                            <p class="text-sm font-extrabold text-rose-700 tabular-nums mt-0.5">{{ number_format($stats['rejected'], 0, ',', '.') }}</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            
-            <!-- Header Metrics: 3 Luxury Cards with Micro-interactions -->
-            <div id="admin-metrics-container" class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full xl:w-auto shrink-0">
-                <!-- Menunggu -->
-                <x-metric-card label="Menunggu Verifikasi" :value="number_format($stats['pending'], 0, ',', '.')" bg="bg-amber-100" text="text-amber-700" class="w-full sm:min-w-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                </x-metric-card>
 
-                <!-- Terverifikasi -->
-                <x-metric-card label="Terverifikasi" :value="number_format($stats['verified'], 0, ',', '.')" bg="bg-emerald-100" text="text-emerald-700" class="w-full sm:min-w-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                    </svg>
-                </x-metric-card>
-
-                <!-- Ditolak -->
-                <x-metric-card label="Ditolak" :value="number_format($stats['rejected'], 0, ',', '.')" bg="bg-rose-100" text="text-rose-700" class="w-full sm:min-w-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </x-metric-card>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Container with Alpine.js State -->
-    <div id="admin-content-container" x-data="eoVerificationManager(@js($organizersPayload ?? []), {{ request('selected') ? (int) request('selected') : 'null' }})" class="space-y-6">
-
-        <!-- Filter & Search Bar -->
-        <x-card class="p-3">
-            <form action="{{ route('admin.eo-verifications') }}" method="GET" class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
-                <div class="relative flex-1 min-w-0">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Bar Pencarian & Filter Terintegrasi -->
+            @php
+                $hasActiveFilter = (request('search') && trim(request('search')) !== '')
+                    || (request('status') && request('status') !== 'all' && request('status') !== '');
+            @endphp
+            <form id="admin-filter-container" action="{{ route('admin.eo-verifications') }}" method="GET"
+                  class="pt-4 border-t border-indigo-100/80 flex flex-col lg:flex-row lg:items-center gap-2.5">
+                @if (request('sort'))
+                    <input type="hidden" name="sort" value="{{ request('sort') }}">
+                @endif
+                @if (request('direction'))
+                    <input type="hidden" name="direction" value="{{ request('direction') }}">
+                @endif
+                <div class="flex-1 min-w-0 bg-white border border-slate-200/90 rounded-2xl p-1 shadow-sm focus-within:ring-2 focus-within:ring-indigo-500/20 focus-within:border-indigo-400 transition-all">
+                    <div class="relative flex items-center">
+                        <svg class="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
                         </svg>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               aria-label="Cari organisasi EO"
+                               placeholder="Cari EO"
+                               data-responsive-placeholders='["Cari nama organisasi, nama PIC, kota, atau nomor NIB", "Cari organisasi, PIC, kota, atau NIB", "Cari organisasi, PIC, atau kota", "Cari organisasi", "Cari EO"]'
+                               class="w-full pl-10 pr-4 py-1.5 rounded-xl border-0 focus:ring-0 outline-none text-sm text-slate-800 placeholder:text-slate-400 bg-transparent">
                     </div>
-                    <input type="text" name="search" value="{{ request('search') }}"
-                           placeholder="Cari nama organisasi, nama PIC, kota, atau nomor NIB"
-                           class="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-200 transition-colors">
                 </div>
-                
-                @php
-                    $hasActiveFilter = (request('search') && trim(request('search')) !== '')
-                        || (request('status') && request('status') !== 'all' && request('status') !== '');
-                @endphp
-                
-                <div class="flex flex-row items-center justify-between sm:justify-start gap-2.5 w-full lg:w-auto shrink-0 transition-all duration-200">
+
+                <div class="flex items-center gap-1.5 flex-nowrap overflow-x-auto [&::-webkit-scrollbar]:hidden py-0.5 shrink-0" style="scrollbar-width: none;">
                     <input type="hidden" name="status" id="status_input" value="{{ request('status') }}">
-                    
-                    <div class="grid grid-cols-2 gap-2 flex-1 sm:flex-initial sm:flex sm:flex-nowrap sm:items-center text-xs">
-                        <button type="button" onclick="setStatus('')"
-                                class="px-3.5 py-2 font-semibold rounded-xl whitespace-nowrap transition-colors justify-center text-center w-full sm:w-auto {{ !request('status') ? 'bg-brand-600 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                            Semua Status
-                        </button>
-                        <button type="button" onclick="setStatus('pending')"
-                                class="px-3.5 py-2 font-semibold rounded-xl whitespace-nowrap transition-colors justify-center text-center w-full sm:w-auto {{ request('status') === 'pending' ? 'bg-brand-600 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                            Menunggu
-                        </button>
-                        <button type="button" onclick="setStatus('verified')"
-                                class="px-3.5 py-2 font-semibold rounded-xl whitespace-nowrap transition-colors justify-center text-center w-full sm:w-auto {{ request('status') === 'verified' ? 'bg-brand-600 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                            Terverifikasi
-                        </button>
-                        <button type="button" onclick="setStatus('rejected')"
-                                class="px-3.5 py-2 font-semibold rounded-xl whitespace-nowrap transition-colors justify-center text-center w-full sm:w-auto {{ request('status') === 'rejected' ? 'bg-brand-600 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                            Ditolak
-                        </button>
-                    </div>
+
+                    <button type="button" onclick="setStatus('')"
+                            class="px-2.5 xl:px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer {{ !request('status') ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20' : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40' }}">
+                        Semua Status
+                    </button>
+                    <button type="button" onclick="setStatus('pending')"
+                            class="px-2.5 xl:px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer {{ request('status') === 'pending' ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20' : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40' }}">
+                        Menunggu
+                    </button>
+                    <button type="button" onclick="setStatus('verified')"
+                            class="px-2.5 xl:px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer {{ request('status') === 'verified' ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20' : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40' }}">
+                        Terverifikasi
+                    </button>
+                    <button type="button" onclick="setStatus('rejected')"
+                            class="px-2.5 xl:px-3 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer {{ request('status') === 'rejected' ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-indigo-500/20' : 'bg-white text-slate-600 border-slate-200/90 hover:border-indigo-200 hover:text-brand-600 hover:bg-indigo-50/40' }}">
+                        Ditolak
+                    </button>
 
                     @if($hasActiveFilter)
-                        <a href="{{ route('admin.eo-verifications') }}" 
+                        <a href="{{ route('admin.eo-verifications') }}"
                            data-reset="true"
                            x-data="{ resetting: false }"
                            @click="resetting = true"
-                           class="group inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0 self-center">
-                            <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
+                           class="group inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-500 hover:text-gray-800 active:scale-95 transition-all whitespace-nowrap shrink-0">
+                            <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-transform duration-200 group-hover:-rotate-45 shrink-0"
                                  :class="{ 'animate-spin text-brand-600': resetting }"
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -99,35 +126,56 @@
                             <span>Reset</span>
                         </a>
                     @endif
-                    
+
                     <button type="submit" id="submit_filter" class="hidden">Filter</button>
                 </div>
             </form>
-        </x-card>
+        </div>
+    </section>
 
-        <!-- Data Table -->
-        <x-card padding="p-0" class="overflow-hidden border border-slate-200/90 rounded-2xl w-full min-w-0">
+    <!-- Main Container with Alpine.js State -->
+    <div id="admin-content-container" x-data="eoVerificationManager(@js($organizersPayload ?? []), {{ request('selected') ? (int) request('selected') : 'null' }})" class="space-y-6">
+
+        <!-- Tabel Data Verifikasi EO -->
+        <div class="crew-reveal bg-white border border-slate-200/85 rounded-3xl shadow-sm overflow-hidden w-full min-w-0">
+            <div class="px-5 sm:px-6 py-4 border-b border-indigo-100/80 bg-gradient-to-r from-indigo-50/55 via-[#FAF9FF] to-white flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white border border-indigo-100 text-brand-600 flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Daftar Pengajuan Event Organizer</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500">Periksa legalitas organisasi dan ambil keputusan verifikasi</p>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-brand-700 border border-indigo-200/70 text-[11px] font-bold">
+                    {{ number_format($organizers->total(), 0, ',', '.') }} Organisasi
+                </span>
+            </div>
+
             <div class="overflow-x-auto w-full">
-                <table class="w-full min-w-[1120px] text-left border-collapse table-fixed">
+                <table class="w-full min-w-[1060px] text-left border-collapse table-fixed">
                     <colgroup>
-                        <col class="w-[21%]">
+                        <col class="w-[22%]">
                         <col class="w-[18%]">
                         <col class="w-[14%]">
                         <col class="w-[17%]">
                         <col class="w-[12%]">
-                        <col class="w-[18%]">
+                        <col class="w-[17%]">
                     </colgroup>
                     <thead>
-                        <tr class="bg-gray-50/70 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                            <th class="w-[21%] px-6 sm:px-7 py-4 whitespace-nowrap">Nama Organisasi</th>
-                            <th class="w-[18%] px-6 py-4 whitespace-nowrap">Penanggung Jawab (PIC)</th>
-                            <th class="w-[14%] px-6 py-4 whitespace-nowrap">Tanggal Pengajuan</th>
-                            <th class="w-[17%] px-6 py-4 whitespace-nowrap">Dokumen Terlampir</th>
-                            <th class="w-[12%] px-3 py-4 text-center whitespace-nowrap">Status</th>
-                            <th class="w-[18%] px-3 py-4 text-center whitespace-nowrap">Aksi Moderasi</th>
+                        <tr class="bg-gradient-to-r from-indigo-50/60 via-[#FAF9FF] to-white border-b border-indigo-100/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                            <x-sortable-table-heading class="border-r-0 w-[22%] px-5 sm:px-6 py-3.5 font-bold" label="Nama Organisasi" column="organization_name" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
+                            <x-sortable-table-heading class="border-r-0 w-[18%] px-4 py-3.5 font-bold" label="Penanggung Jawab (PIC)" column="pic_name" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
+                            <x-sortable-table-heading class="border-r-0 w-[14%] px-4 py-3.5 font-bold" label="Tanggal Pengajuan" column="created_at" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
+                            <th class="w-[17%] px-4 py-3.5 whitespace-nowrap">Dokumen Terlampir</th>
+                            <x-sortable-table-heading class="border-r-0 w-[12%] px-3 py-3.5 font-bold text-center" label="Status" column="verification_status" :current-sort="$currentSort ?? 'created_at'" :current-direction="$currentDirection ?? 'desc'" />
+                            <th class="w-[17%] px-4 py-3.5 text-center whitespace-nowrap">Aksi Moderasi</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100 text-xs sm:text-sm">
+                    <tbody class="divide-y divide-slate-200/75 text-xs sm:text-sm">
                         @forelse($organizers as $organizer)
                             @php
                                 $hasPhysicalDoc = !empty($organizer->document_path);
@@ -271,9 +319,9 @@
                                                     <!-- Tombol Setujui -->
                                                     <button type="button"
                                                             x-on:click.prevent="$dispatch('open-modal', 'approve-modal-{{ $organizer->id }}')"
-                                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
                                                             title="Setujui Akun Organisasi">
-                                                        <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                                                         </svg>
                                                         <span>Setujui</span>
@@ -282,9 +330,9 @@
                                                     <!-- Tombol Tolak -->
                                                     <button type="button"
                                                             x-on:click.prevent="$dispatch('open-modal', 'reject-modal-{{ $organizer->id }}')"
-                                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap active:scale-95"
                                                             title="Tolak Pengajuan Organisasi">
-                                                        <svg class="w-3.5 h-3.5 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                                                         </svg>
                                                         <span>Tolak</span>
@@ -294,9 +342,9 @@
                                                 <!-- Tombol Detail -->
                                                 <button type="button"
                                                         @click="openDetailModal({{ $organizer->id }})"
-                                                        class="inline-flex items-center justify-center gap-1 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                        class="inline-flex items-center justify-center gap-1 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-200 text-slate-700 hover:text-[#4F46E5] text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
                                                         title="Lihat Detail Organisasi">
-                                                    <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                                     </svg>
@@ -307,9 +355,9 @@
                                             <!-- Tombol Detail untuk Terverifikasi / Ditolak -->
                                             <button type="button"
                                                     @click="openDetailModal({{ $organizer->id }})"
-                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full transition-colors cursor-pointer whitespace-nowrap"
+                                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-200 text-slate-700 hover:text-[#4F46E5] text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer whitespace-nowrap active:scale-95"
                                                     title="Lihat Detail Organisasi">
-                                                <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                                 </svg>
@@ -448,13 +496,12 @@
                 </table>
             </div>
             
-            <!-- Pagination Bar -->
             @if ($organizers->total() > 0)
-                <div class="p-4 border-t border-gray-100">
+                <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/40">
                     {{ $organizers->withQueryString()->links('components.pagination') }}
                 </div>
             @endif
-        </x-card>
+        </div>
 
         <!-- ============================================== -->
         <!-- MODAL DETAIL EO (COMPACT ANTI-SCROLL)          -->
@@ -526,11 +573,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <button type="button" @click="closeDetailModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" title="Tutup Modal">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
-                            </button>
                         </div>
 
                         <!-- Grid Details -->
@@ -723,28 +765,28 @@
                             </template>
                         </div>
 
-                        <!-- Footer Modal: Only shown when status is pending -->
-                        <template x-if="currentOrganizer.status === 'pending'">
-                            <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-end gap-2 shrink-0">
-                                <button type="button"
-                                        @click="$dispatch('open-modal', 'approve-modal-' + currentOrganizer.id)"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                                    </svg>
-                                    Setujui Akun
-                                </button>
-
-                                <button type="button"
-                                        @click="$dispatch('open-modal', 'reject-modal-' + currentOrganizer.id)"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-                                    </svg>
-                                    Tolak Akun
-                                </button>
-                            </div>
-                        </template>
+                        <!-- Footer Modal -->
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                            <button type="button"
+                                    @click="closeDetailModal()"
+                                    class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer">
+                                Tutup
+                            </button>
+                            <template x-if="currentOrganizer.status === 'pending'">
+                                <div class="flex items-center gap-2">
+                                    <button type="button"
+                                            @click="$dispatch('open-modal', 'reject-modal-' + currentOrganizer.id)"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-600 font-bold text-xs rounded-xl transition-colors cursor-pointer">
+                                        Tolak Akun
+                                    </button>
+                                    <button type="button"
+                                            @click="$dispatch('open-modal', 'approve-modal-' + currentOrganizer.id)"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
+                                        Setujui Akun
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
                     </div>
                 </template>
             </div>

@@ -22,6 +22,8 @@ class UserController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'role' => ['nullable', 'string', 'in:all,volunteer,eo'],
             'status' => ['nullable', 'string', 'in:all,active,suspended'],
+            'sort' => ['nullable', 'string', 'in:name,role,created_at,status'],
+            'direction' => ['nullable', 'string', 'in:asc,desc'],
         ]);
 
         // 1. Metrik Ringkasan Header
@@ -108,12 +110,19 @@ class UserController extends Controller
             }
         }
 
-        $users = $query->latest('created_at')->paginate(10)->withQueryString();
+        $currentSort = $request->input('sort', 'created_at');
+        $currentDirection = $request->input('direction') === 'asc' ? 'asc' : 'desc';
+
+        $users = $query
+            ->orderBy($currentSort, $currentDirection)
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
 
         // 3. Distribusi Pertumbuhan Pengguna (6 Bulan Terakhir untuk Komponen Grafik)
         $growthChart = $this->calculateUserGrowth();
 
-        return view('admin.users.index', compact('users', 'stats', 'growthChart'));
+        return view('admin.users.index', compact('users', 'stats', 'growthChart', 'currentSort', 'currentDirection'));
     }
 
     /**
