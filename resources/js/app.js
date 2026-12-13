@@ -15,8 +15,17 @@ window.Alpine = Alpine;
 
     // When user submits a role logout form, clear only that guard's cookies and storage
     document.addEventListener('submit', (e) => {
+        if (e.defaultPrevented) {
+            return;
+        }
+
         const form = e.target.closest('form');
         if (!form || !form.action || !form.action.includes('logout')) {
+            return;
+        }
+
+        // Jangan hapus sesi/cookie saat form masih menunggu konfirmasi modal
+        if (form.dataset.confirmTitle && form.dataset.confirmed !== '1') {
             return;
         }
 
