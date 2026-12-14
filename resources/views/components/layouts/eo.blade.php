@@ -31,7 +31,7 @@
         : strtoupper(substr($eoSidebarName, 0, 2));
 
     $eoNavSections = [
-        'Manajemen Event' => [
+        'Menu Utama' => [
             [
                 'key' => 'dashboard',
                 'label' => 'Beranda',
@@ -76,7 +76,7 @@
                 'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
             ],
         ],
-        'Keuangan' => [
+        'Keuangan & Akun' => [
             [
                 'key' => 'billing',
                 'label' => 'Pembayaran & Tagihan',
@@ -87,8 +87,6 @@
                 'badge_class' => 'bg-orange-100 text-orange-700',
                 'badge_title' => 'event menunggu pembayaran',
             ],
-        ],
-        'Akun' => [
             [
                 'key' => 'organization',
                 'label' => 'Profil Organisasi',
@@ -114,6 +112,7 @@
     $eoPreviousMenu = match (true) {
         $eoPreviousPath === 'eo/dashboard' => 'dashboard',
         $eoPreviousPath === 'eo/events' => 'events',
+        str_starts_with($eoPreviousPath, 'eo/news') => 'news',
         $eoPreviousPath === 'eo/pendaftar' => 'applicants',
         $eoPreviousPath === 'eo/crew' => 'crew',
         str_starts_with($eoPreviousPath, 'eo/billing') => 'billing',
@@ -911,6 +910,7 @@
                             x-show="!isNotice"
                             @click="close()"
                             :disabled="isLoading"
+                            x-text="cancelLabel"
                             class="px-4 py-2 bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 text-xs font-bold rounded-xl transition-colors shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                         Batal
                     </button>
@@ -948,6 +948,7 @@
                 message: '',
                 warning: '',
                 confirmLabel: 'Ya, Lanjutkan',
+                cancelLabel: 'Batal',
                 pendingForm: null,
                 onConfirm: null,
 
@@ -964,6 +965,7 @@
                             this.message = target.dataset.confirmMessage || '';
                             this.warning = target.dataset.confirmWarning || '';
                             this.confirmLabel = target.dataset.confirmLabel || 'Ya, Lanjutkan';
+                            this.cancelLabel = target.dataset.confirmCancelLabel || 'Batal';
                         } else {
                             const opts = target || {};
                             this.pendingForm = null;
@@ -973,6 +975,7 @@
                             this.message = opts.message || '';
                             this.warning = opts.warning || '';
                             this.confirmLabel = opts.confirmLabel || 'Ya, Lanjutkan';
+                            this.cancelLabel = opts.cancelLabel || 'Batal';
                         }
                         this.open = true;
                     };

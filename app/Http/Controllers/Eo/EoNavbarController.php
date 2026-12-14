@@ -76,6 +76,7 @@ class EoNavbarController extends Controller
             ['title' => 'Beranda', 'url' => route('eo.dashboard'), 'keywords' => 'beranda dashboard ringkasan home'],
             ['title' => 'Event Saya', 'url' => route('eo.events.index'), 'keywords' => 'event saya daftar kelola'],
             ['title' => 'Buat Event Baru', 'url' => route('eo.events.create'), 'keywords' => 'buat event baru tambah create'],
+            ['title' => 'Berita', 'url' => route('eo.news.index'), 'keywords' => 'berita artikel kabar pengumuman warta'],
             ['title' => 'Pendaftar', 'url' => route('eo.applicants.index'), 'keywords' => 'pendaftar seleksi lamaran applicant'],
             ['title' => 'Koordinasi Crew', 'url' => route('eo.crew.index'), 'keywords' => 'koordinasi crew diterima tim export'],
             ['title' => 'Pembayaran & Tagihan', 'url' => route('eo.billing.index'), 'keywords' => 'pembayaran tagihan invoice billing paket bayar'],
