@@ -54,18 +54,36 @@ test('reminders skip other dates expired deleted and unpublished news', function
     expect(DB::table('news_interests')->whereNotNull('reminder_sent_at')->count())->toBe(0);
 });
 
-test('email uses actual date even when an admin simulates another news date', function () {
-    $this->freezeTime();
+test('scheduled reminders follow the active news date and only include published news', function (string $actualDate): void {
+    $this->travelTo($actualDate.' 12:00:00');
     Notification::fake();
-    DB::table('news_rotation_settings')->where('id', 1)->update(['simulated_date' => today()->addDays(30)->toDateString()]);
-    $article = NewsArticle::factory()->create(['open_volunteer_date' => today()->addDay()]);
+    DB::table('news_rotation_settings')->where('id', 1)->update(['simulated_date' => '2026-12-24']);
     $reader = User::factory()->create();
-    $article->interestedUsers()->attach($reader, ['created_at' => now()]);
+    $articles = NewsArticle::factory()->count(3)->sequence(
+        ['open_volunteer_date' => '2026-12-25', 'published_at' => '2026-12-19 08:00:00'],
+        ['open_volunteer_date' => today()->addDay(), 'published_at' => '2026-12-19 08:00:00'],
+        ['open_volunteer_date' => '2026-12-25', 'published_at' => '2026-12-25 09:00:00'],
+    )->create();
+    foreach ($articles as $article) {
+        $article->interestedUsers()->attach($reader, ['created_at' => now()]);
+    }
 
     $this->artisan('news:send-volunteer-reminders')->assertSuccessful();
 
-    Notification::assertSentToTimes($reader, OpenVolunteerReminder::class, 1);
-});
+    Notification::assertSentTo($reader, OpenVolunteerReminder::class, function (OpenVolunteerReminder $notification) use ($articles, $reader): bool {
+        $mail = $notification->toMail($reader);
+
+        return $notification->article->is($articles->first())
+            && $notification->testDate === null
+            && str_starts_with($mail->subject, 'Pengingat H-1 open volunteer')
+            && str_contains(implode(' ', $mail->introLines), '24 Desember 2026 (simulasi)');
+    });
+    Notification::assertCount(1);
+    $this->assertDatabaseHas('news_interests', [
+        'news_article_id' => $articles->first()->id,
+        'reminder_sent_at' => now(),
+    ]);
+})->with(['forward' => '2026-12-20', 'backward' => '2026-12-25']);
 
 test('volunteer reminders skip draft pending rejected and taken down news', function () {
     $this->freezeTime();
@@ -106,7 +124,7 @@ test('reminder email contains the news title both dates and the public news link
 
     expect($mail->subject)->toBe('Besok open volunteer: Festival Kota');
     expect($mail->greeting)->toBe('Halo, Crew Vola!');
-    expect(implode(' ', $mail->introLines))->toContain('13 Desember 2026', '25 Desember 2026');
+    expect(implode(' ', $mail->introLines))->toContain('12 Desember 2026', '13 Desember 2026', '25 Desember 2026');
     expect($mail->actionUrl)->toBe(route('home', ['berita' => $article->id]).'#berita');
 });
 

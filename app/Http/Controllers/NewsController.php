@@ -13,7 +13,8 @@ class NewsController extends Controller
 {
     public function interest(Request $request, NewsArticle $news, NewsRotation $rotation): RedirectResponse
     {
-        abort_unless($news->isVisibleOn($rotation->date()), 404);
+        $newsDate = $rotation->date();
+        abort_unless($news->isVisibleOn($newsDate), 404);
         abort_unless($request->user()->role === UserRole::Volunteer, 403, 'Hanya Crew yang dapat menyatakan tertarik. Akun EO tidak dapat tertarik pada berita sendiri maupun EO lain.');
         DB::table('news_interests')->insertOrIgnore([
             'news_article_id' => $news->id,
@@ -21,7 +22,7 @@ class NewsController extends Controller
             'created_at' => now(),
         ]);
 
-        $message = $news->open_volunteer_date?->isAfter(today())
+        $message = $news->open_volunteer_date?->isAfter($newsDate)
             ? 'Berhasil! Ketertarikanmu sudah tercatat. Email pengingat akan dikirim H-1 open volunteer.'
             : 'Berhasil! Ketertarikanmu sudah tercatat. H-1 open volunteer sudah terlewati, jadi tidak ada email pengingat.';
 

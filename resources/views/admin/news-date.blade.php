@@ -116,10 +116,10 @@
 
             <div class="p-5 sm:p-6 flex flex-col gap-4">
                 <p class="text-xs sm:text-sm leading-relaxed text-slate-500">
-                    Fitur sementara untuk menguji rotasi, highlight, dan masa tampil berita. Mengubah tanggal di sini tidak mengirim email otomatis. Gunakan uji pengingat di bawah untuk mencoba email H-1.
+                    <strong class="text-slate-900">Menerapkan tanggal akan langsung mengirim email H-1</strong> kepada semua Crew aktif dan terverifikasi yang menandai berita tersebut sebagai Tertarik. Setiap Crew hanya menerima satu pengingat rutin per berita.
                 </p>
                 <p class="text-xs sm:text-sm text-slate-600">
-                    Tanggal sebenarnya <strong class="text-slate-900">{{ today()->locale('id')->translatedFormat('d F Y') }}</strong> ({{ config('app.timezone') }}). Pengiriman rutin mengikuti tanggal ini.
+                    Dengan tanggal aktif saat ini, pengingat berlaku untuk Open Volunteer <strong class="text-slate-900">{{ $newsDate->addDay()->locale('id')->translatedFormat('d F Y') }}</strong>. Pilih Gunakan Tanggal Sebenarnya untuk kembali ke {{ today()->locale('id')->translatedFormat('d F Y') }} ({{ config('app.timezone') }}).
                 </p>
 
                 <form method="POST" action="{{ route('admin.news-date.update') }}" class="flex flex-wrap items-end gap-3">
@@ -152,7 +152,7 @@
 
                 <div class="flex flex-col gap-3 border-t border-slate-100 pt-4">
                     <h3 class="text-sm font-extrabold text-slate-900">Uji Email Pengingat H-1</h3>
-                    <p class="text-xs sm:text-sm leading-relaxed text-slate-500">Untuk tanggal aktif ini, uji pengingat berlaku bagi berita dengan Open Volunteer {{ $newsDate->addDay()->locale('id')->translatedFormat('d F Y') }}. Isi email Crew terverifikasi yang sudah menandai berita tersebut tertarik. Email uji coba tidak membatalkan pengingat pada tanggal sebenarnya.</p>
+                    <p class="text-xs sm:text-sm leading-relaxed text-slate-500">Untuk mengulang demo, masukkan email Crew yang sudah menandai berita dengan Open Volunteer {{ $newsDate->addDay()->locale('id')->translatedFormat('d F Y') }} sebagai Tertarik. Email uji tetap bisa dikirim meski Crew sudah menerima pengingat rutin.</p>
                     <form method="POST" action="{{ route('admin.news.reminders.test') }}" class="flex flex-wrap items-end gap-3" x-data="{ sending: false }" @submit="sending = true">
                         @csrf
                         <div class="w-full sm:max-w-sm">
@@ -164,7 +164,7 @@
                                 class="rounded-2xl border border-indigo-200 bg-indigo-50/90 hover:bg-indigo-100 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#4F46E5] transition-colors disabled:cursor-wait disabled:opacity-60"
                                 x-text="sending ? 'Mengirim…' : 'Kirim Uji Pengingat H-1'">Kirim Uji Pengingat H-1</button>
                     </form>
-                    <p class="text-xs leading-relaxed text-slate-500">Email bertanda [Uji Coba] dikirim langsung ke alamat tersebut. Pengingat rutin hanya dikirim sekali dan memerlukan scheduler aktif.</p>
+                    <p class="text-xs leading-relaxed text-slate-500">Email bertanda [Uji Coba] hanya dikirim ke alamat di atas. Vola memeriksa pengingat rutin yang belum terkirim setiap jam sesuai tanggal aktif.</p>
                 </div>
             </div>
         </div>
