@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\NewsArticle;
 use App\Notifications\OpenVolunteerReminder;
+use App\Support\NewsRotation;
 use Carbon\CarbonImmutable;
 use ErrorException;
 use Illuminate\Console\Attributes\Description;
@@ -26,7 +27,7 @@ class SendNewsVolunteerReminders extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
+    public function handle(NewsRotation $rotation): int
     {
         $input = ['test_date' => $this->option('test-date'), 'email' => $this->option('email')];
         $validator = Validator::make($input, [
@@ -43,7 +44,7 @@ class SendNewsVolunteerReminders extends Command
         $testDate = filled($input['test_date'])
             ? CarbonImmutable::parse($input['test_date'], config('app.timezone'))->startOfDay()
             : null;
-        $reminderDate = $testDate ?? CarbonImmutable::today(config('app.timezone'));
+
         try {
             $lock = Cache::lock('news:send-volunteer-reminders', 3600);
             $acquired = $lock->get();
@@ -64,10 +65,12 @@ class SendNewsVolunteerReminders extends Command
         $failed = 0;
 
         try {
+            $reminderDate = $testDate ?? $rotation->date();
+
             NewsArticle::query()
                 ->where('status', NewsStatus::Approved)
                 ->whereDate('open_volunteer_date', $reminderDate->addDay()->toDateString())
-                ->where('published_at', '<=', now())
+                ->where('published_at', '<=', min(now(), $reminderDate->endOfDay()))
                 ->with(['interestedUsers' => fn (BelongsToMany $query): BelongsToMany => $query
                     ->where('users.role', UserRole::Volunteer)
                     ->where('users.status', UserStatus::Active)
