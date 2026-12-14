@@ -2,6 +2,7 @@
 
 use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
+use App\Enums\NewsStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\UserRole;
 use App\Enums\VerificationStatus;
@@ -9,6 +10,7 @@ use App\Models\Application;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventPosition;
+use App\Models\NewsArticle;
 use App\Models\OrganizerProfile;
 use App\Models\Payment;
 use App\Models\User;
@@ -16,8 +18,10 @@ use App\Models\VolunteerProfile;
 use App\Notifications\ApplicationDecided;
 use App\Notifications\EventApprovedNotification;
 use App\Notifications\EventRejectedNotification;
+use App\Notifications\NewsTakenDown;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -727,4 +731,129 @@ test('INT-13: Crew melihat hasil seleksi & akses koordinasi, terhubung ke halama
         ->get(route('my-events.index'))
         ->assertOk()
         ->assertDontSee('Festival Budaya Malang');
+});
+
+// ----------------------------------------------------------------------------
+// INT-14 (Manajemen Berita EO -> Moderasi Admin -> Publikasi -> Minat Crew -> Takedown)
+// EO membuat & mengajukan berita -> Admin menolak -> EO revisi & ajukan ulang ->
+// Admin menyetujui -> tampil di landing page -> Crew klik tertarik (EO ditolak) ->
+// Admin melakukan takedown & notifikasi terkirim ke EO.
+// ----------------------------------------------------------------------------
+test('INT-14: integrasi siklus berita EO lintas Admin, Landing Page, dan minat Crew hingga takedown', function () {
+    Storage::fake('public');
+    Notification::fake();
+
+    $eo = User::factory()->eo()->create();
+    OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $admin = User::factory()->admin()->create();
+    $crew = User::factory()->volunteer()->create();
+    VolunteerProfile::factory()->create(['user_id' => $crew->id]);
+
+    // 1. EO membuat draft berita dengan sampul valid -> belum tampil di landing page
+    $this->actingAs($eo)
+        ->post(route('eo.news.store'), [
+            'title' => 'Open Volunteer Pekan Budaya Nusantara 2027',
+            'summary' => 'Pendaftaran volunteer untuk mendukung festival budaya mahasiswa.',
+            'body' => 'Detail lengkap kegiatan, divisi panitia, dan syarat bergabung.',
+            'activity_date' => today()->addDays(25)->format('Y-m-d'),
+            'open_volunteer_date' => today()->addDays(10)->format('Y-m-d'),
+            'cover_image' => UploadedFile::fake()->image('pekan-budaya.png', 1200, 630),
+        ])
+        ->assertRedirect(route('eo.news.index'));
+
+    $article = NewsArticle::query()->where('user_id', $eo->id)->firstOrFail();
+    expect($article->status)->toBe(NewsStatus::Draft);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Open Volunteer Pekan Budaya Nusantara 2027');
+
+    // 2. EO mengajukan review -> muncul di daftar moderasi Admin
+    $this->actingAs($eo)
+        ->post(route('eo.news.submit', $article))
+        ->assertRedirect(route('eo.news.index'));
+
+    expect($article->fresh()->status)->toBe(NewsStatus::PendingReview);
+
+    $this->actingAs($admin)
+        ->get(route('admin.news.index'))
+        ->assertOk()
+        ->assertSee('Open Volunteer Pekan Budaya Nusantara 2027');
+
+    // 3. Admin menolak dengan alasan -> EO revisi (kembali ke draft) lalu ajukan ulang
+    $this->actingAs($admin)
+        ->post(route('admin.news.reject', $article), [
+            'rejection_reason' => 'Tambahkan rincian jadwal briefing panitia.',
+        ])
+        ->assertRedirect(route('admin.news.index'));
+
+    $article->refresh();
+    expect($article->status)->toBe(NewsStatus::Rejected)
+        ->and($article->rejection_reason)->toBe('Tambahkan rincian jadwal briefing panitia.');
+
+    $this->actingAs($eo)
+        ->put(route('eo.news.update', $article), [
+            'title' => 'Open Volunteer Pekan Budaya Nusantara 2027 (Revisi)',
+            'summary' => 'Pendaftaran volunteer beserta jadwal briefing lengkap.',
+            'body' => 'Detail kegiatan, syarat volunteer, dan jadwal briefing H-3 acara.',
+            'activity_date' => today()->addDays(25)->format('Y-m-d'),
+            'open_volunteer_date' => today()->addDays(10)->format('Y-m-d'),
+        ])
+        ->assertRedirect(route('eo.news.index'));
+
+    expect($article->fresh()->status)->toBe(NewsStatus::Draft)
+        ->and($article->fresh()->rejection_reason)->toBeNull();
+
+    $this->actingAs($eo)
+        ->post(route('eo.news.submit', $article))
+        ->assertRedirect(route('eo.news.index'));
+
+    // 4. Admin menyetujui berita -> tampil di landing page
+    $this->actingAs($admin)
+        ->post(route('admin.news.approve', $article))
+        ->assertRedirect(route('admin.news.index'));
+
+    $article->refresh();
+    expect($article->status)->toBe(NewsStatus::Approved)
+        ->and($article->published_at)->not->toBeNull();
+
+    $this->get(route('home', ['berita' => $article->id]))
+        ->assertOk()
+        ->assertSee('Open Volunteer Pekan Budaya Nusantara 2027 (Revisi)');
+
+    // 5. EO ditolak klik Tertarik (403); Crew berhasil klik Tertarik & terhubung ke halaman Crew serta EO
+    $this->actingAs($eo)
+        ->post(route('news.interest', $article))
+        ->assertForbidden();
+
+    $this->actingAs($crew)
+        ->post(route('news.interest', $article))
+        ->assertRedirect(route('home', ['berita' => $article->id]).'#berita');
+
+    expect(DB::table('news_interests')->where('news_article_id', $article->id)->where('user_id', $crew->id)->exists())->toBeTrue();
+
+    $this->actingAs($crew)
+        ->get(route('crew.news.interested'))
+        ->assertOk()
+        ->assertSee('Open Volunteer Pekan Budaya Nusantara 2027 (Revisi)');
+
+    $eoIndex = $this->actingAs($eo)
+        ->get(route('eo.news.index'))
+        ->assertOk();
+    expect($eoIndex->viewData('articles')->first()->interested_users_count)->toBe(1);
+
+    // 6. Admin melakukan takedown -> berita keluar dari landing page & EO menerima notifikasi
+    $this->actingAs($admin)
+        ->post(route('admin.news.takedown', $article))
+        ->assertRedirect(route('admin.news.index'));
+
+    $article->refresh();
+    expect($article->status)->toBe(NewsStatus::TakenDown)
+        ->and($article->taken_down_at)->not->toBeNull();
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Open Volunteer Pekan Budaya Nusantara 2027 (Revisi)');
+
+    Notification::assertSentTo($eo, NewsTakenDown::class);
 });
