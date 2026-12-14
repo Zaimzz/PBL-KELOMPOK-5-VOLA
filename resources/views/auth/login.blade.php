@@ -418,19 +418,7 @@
                     </a>
                 </div>
 
-                <div class="text-center text-[11px] text-gray-400 leading-relaxed px-4">
-                    Dengan masuk, kamu menyetujui
-                    <a href="#"
-                       class="font-semibold text-gray-600 hover:text-gray-900 underline transition-colors">
-                        Ketentuan Penggunaan
-                    </a>
-                    dan
-                    <a href="#"
-                       class="font-semibold text-gray-600 hover:text-gray-900 underline transition-colors">
-                        Kebijakan Privasi
-                    </a>
-                    VOLA.
-                </div>
+                <x-legal-links-modal action="masuk" />
             </div>
         </form>
     </div>
