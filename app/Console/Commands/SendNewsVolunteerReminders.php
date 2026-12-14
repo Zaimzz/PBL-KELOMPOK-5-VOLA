@@ -8,6 +8,7 @@ use App\Enums\UserStatus;
 use App\Models\NewsArticle;
 use App\Notifications\OpenVolunteerReminder;
 use Carbon\CarbonImmutable;
+use ErrorException;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -43,9 +44,17 @@ class SendNewsVolunteerReminders extends Command
             ? CarbonImmutable::parse($input['test_date'], config('app.timezone'))->startOfDay()
             : null;
         $reminderDate = $testDate ?? CarbonImmutable::today(config('app.timezone'));
-        $lock = Cache::lock('news:send-volunteer-reminders', 3600);
+        try {
+            $lock = Cache::lock('news:send-volunteer-reminders', 3600);
+            $acquired = $lock->get();
+        } catch (ErrorException $exception) {
+            report($exception);
+            $this->error('Pengiriman pengingat belum bisa dimulai. Periksa izin tulis cache server.');
 
-        if (! $lock->get()) {
+            return self::FAILURE;
+        }
+
+        if (! $acquired) {
             $this->info('Pengiriman pengingat sedang berjalan.');
 
             return self::SUCCESS;

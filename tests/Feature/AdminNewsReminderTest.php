@@ -105,6 +105,25 @@ test('test reminder mail failure is reported to admin without stamping real remi
     expect(DB::table('news_interests')->value('reminder_sent_at'))->toBeNull();
 });
 
+test('admin sees an error without sending mail when the reminder lock cannot be written', function (): void {
+    $this->freezeTime();
+    Notification::fake();
+    Exceptions::fake();
+    $admin = User::factory()->admin()->create();
+    $reader = User::factory()->create();
+    $article = NewsArticle::factory()->create(['open_volunteer_date' => today()->addDay()]);
+    $article->interestedUsers()->attach($reader, ['created_at' => now()]);
+    config(['cache.default' => 'file', 'cache.stores.file.lock_path' => __FILE__]);
+
+    $this->actingAs($admin, 'admin')->post(route('admin.news.reminders.test'), ['email' => $reader->email])
+        ->assertRedirect(route('admin.news.index'))
+        ->assertSessionHasErrors(['reminder' => 'Pengiriman pengingat belum bisa dimulai. Periksa izin tulis cache server.']);
+
+    Exceptions::assertReported(ErrorException::class);
+    Notification::assertNothingSent();
+    $this->assertDatabaseHas('news_interests', ['user_id' => $reader->id, 'reminder_sent_at' => null]);
+});
+
 test('test reminder endpoint requires an admin', function (): void {
     Notification::fake();
     $this->post(route('admin.news.reminders.test'), ['email' => 'reader@example.test'])->assertRedirect(route('login'));
