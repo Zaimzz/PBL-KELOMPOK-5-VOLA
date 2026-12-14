@@ -66,7 +66,7 @@
             <div class="lg:col-span-7 space-y-4">
 
                 <!-- Header Antrean + Search & Filter Sebaris -->
-                <div class="crew-reveal bg-white border border-slate-200/85 rounded-2xl shadow-sm overflow-visible">
+                <div class="crew-reveal relative z-20 bg-white border border-slate-200/85 rounded-2xl shadow-sm overflow-visible">
                     @php
                         $currentStatus = request('status', 'all');
                         if (empty($currentStatus)) {
