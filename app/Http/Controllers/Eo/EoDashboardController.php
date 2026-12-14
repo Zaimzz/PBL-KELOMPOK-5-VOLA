@@ -12,6 +12,7 @@ use App\Models\EventCategory;
 use App\Models\EventPosition;
 use App\Models\Payment;
 use App\Support\EoNavigationCounts;
+use App\Support\PublicationPackage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -293,10 +294,14 @@ class EoDashboardController extends Controller
                     default => ['Dibatalkan', 'bg-slate-100 text-slate-600 border-slate-200', 'bg-slate-400'],
                 };
 
+                $packageConfig = PublicationPackage::find($payment->package_name ?? '');
+                $packageLabel = $packageConfig['name']
+                    ?? ($payment->package_name ? ucwords(str_replace('_', ' ', (string) $payment->package_name)) : 'Layanan VOLA');
+
                 return [
                     'id' => $payment->id,
                     'invoice_number' => $payment->invoice_number,
-                    'package_name' => $payment->package_name,
+                    'package_name' => $packageLabel,
                     'event_title' => $payment->event?->title ?? 'Event Publikasi',
                     'amount_formatted' => 'Rp '.number_format((int) $payment->amount, 0, ',', '.'),
                     'status_label' => $statusLabel,

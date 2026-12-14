@@ -62,7 +62,7 @@
         <nav class="hidden md:flex items-center md:gap-5 lg:gap-8" aria-label="Navigasi utama">
             <a href="{{ route('home') }}" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Beranda</a>
             <a href="{{ route('events.public.index') }}" class="lp-nav-link is-active text-sm font-semibold text-brand-600 whitespace-nowrap" aria-current="page">Cari Event</a>
-            <a href="{{ route('home') }}#wawasan" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Wawasan</a>
+            <a href="{{ route('home') }}#berita" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Berita</a>
             <a href="{{ route('home') }}#tentang" class="lp-nav-link text-sm font-semibold text-slate-600 hover:text-brand-600 transition-colors whitespace-nowrap">Tentang</a>
         </nav>
 
@@ -110,12 +110,12 @@
                     </svg>
                     <span>Cari Event</span>
                 </a>
-                <a href="{{ route('home') }}#wawasan" @click="mobileMenuOpen = false"
+                <a href="{{ route('home') }}#berita" @click="mobileMenuOpen = false"
                    class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50/80 hover:bg-indigo-50 hover:text-brand-600 transition-colors">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
-                    <span>Wawasan</span>
+                    <span>Berita</span>
                 </a>
                 <a href="{{ route('home') }}#tentang" @click="mobileMenuOpen = false"
                    class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50/80 hover:bg-indigo-50 hover:text-brand-600 transition-colors">

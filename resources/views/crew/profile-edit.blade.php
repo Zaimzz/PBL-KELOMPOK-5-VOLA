@@ -181,9 +181,14 @@
                     <label for="profile-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                         WhatsApp / Kontak
                     </label>
-                    <input type="text"
+                    <input type="tel"
+                           inputmode="tel"
                            id="profile-phone"
                            name="phone"
+                           minlength="8"
+                           maxlength="20"
+                           pattern="[0-9+\-\s()]+"
+                           title="Format nomor WhatsApp tidak valid (8–20 karakter, hanya angka dan +, -, spasi, tanda kurung)."
                            x-model="previewPhone"
                            value="{{ old('phone', $user->phone) }}"
                            class="w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 transition {{ $errors->has('phone') ? 'bg-rose-50/40 border-rose-500 ring-2 ring-rose-500/20 focus:border-rose-500 focus:ring-rose-500/20' : 'bg-slate-50/70 border-slate-200 hover:border-indigo-300 focus:border-brand-500 focus:ring-brand-500/20' }}"
