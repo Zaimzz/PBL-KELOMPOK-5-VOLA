@@ -313,6 +313,18 @@ test('password login restores the requested article popup after authentication',
     $this->assertAuthenticatedAs($crew);
 });
 
+test('the interest confirmation follows the active news date', function (string $newsDate, string $message): void {
+    $this->travelTo('2026-12-25 12:00:00');
+    DB::table('news_rotation_settings')->where('id', 1)->update(['simulated_date' => $newsDate]);
+    $article = NewsArticle::factory()->create(['published_at' => '2026-12-20 10:00:00', 'open_volunteer_date' => '2026-12-26']);
+
+    $this->actingAs(User::factory()->create(), 'crew')->post(route('news.interest', $article))
+        ->assertSessionHas('success', 'Berhasil! Ketertarikanmu sudah tercatat. '.$message);
+})->with([
+    'H-1' => ['2026-12-25', 'Email pengingat akan dikirim H-1 open volunteer.'],
+    'opening day' => ['2026-12-26', 'H-1 open volunteer sudah terlewati, jadi tidak ada email pengingat.'],
+]);
+
 test('interest on open volunteer day only displays a browser notification without sending email', function () {
     $this->freezeTime();
     Notification::fake();
