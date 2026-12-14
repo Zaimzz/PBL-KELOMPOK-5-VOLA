@@ -11,6 +11,7 @@ use App\Support\NewsRotation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -108,6 +109,13 @@ class NewsDateController extends Controller
             DB::table('news_rotation_settings')->where('id', 1)->update(['simulated_date' => $request->validated('simulated_date')]);
         });
 
-        return to_route('admin.news.index')->with('success', 'Tanggal berita diperbarui.');
+        $exitCode = Artisan::call('news:send-volunteer-reminders', ['--no-interaction' => true]);
+        $message = 'Tanggal berita diperbarui. '.trim(Artisan::output());
+
+        if ($exitCode !== 0) {
+            return to_route('admin.news.index')->withErrors(['reminder' => $message]);
+        }
+
+        return to_route('admin.news.index')->with('success', $message);
     }
 }

@@ -8,6 +8,56 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 
+test('applying the news date immediately sends due reminders once and resetting restores the real date', function (): void {
+    $this->travelTo('2026-12-25 12:00:00');
+    Notification::fake();
+    $admin = User::factory()->admin()->create();
+    $reader = User::factory()->create();
+    $articles = NewsArticle::factory()->count(2)->sequence(
+        ['open_volunteer_date' => '2026-12-25'],
+        ['open_volunteer_date' => '2026-12-26'],
+    )->create(['published_at' => '2026-12-20 12:00:00']);
+    foreach ($articles as $article) {
+        $article->interestedUsers()->attach($reader, ['created_at' => '2026-12-21 09:00:00']);
+    }
+
+    $url = route('admin.news-date.update');
+    $this->actingAs($admin, 'admin')->put($url, ['simulated_date' => '2026-12-24'])
+        ->assertRedirect(route('admin.news.index'))
+        ->assertSessionHas('success', 'Tanggal berita diperbarui. 1 email pengingat H-1 terkirim; 0 gagal.');
+
+    Notification::assertSentTo($reader, OpenVolunteerReminder::class, ['article' => $articles->first(), 'testDate' => null]);
+    Notification::assertCount(1);
+    $this->put($url, ['simulated_date' => '2026-12-24'])
+        ->assertSessionHas('success', 'Tanggal berita diperbarui. 0 email pengingat H-1 terkirim; 0 gagal.');
+    $this->artisan('news:send-volunteer-reminders')->assertSuccessful();
+    Notification::assertCount(1);
+
+    $this->put($url, ['simulated_date' => null])->assertSessionHasNoErrors();
+    Notification::assertSentTo($reader, OpenVolunteerReminder::class, ['article' => $articles->last(), 'testDate' => null]);
+    Notification::assertCount(2);
+});
+
+test('a mail failure keeps the selected date and lets the scheduler retry the reminder', function (): void {
+    $this->travelTo('2026-12-13 12:00:00');
+    Exceptions::fake();
+    $admin = User::factory()->admin()->create();
+    $reader = User::factory()->create();
+    $article = NewsArticle::factory()->create(['open_volunteer_date' => '2026-12-17']);
+    $article->interestedUsers()->attach($reader, ['created_at' => now()]);
+    Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('SMTP unavailable'));
+
+    $this->actingAs($admin, 'admin')->put(route('admin.news-date.update'), ['simulated_date' => '2026-12-16'])
+        ->assertRedirect(route('admin.news.index'))
+        ->assertSessionHasErrors(['reminder' => 'Tanggal berita diperbarui. 0 email pengingat H-1 terkirim; 1 gagal.']);
+
+    $this->assertDatabaseHas('news_rotation_settings', ['id' => 1, 'simulated_date' => '2026-12-16']);
+    $this->assertDatabaseHas('news_interests', ['user_id' => $reader->id, 'reminder_sent_at' => null]);
+    Notification::fake();
+    $this->artisan('news:send-volunteer-reminders')->assertSuccessful();
+    Notification::assertSentToTimes($reader, OpenVolunteerReminder::class, 1);
+});
+
 test('admin sends a simulated H minus one email only to the chosen interested crew without consuming the real reminder', function (): void {
     $this->travelTo('2026-12-13 12:00:00');
     Notification::fake();
