@@ -63,8 +63,11 @@ class SendNewsVolunteerReminders extends Command
                     ->where('users.role', UserRole::Volunteer)
                     ->where('users.status', UserStatus::Active)
                     ->whereNotNull('users.email_verified_at')
-                    ->when($testDate !== null, fn (Builder $query): Builder => $query->where('users.email', $input['email']))
-                    ->whereNull('news_interests.reminder_sent_at')])
+                    ->when(
+                        $testDate !== null,
+                        fn (Builder $query): Builder => $query->where('users.email', $input['email']),
+                        fn (Builder $query): Builder => $query->whereNull('news_interests.reminder_sent_at'),
+                    )])
                 ->eachById(function (NewsArticle $article) use (&$sent, &$failed, $testDate): void {
                     foreach ($article->interestedUsers as $reader) {
                         try {

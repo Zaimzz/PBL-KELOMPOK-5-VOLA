@@ -37,6 +37,35 @@ test('admin sends a simulated H minus one email only to the chosen interested cr
     expect(DB::table('news_interests')->where('news_article_id', $article->id)->whereNotNull('reminder_sent_at')->count())->toBe(2);
 });
 
+test('admin can simulate yesterday after a real reminder without changing its delivery time', function (): void {
+    $this->travelTo('2026-12-25 12:00:00');
+    Notification::fake();
+    $admin = User::factory()->admin()->create();
+    $reader = User::factory()->create();
+    DB::table('news_rotation_settings')->where('id', 1)->update(['simulated_date' => '2026-12-24']);
+    $article = NewsArticle::factory()->create([
+        'published_at' => '2026-12-20 12:00:00',
+        'open_volunteer_date' => '2026-12-25',
+    ]);
+    $article->interestedUsers()->attach($reader, [
+        'created_at' => '2026-12-21 12:00:00',
+        'reminder_sent_at' => '2026-12-24 08:00:00',
+    ]);
+
+    $this->actingAs($admin, 'admin')->post(route('admin.news.reminders.test'), ['email' => $reader->email])
+        ->assertRedirect(route('admin.news.index'))
+        ->assertSessionHas('success', '1 email uji coba H-1 terkirim; 0 gagal.');
+
+    Notification::assertSentTo($reader, OpenVolunteerReminder::class, function (OpenVolunteerReminder $notification) use ($article): bool {
+        return $notification->article->is($article) && $notification->testDate?->toDateString() === '2026-12-24';
+    });
+    $this->assertDatabaseHas('news_interests', [
+        'news_article_id' => $article->id,
+        'user_id' => $reader->id,
+        'reminder_sent_at' => '2026-12-24 08:00:00',
+    ]);
+});
+
 test('test reminder rejects crew who are unverified inactive EO or not interested', function (string $state): void {
     $this->freezeTime();
     Notification::fake();
