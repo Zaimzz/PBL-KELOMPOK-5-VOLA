@@ -86,4 +86,53 @@ class Application extends Model
             set: fn ($value) => ['cover_letter' => $value],
         );
     }
+
+    /**
+     * Cari lamaran aktif (pending/accepted) milik volunteer pada event lain
+     * yang tanggal pelaksanaannya bertabrakan dengan event tujuan.
+     */
+    public static function findDateConflictForEvent(int $volunteerProfileId, Event $event): ?self
+    {
+        if (! $event->start_date) {
+            return null;
+        }
+
+        $targetStart = $event->start_date->toDateString();
+        $targetEnd = ($event->end_date ?? $event->start_date)->toDateString();
+
+        return self::query()
+            ->where('volunteer_profile_id', $volunteerProfileId)
+            ->whereIn('status', [
+                ApplicationStatus::Pending->value,
+                ApplicationStatus::Accepted->value,
+            ])
+            ->whereHas('position.event', function ($query) use ($event, $targetStart, $targetEnd): void {
+                $query->where('events.id', '!=', $event->id)
+                    ->whereNotNull('events.start_date')
+                    ->whereDate('events.start_date', '<=', $targetEnd)
+                    ->where(function ($endQuery) use ($targetStart): void {
+                        $endQuery->whereDate('events.end_date', '>=', $targetStart)
+                            ->orWhere(function ($fallbackQuery) use ($targetStart): void {
+                                $fallbackQuery->whereNull('events.end_date')
+                                    ->whereDate('events.start_date', '>=', $targetStart);
+                            });
+                    });
+            })
+            ->with(['position.event:id,title,start_date,end_date'])
+            ->first();
+    }
+
+    /**
+     * Pesan peringatan bentrok jadwal saat Crew melamar event di tanggal yang sama.
+     */
+    public static function formatDateConflictMessage(self $conflict): string
+    {
+        $conflictEvent = $conflict->position?->event;
+        $title = $conflictEvent?->title ?? 'event lain';
+        $start = $conflictEvent?->start_date?->translatedFormat('d M Y');
+        $end = $conflictEvent?->end_date?->translatedFormat('d M Y');
+        $dateText = ($start && $end && $end !== $start) ? "{$start} – {$end}" : ($start ?? '-');
+
+        return "Kamu sudah melamar pada event \"{$title}\" ({$dateText}) di tanggal yang sama. Pilih event di tanggal lain agar jadwal tidak bentrok.";
+    }
 }

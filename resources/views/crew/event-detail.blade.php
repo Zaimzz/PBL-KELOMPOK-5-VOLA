@@ -9,6 +9,9 @@
         showSuccessModal: false,
         showErrorModal: false,
         modalMessage: '',
+        hasAcceptedInEvent: @js(!empty($eventData['has_accepted_in_event'])),
+        acceptedPositionName: @js($eventData['accepted_position_name'] ?? ''),
+        dateConflictMessage: @js($eventData['date_conflict_message'] ?? ''),
         positions: {{ Js::from($positions) }},
         applicationData: {
             motivation: '',
@@ -21,6 +24,9 @@
             return this.positions.find(p => p.id === this.selectedPositionId) || null;
         },
         selectPosition(positionId) {
+            if (this.hasAcceptedInEvent) {
+                return;
+            }
             const target = this.positions.find(p => p.id === positionId);
             if (target && target.is_full && !target.is_applied) {
                 return;
@@ -40,6 +46,16 @@
             });
         },
         openApplicationForm() {
+            if (this.hasAcceptedInEvent) {
+                this.modalMessage = 'Kamu sudah diterima di event ini' + (this.acceptedPositionName ? ' pada posisi ' + this.acceptedPositionName : '') + ', sehingga tidak dapat melamar posisi lain pada event yang sama.';
+                this.showErrorModal = true;
+                return;
+            }
+            if (this.dateConflictMessage) {
+                this.modalMessage = this.dateConflictMessage;
+                this.showErrorModal = true;
+                return;
+            }
             if (this.selectedPositionId === null) {
                 this.selectionHint = true;
                 this.activeTab = 'positions';
@@ -564,10 +580,13 @@
                     <!-- Daftar Posisi Volunteer -->
                     <div class="divide-y divide-slate-100">
                         @foreach($positions as $position)
+                            @php($isAcceptedPosition = !empty($eventData['has_accepted_in_event']) && (int) ($eventData['accepted_position_id'] ?? 0) === (int) $position['id'])
+                            @php($isLockedByAccepted = !empty($eventData['has_accepted_in_event']))
                             @php($isPositionFull = !empty($position['is_full']) && empty($position['is_applied']))
-                            <div class="relative px-5 sm:px-6 py-5 transition-colors {{ $isPositionFull ? 'bg-slate-50/70 opacity-85 cursor-not-allowed' : 'cursor-pointer' }}"
-                                 :class="{{ $isPositionFull ? "''" : "(selectedPositionId === {$position['id']} ? 'bg-indigo-50/55' : 'hover:bg-slate-50/70')" }}"
-                                 @if(!$isPositionFull) @click="selectPosition({{ $position['id'] }})" @endif>
+                            @php($isNonSelectable = $isLockedByAccepted || $isPositionFull)
+                            <div class="relative px-5 sm:px-6 py-5 transition-colors {{ $isAcceptedPosition ? 'bg-emerald-50/45' : ($isNonSelectable ? 'bg-slate-50/70 opacity-85 cursor-not-allowed' : 'cursor-pointer') }}"
+                                 :class="{{ $isNonSelectable ? "''" : "(selectedPositionId === {$position['id']} ? 'bg-indigo-50/55' : 'hover:bg-slate-50/70')" }}"
+                                 @if(!$isNonSelectable) @click="selectPosition({{ $position['id'] }})" @endif>
                                 <span x-show="selectedPositionId === {{ $position['id'] }}"
                                       x-cloak
                                       class="pointer-events-none absolute inset-y-0 left-0 w-1 bg-brand-600"
@@ -609,7 +628,21 @@
                                         </div>
                                     </div>
 
-                                    @if($isPositionFull)
+                                    @if($isAcceptedPosition)
+                                        <span class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>Diterima</span>
+                                        </span>
+                                    @elseif($isLockedByAccepted)
+                                        <button type="button"
+                                                disabled
+                                                aria-disabled="true"
+                                                class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl whitespace-nowrap bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed">
+                                            <span>Tidak Tersedia</span>
+                                        </button>
+                                    @elseif($isPositionFull)
                                         <button type="button"
                                                 disabled
                                                 aria-disabled="true"
@@ -918,6 +951,28 @@
                     @endif
                 </div>
 
+                @if(!empty($eventData['has_accepted_in_event']))
+                    <div class="space-y-3">
+                        <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <div class="flex items-center gap-2 text-emerald-800 text-xs font-bold mb-1">
+                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span>Anda sudah diterima di event ini</span>
+                            </div>
+                            <p class="text-[11px] text-emerald-700 leading-relaxed">
+                                Kamu sudah diterima pada posisi <strong class="font-bold">{{ $eventData['accepted_position_name'] ?: 'terpilih' }}</strong>, sehingga tidak dapat melamar posisi lain di event yang sama.
+                            </p>
+                        </div>
+                        <a href="{{ route('my-events.index') }}"
+                           class="group w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-500/20">
+                            <span>Lihat di Event Saya</span>
+                            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    </div>
+                @else
                 <div class="mb-4">
                     <p class="text-xs font-medium text-slate-500 mb-2">Posisi yang dipilih saat ini:</p>
                     <template x-if="selectedPosition === null">
@@ -998,6 +1053,7 @@
                         </div>
                     @endif
                 </template>
+                @endif
             </div>
 
             <!-- Kartu Penyelenggara & Lokasi -->

@@ -560,3 +560,43 @@ test('pendaftar yang sudah diterima tidak dapat dibatalkan atau ditolak ulang', 
 
     expect($application->fresh()->status)->toBe(ApplicationStatus::Accepted);
 });
+
+test('menerima satu posisi crew otomatis menutup lamaran pending lain milik crew yang sama di event yang sama', function () {
+    $eo = User::factory()->eo()->create();
+    $organizer = OrganizerProfile::factory()->verified()->create(['user_id' => $eo->id]);
+    $event = Event::factory()->active()->for($organizer, 'organizer')->create();
+    $otherEvent = Event::factory()->active()->for($organizer, 'organizer')->create();
+
+    $positionA = EventPosition::factory()->for($event)->create(['name' => 'Stage Crew', 'quota' => 3]);
+    $positionB = EventPosition::factory()->for($event)->create(['name' => 'Dokumentasi', 'quota' => 3]);
+    $positionOtherEvent = EventPosition::factory()->for($otherEvent)->create(['name' => 'LO', 'quota' => 3]);
+
+    $volunteer = User::factory()->volunteer()->create();
+    $profile = VolunteerProfile::factory()->create(['user_id' => $volunteer->id]);
+
+    $appA = Application::factory()->create([
+        'volunteer_profile_id' => $profile->id,
+        'position_id' => $positionA->id,
+        'status' => ApplicationStatus::Pending,
+    ]);
+    $appB = Application::factory()->create([
+        'volunteer_profile_id' => $profile->id,
+        'position_id' => $positionB->id,
+        'status' => ApplicationStatus::Pending,
+    ]);
+    $appOtherEvent = Application::factory()->create([
+        'volunteer_profile_id' => $profile->id,
+        'position_id' => $positionOtherEvent->id,
+        'status' => ApplicationStatus::Pending,
+    ]);
+
+    $this->actingAs($eo, 'eo')
+        ->patch(route('eo.applicants.accept', $appA))
+        ->assertRedirect()
+        ->assertSessionHas('success');
+
+    expect($appA->fresh()->status)->toBe(ApplicationStatus::Accepted);
+    expect($appB->fresh()->status)->toBe(ApplicationStatus::Withdrawn);
+    expect($appB->fresh()->decision_note)->toContain('Stage Crew');
+    expect($appOtherEvent->fresh()->status)->toBe(ApplicationStatus::Pending);
+});

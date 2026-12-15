@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Crew;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\EventStatus;
 use App\Enums\VerificationStatus;
 use App\Http\Controllers\Controller;
@@ -197,6 +198,25 @@ class EventDetailController extends Controller
                 ->pluck('position_id')
                 ->all()
             : [];
+
+        $acceptedApplication = $volunteerProfile
+            ? Application::where('volunteer_profile_id', $volunteerProfile->id)
+                ->where('status', ApplicationStatus::Accepted->value)
+                ->whereIn('position_id', $model->positions->pluck('id')->all())
+                ->with('position:id,name')
+                ->first()
+            : null;
+
+        $dateConflict = $volunteerProfile && ! $acceptedApplication
+            ? Application::findDateConflictForEvent($volunteerProfile->id, $model)
+            : null;
+
+        $eventData['has_accepted_in_event'] = $acceptedApplication !== null;
+        $eventData['accepted_position_id'] = $acceptedApplication?->position_id;
+        $eventData['accepted_position_name'] = $acceptedApplication?->position?->name;
+        $eventData['date_conflict_message'] = $dateConflict
+            ? Application::formatDateConflictMessage($dateConflict)
+            : null;
 
         $filledByPosition = Application::whereIn('position_id', $model->positions->pluck('id')->all())
             ->whereIn('status', ['pending', 'processing', 'accepted'])

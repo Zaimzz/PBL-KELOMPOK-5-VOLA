@@ -162,6 +162,37 @@ class ApplicationController extends Controller
             return back()->withErrors(['position_id' => $msg]);
         }
 
+        $alreadyAcceptedInEvent = Application::where('volunteer_profile_id', $profile->id)
+            ->where('status', ApplicationStatus::Accepted->value)
+            ->whereHas('position', fn ($query) => $query->where('event_id', $event->id))
+            ->exists();
+
+        if ($alreadyAcceptedInEvent) {
+            $msg = 'Anda sudah diterima di event ini, sehingga tidak dapat melamar posisi lain pada event yang sama.';
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $msg,
+                ], 409);
+            }
+
+            return back()->withErrors(['position_id' => $msg]);
+        }
+
+        $dateConflict = Application::findDateConflictForEvent($profile->id, $event);
+
+        if ($dateConflict) {
+            $msg = Application::formatDateConflictMessage($dateConflict);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $msg,
+                ], 409);
+            }
+
+            return back()->withErrors(['position_id' => $msg]);
+        }
+
         $existing = Application::where('volunteer_profile_id', $profile->id)
             ->where('position_id', $position->id)
             ->first();

@@ -350,3 +350,172 @@ test('crew yang sudah melamar tetap dapat membuka detail event walau deadline le
         ->get(route('events.detail', $event->id))
         ->assertNotFound();
 });
+
+test('crew yang sudah diterima di suatu event tidak bisa melamar posisi lain di event yang sama', function () {
+    [$volunteer, $volProfile, $position1, $event] = setupVolunteerWithEvent();
+    $position2 = EventPosition::factory()->for($event)->create([
+        'name' => 'Dokumentasi',
+        'quota' => 5,
+    ]);
+
+    Application::factory()->create([
+        'volunteer_profile_id' => $volProfile->id,
+        'position_id' => $position1->id,
+        'status' => ApplicationStatus::Accepted,
+    ]);
+
+    // 1. Web JSON endpoint harus menolak dengan 409
+    $this->actingAs($volunteer, 'crew')
+        ->postJson(route('applications.store'), [
+            'position_id' => $position2->id,
+            'motivation' => 'Saya ingin mencoba melamar posisi lain di event yang sama.',
+        ])
+        ->assertStatus(409)
+        ->assertJson(['success' => false]);
+
+    // 2. Web form endpoint harus menolak dengan error validasi
+    $this->actingAs($volunteer, 'crew')
+        ->post(route('applications.store'), [
+            'position_id' => $position2->id,
+            'motivation' => 'Saya ingin mencoba melamar posisi lain di event yang sama.',
+        ])
+        ->assertSessionHasErrors('position_id');
+
+    // 3. REST API v1 juga harus menolak dengan 409
+    $token = $volunteer->createToken('test')->plainTextToken;
+    $this->withToken($token)
+        ->withHeader('Idempotency-Key', 'test-accepted-event-lock')
+        ->postJson(route('api.v1.applications.store'), [
+            'position_id' => $position2->id,
+            'motivation' => 'Saya ingin mencoba melamar posisi lain di event yang sama.',
+        ])
+        ->assertStatus(409);
+
+    // 4. Halaman detail event menampilkan status sudah diterima & menonaktifkan posisi lain
+    $this->actingAs($volunteer, 'crew')
+        ->get(route('events.detail', $event->id))
+        ->assertOk()
+        ->assertSee('Anda sudah diterima di event ini')
+        ->assertSee('Lihat di Event Saya')
+        ->assertSee('Tidak Tersedia')
+        ->assertDontSee('<span>Ajukan Lamaran Volunteer</span>', false);
+
+    expect(Application::where('volunteer_profile_id', $volProfile->id)->count())->toBe(1);
+});
+
+test('crew yang sudah diterima di event A tetap bisa melamar di event B yang berbeda', function () {
+    [$volunteer, $volProfile, $positionA, $eventA] = setupVolunteerWithEvent();
+    [, , $positionB, $eventB] = setupVolunteerWithEvent();
+
+    $eventA->update([
+        'start_date' => now()->addDays(10)->toDateString(),
+        'end_date' => now()->addDays(11)->toDateString(),
+        'registration_deadline' => now()->addDays(5)->toDateString(),
+    ]);
+    $eventB->update([
+        'start_date' => now()->addDays(25)->toDateString(),
+        'end_date' => now()->addDays(26)->toDateString(),
+        'registration_deadline' => now()->addDays(20)->toDateString(),
+    ]);
+
+    Application::factory()->create([
+        'volunteer_profile_id' => $volProfile->id,
+        'position_id' => $positionA->id,
+        'status' => ApplicationStatus::Accepted,
+    ]);
+
+    $this->actingAs($volunteer, 'crew')
+        ->postJson(route('applications.store'), [
+            'position_id' => $positionB->id,
+            'motivation' => 'Saya ingin berkontribusi juga pada event berbeda ini.',
+        ])
+        ->assertOk()
+        ->assertJson(['success' => true]);
+
+    expect(Application::where('volunteer_profile_id', $volProfile->id)->count())->toBe(2);
+});
+
+test('crew tidak bisa melamar event baru jika sudah melamar event lain di tanggal yang sama', function () {
+    [$volunteer, $volProfile, $positionA, $eventA] = setupVolunteerWithEvent();
+    [, , $positionB, $eventB] = setupVolunteerWithEvent();
+
+    $eventA->update([
+        'title' => 'Konser Akhir Tahun Malang',
+        'start_date' => now()->addDays(15)->toDateString(),
+        'end_date' => now()->addDays(16)->toDateString(),
+        'registration_deadline' => now()->addDays(10)->toDateString(),
+    ]);
+    $eventB->update([
+        'title' => 'Festival Kuliner Surabaya',
+        'start_date' => now()->addDays(16)->toDateString(),
+        'end_date' => now()->addDays(17)->toDateString(),
+        'registration_deadline' => now()->addDays(10)->toDateString(),
+    ]);
+
+    Application::factory()->create([
+        'volunteer_profile_id' => $volProfile->id,
+        'position_id' => $positionA->id,
+        'status' => ApplicationStatus::Pending,
+    ]);
+
+    // 1. Web JSON menolak dengan 409 dan menyebut nama event yang bentrok
+    $this->actingAs($volunteer, 'crew')
+        ->postJson(route('applications.store'), [
+            'position_id' => $positionB->id,
+            'motivation' => 'Motivasi melamar di event yang tanggalnya bentrok.',
+        ])
+        ->assertStatus(409)
+        ->assertJson(['success' => false])
+        ->assertJsonPath('message', fn (string $msg) => str_contains($msg, 'Konser Akhir Tahun Malang'));
+
+    // 2. REST API v1 menolak dengan 409
+    $token = $volunteer->createToken('test-conflict')->plainTextToken;
+    $this->withToken($token)
+        ->withHeader('Idempotency-Key', 'test-date-conflict-key')
+        ->postJson(route('api.v1.applications.store'), [
+            'position_id' => $positionB->id,
+            'motivation' => 'Motivasi melamar di event yang tanggalnya bentrok.',
+        ])
+        ->assertStatus(409);
+
+    // 3. Halaman detail event mengirim pesan bentrok tanggal untuk pop-up UI
+    $this->actingAs($volunteer, 'crew')
+        ->get(route('events.detail', $eventB->id))
+        ->assertOk()
+        ->assertViewHas('eventData', fn (array $data) => is_string($data['date_conflict_message'] ?? null)
+            && str_contains($data['date_conflict_message'], 'Konser Akhir Tahun Malang'));
+});
+
+test('crew tetap bisa melamar event di tanggal yang sama jika lamaran event sebelumnya ditolak atau dibatalkan', function (ApplicationStatus $previousStatus) {
+    [$volunteer, $volProfile, $positionA, $eventA] = setupVolunteerWithEvent();
+    [, , $positionB, $eventB] = setupVolunteerWithEvent();
+
+    $sameDate = now()->addDays(18)->toDateString();
+    $eventA->update([
+        'start_date' => $sameDate,
+        'end_date' => $sameDate,
+        'registration_deadline' => now()->addDays(10)->toDateString(),
+    ]);
+    $eventB->update([
+        'start_date' => $sameDate,
+        'end_date' => $sameDate,
+        'registration_deadline' => now()->addDays(10)->toDateString(),
+    ]);
+
+    Application::factory()->create([
+        'volunteer_profile_id' => $volProfile->id,
+        'position_id' => $positionA->id,
+        'status' => $previousStatus,
+    ]);
+
+    $this->actingAs($volunteer, 'crew')
+        ->postJson(route('applications.store'), [
+            'position_id' => $positionB->id,
+            'motivation' => 'Lamaran sebelumnya tidak aktif sehingga jadwal saya tersedia.',
+        ])
+        ->assertOk()
+        ->assertJson(['success' => true]);
+})->with([
+    'ditolak' => ApplicationStatus::Rejected,
+    'dibatalkan' => ApplicationStatus::Withdrawn,
+]);

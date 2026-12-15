@@ -104,6 +104,25 @@ class ApplicationController extends Controller
             ], 422);
         }
 
+        $alreadyAcceptedInEvent = $profile->applications()
+            ->where('status', ApplicationStatus::Accepted)
+            ->whereHas('position', fn ($query) => $query->where('event_id', $event->id))
+            ->exists();
+
+        if ($alreadyAcceptedInEvent) {
+            return response()->json([
+                'message' => 'Anda sudah diterima di event ini, sehingga tidak dapat melamar posisi lain pada event yang sama.',
+            ], 409);
+        }
+
+        $dateConflict = Application::findDateConflictForEvent($profile->id, $event);
+
+        if ($dateConflict) {
+            return response()->json([
+                'message' => Application::formatDateConflictMessage($dateConflict),
+            ], 409);
+        }
+
         $alreadyApplied = $profile->applications()
             ->where('position_id', $position->id)
             ->exists();
