@@ -129,17 +129,124 @@ test('eo bisa membuat event baru sebagai draft', function () {
             'city' => 'Bandung',
             'start_date' => now()->addDays(30)->format('Y-m-d'),
             'end_date' => now()->addDays(32)->format('Y-m-d'),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
             'registration_deadline' => now()->addDays(20)->format('Y-m-d'),
             'contact_info' => '08123456789',
+            'pic_name' => 'Budi Santoso',
         ])
         ->assertRedirect();
 
     $this->assertDatabaseHas('events', [
         'title' => 'Festival Musik Test',
         'organizer_id' => $profile->id,
+        'pic_name' => 'Budi Santoso',
         'status' => EventStatus::Draft->value,
     ]);
 });
+
+test('form buat event otomatis mengisi info kontak dan nama pic dari profil organisasi serta menyediakan opsi isi manual', function () {
+    $eo = User::factory()->eo()->create();
+    OrganizerProfile::factory()->verified()->create([
+        'user_id' => $eo->id,
+        'pic_name' => 'Raka Pratama',
+        'pic_phone' => '081298765432',
+    ]);
+
+    $this->actingAs($eo)
+        ->get(route('eo.events.create'))
+        ->assertOk()
+        ->assertViewHas('defaultContactInfo', '081298765432')
+        ->assertViewHas('defaultPicName', 'Raka Pratama')
+        ->assertSee('Gunakan Info Kontak &amp; Nama PIC dari Profil Organisasi', false)
+        ->assertSee('081298765432')
+        ->assertSee('Raka Pratama');
+});
+
+test('gagal membuat event jika field wajib tidak diisi', function () {
+    [$eo] = createVerifiedEo();
+    $category = EventCategory::factory()->create();
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.store'), [
+            'title' => 'Event Tidak Lengkap',
+            'category_id' => $category->id,
+        ])
+        ->assertSessionHasErrors([
+            'description',
+            'location',
+            'city',
+            'start_date',
+            'end_date',
+            'start_time',
+            'end_time',
+            'registration_deadline',
+            'contact_info',
+            'pic_name',
+        ]);
+});
+
+test('eo bisa mengisi info kontak dan nama pic secara manual yang berbeda dari profil organisasi', function () {
+    $eo = User::factory()->eo()->create();
+    $profile = OrganizerProfile::factory()->verified()->create([
+        'user_id' => $eo->id,
+        'pic_name' => 'PIC Profil Utama',
+        'pic_phone' => '081111111111',
+    ]);
+    $category = EventCategory::factory()->create();
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.store'), [
+            'title' => 'Event PIC Manual',
+            'category_id' => $category->id,
+            'description' => 'Event dengan PIC berbeda dari profil organisasi.',
+            'location' => 'Graha Cakrawala',
+            'city' => 'Malang',
+            'start_date' => now()->addDays(20)->format('Y-m-d'),
+            'end_date' => now()->addDays(21)->format('Y-m-d'),
+            'start_time' => '09:00',
+            'end_time' => '18:00',
+            'registration_deadline' => now()->addDays(10)->format('Y-m-d'),
+            'use_org_contact' => '0',
+            'contact_info' => 'pic.khusus@event.id',
+            'pic_name' => 'Dina Koordinator',
+        ])
+        ->assertRedirect();
+
+    $this->assertDatabaseHas('events', [
+        'organizer_id' => $profile->id,
+        'title' => 'Event PIC Manual',
+        'contact_info' => 'pic.khusus@event.id',
+        'pic_name' => 'Dina Koordinator',
+    ]);
+});
+
+test('gagal membuat event jika info kontak manual bukan email atau nomor telepon valid', function (string $invalidContact) {
+    [$eo] = createVerifiedEo();
+    $category = EventCategory::factory()->create();
+
+    $this->actingAs($eo)
+        ->post(route('eo.events.store'), [
+            'title' => 'Event Kontak Invalid',
+            'category_id' => $category->id,
+            'description' => 'Event dengan kontak tidak valid.',
+            'location' => 'Graha Cakrawala',
+            'city' => 'Malang',
+            'start_date' => now()->addDays(20)->format('Y-m-d'),
+            'end_date' => now()->addDays(21)->format('Y-m-d'),
+            'start_time' => '09:00',
+            'end_time' => '18:00',
+            'registration_deadline' => now()->addDays(10)->format('Y-m-d'),
+            'use_org_contact' => '0',
+            'contact_info' => $invalidContact,
+            'pic_name' => 'Dina Koordinator',
+        ])
+        ->assertSessionHasErrors('contact_info');
+})->with([
+    'teks acak' => 'abc-invalid',
+    'nomor terlalu pendek' => '08123',
+    'email tidak lengkap' => 'kontak@invalid',
+]);
 
 test('gagal membuat event tanpa judul', function () {
     [$eo] = createVerifiedEo();
@@ -386,6 +493,16 @@ test('eo bisa menyimpan link koordinasi yang valid pada event draft', function (
         ->post(route('eo.events.store'), [
             'title' => 'Event Dengan Koordinasi',
             'category_id' => $category->id,
+            'description' => 'Deskripsi event koordinasi.',
+            'location' => 'Gedung Serbaguna',
+            'city' => 'Malang',
+            'start_date' => now()->addDays(20)->format('Y-m-d'),
+            'end_date' => now()->addDays(21)->format('Y-m-d'),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
+            'registration_deadline' => now()->addDays(10)->format('Y-m-d'),
+            'contact_info' => '081234567890',
+            'pic_name' => 'Koordinator Event',
             'coordination_link' => 'https://chat.whatsapp.com/contohGrupEvent2026',
         ])
         ->assertRedirect();

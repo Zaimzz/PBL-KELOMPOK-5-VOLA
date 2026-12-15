@@ -4,6 +4,7 @@
     'value' => '',
     'placeholder' => 'Pilih atau ketik nama kota...',
     'disabled' => false,
+    'required' => false,
     'hasError' => false,
     'cities' => null,
 ])
@@ -57,6 +58,7 @@
             value="{{ $value }}"
             x-model="city"
             autocomplete="off"
+            @if ($required) required @endif
             @if ($disabled)
                 disabled
             @else

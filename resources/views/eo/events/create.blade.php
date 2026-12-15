@@ -2,6 +2,14 @@
 @php
     $backUrl = $backNavigation['url'] ?? route('eo.events.index');
     $backLabel = $backNavigation['label'] ?? 'Kembali ke Event Saya';
+    $orgContactInfo = $defaultContactInfo ?? '';
+    $orgPicName = $defaultPicName ?? '';
+    $hasOrgContact = $orgContactInfo !== '' && $orgPicName !== '';
+    $initialUseOrgContact = old('use_org_contact') !== null
+        ? old('use_org_contact') === '1'
+        : $hasOrgContact;
+    $initialContactInfo = old('contact_info', $initialUseOrgContact ? $orgContactInfo : '');
+    $initialPicName = old('pic_name', $initialUseOrgContact ? $orgPicName : '');
 @endphp
 <div class="w-full space-y-6">
 
@@ -42,7 +50,8 @@
 
     <form action="{{ route('eo.events.store') }}" method="POST" enctype="multipart/form-data"
           x-data="eventForm()"
-          x-init="$nextTick(() => { validateDeadline(); validateEndDate(); })">
+          x-init="$nextTick(() => { validateDeadline(); validateEndDate(); })"
+          x-on:submit="handleSubmit($event)">
         @csrf
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -127,7 +136,7 @@
                     {{-- Nama Event --}}
                     <div>
                         <label for="title" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Event <span class="text-rose-500">*</span></label>
-                        <input type="text" name="title" id="title"
+                        <input type="text" name="title" id="title" required
                                value="{{ old('title') }}"
                                placeholder="Contoh: Festival Musik Indie Malang 2025"
                                class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('title') border-rose-300 @enderror">
@@ -140,7 +149,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="category_id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Event <span class="text-rose-500">*</span></label>
-                            <select name="category_id" id="category_id"
+                            <select name="category_id" id="category_id" required
                                     class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('category_id') border-rose-300 @enderror">
                                 <option value="">— Pilih Kategori —</option>
                                 @foreach ($categories as $category)
@@ -155,8 +164,8 @@
                         </div>
 
                         <div>
-                            <label for="registration_deadline" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Batas Pendaftaran</label>
-                            <input type="date" name="registration_deadline" id="registration_deadline"
+                            <label for="registration_deadline" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Batas Pendaftaran <span class="text-rose-500">*</span></label>
+                            <input type="date" name="registration_deadline" id="registration_deadline" required
                                    value="{{ old('registration_deadline') }}"
                                    x-on:change="validateDeadline()"
                                    class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('registration_deadline') border-rose-300 @enderror">
@@ -170,8 +179,8 @@
                     {{-- Dates --}}
                     <div class="grid grid-cols-2 gap-3 sm:gap-4">
                         <div>
-                            <label for="start_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Mulai Acara</label>
-                            <input type="date" name="start_date" id="start_date"
+                            <label for="start_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Mulai Acara <span class="text-rose-500">*</span></label>
+                            <input type="date" name="start_date" id="start_date" required
                                    value="{{ old('start_date') }}"
                                    x-on:change="onStartDateChange()"
                                    x-model="startDateVal"
@@ -181,8 +190,8 @@
                             @enderror
                         </div>
                         <div>
-                            <label for="end_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Selesai Acara</label>
-                            <input type="date" name="end_date" id="end_date"
+                            <label for="end_date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Selesai Acara <span class="text-rose-500">*</span></label>
+                            <input type="date" name="end_date" id="end_date" required
                                    value="{{ old('end_date') }}"
                                    x-on:change="validateEndDate()"
                                    class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('end_date') border-rose-300 @enderror">
@@ -197,9 +206,9 @@
                     <div class="grid grid-cols-2 gap-3 sm:gap-4">
                         <div>
                             <label for="start_time" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                Waktu Mulai <span class="text-[11px] font-normal normal-case text-slate-400">(24 jam)</span>
+                                Waktu Mulai <span class="text-[11px] font-normal normal-case text-slate-400">(24 jam)</span> <span class="text-rose-500">*</span>
                             </label>
-                            <input type="time" name="start_time" id="start_time"
+                            <input type="time" name="start_time" id="start_time" required
                                    value="{{ old('start_time') }}"
                                    class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('start_time') border-rose-300 @enderror">
                             <p class="mt-1 text-[11px] text-slate-400">Gunakan format 24 jam (WIB), contoh: 08:00</p>
@@ -209,9 +218,9 @@
                         </div>
                         <div>
                             <label for="end_time" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                Waktu Selesai <span class="text-[11px] font-normal normal-case text-slate-400">(24 jam)</span>
+                                Waktu Selesai <span class="text-[11px] font-normal normal-case text-slate-400">(24 jam)</span> <span class="text-rose-500">*</span>
                             </label>
-                            <input type="time" name="end_time" id="end_time"
+                            <input type="time" name="end_time" id="end_time" required
                                    value="{{ old('end_time') }}"
                                    class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('end_time') border-rose-300 @enderror">
                             <p class="mt-1 text-[11px] text-slate-400">Gunakan format 24 jam (WIB), contoh: 17:00</p>
@@ -223,8 +232,8 @@
 
                     {{-- Location --}}
                     <div>
-                        <label for="location" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Lokasi Acara</label>
-                        <input type="text" name="location" id="location"
+                        <label for="location" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Lokasi Acara <span class="text-rose-500">*</span></label>
+                        <input type="text" name="location" id="location" required
                                value="{{ old('location') }}"
                                placeholder="Contoh: Sasana Budaya Ganesha (Sabuga), Bandung"
                                class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('location') border-rose-300 @enderror">
@@ -235,11 +244,12 @@
 
                     {{-- City --}}
                     <div>
-                        <label for="city" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kota</label>
+                        <label for="city" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kota <span class="text-rose-500">*</span></label>
                         <x-city-combobox
                             name="city"
                             id="city"
                             :value="old('city', '')"
+                            :required="true"
                             placeholder="Pilih atau ketik nama kota (contoh: Bandung)"
                             :has-error="$errors->has('city')"
                         />
@@ -250,8 +260,8 @@
 
                     {{-- Description --}}
                     <div>
-                        <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi Singkat Acara</label>
-                        <textarea name="description" id="description"
+                        <label for="description" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Deskripsi Singkat Acara <span class="text-rose-500">*</span></label>
+                        <textarea name="description" id="description" required
                                   rows="4"
                                   placeholder="Jelaskan ringkasan agenda acara, target pengunjung, serta gambaran keterlibatan Crew secara umum..."
                                   class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('description') border-rose-300 @enderror">{{ old('description') }}</textarea>
@@ -260,27 +270,66 @@
                         @enderror
                     </div>
 
-                    {{-- Contact Info --}}
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
-                        <div>
-                            <label for="contact_info" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Info Kontak</label>
-                            <input type="text" name="contact_info" id="contact_info"
-                                   value="{{ old('contact_info') }}"
-                                   placeholder="No. HP / Email kontak"
-                                   class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('contact_info') border-rose-300 @enderror">
-                            @error('contact_info')
-                                <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                            @enderror
+                    {{-- Contact Info & PIC --}}
+                    <div class="space-y-3.5 pt-2 border-t border-slate-100">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl border transition-colors"
+                             :class="useOrgContact ? 'bg-indigo-50/55 border-indigo-200/80' : 'bg-slate-50/80 border-slate-200/80'">
+                            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                                <input type="hidden" name="use_org_contact" :value="useOrgContact ? '1' : '0'">
+                                <input type="checkbox"
+                                       x-model="useOrgContact"
+                                       x-on:change="toggleOrgContact()"
+                                       class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer shrink-0">
+                                <span class="min-w-0">
+                                    <span class="block text-xs font-bold text-slate-800">Gunakan Info Kontak &amp; Nama PIC dari Profil Organisasi</span>
+                                    <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                                        Otomatis terisi dari Profil Organisasi. Hilangkan centang jika Info Kontak atau Nama PIC untuk event ini berbeda dan ingin diisi manual.
+                                    </span>
+                                </span>
+                            </label>
+                            <span x-show="useOrgContact" x-cloak
+                                  class="self-start sm:self-center shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-brand-700 border border-indigo-200/80">
+                                Otomatis dari Profil
+                            </span>
+                            <span x-show="!useOrgContact" x-cloak
+                                  class="self-start sm:self-center shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+                                Isi Manual
+                            </span>
                         </div>
-                        <div>
-                            <label for="pic_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama PIC</label>
-                            <input type="text" name="pic_name" id="pic_name"
-                                   value="{{ old('pic_name') }}"
-                                   placeholder="Nama penanggung jawab"
-                                   class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('pic_name') border-rose-300 @enderror">
-                            @error('pic_name')
-                                <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
-                            @enderror
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                            <div>
+                                <label for="contact_info" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Info Kontak <span class="text-rose-500">*</span></label>
+                                <input type="text" name="contact_info" id="contact_info" required
+                                       x-model="contactInfo"
+                                       x-on:input="if (contactInfoError) validateContactInfo()"
+                                       x-on:blur="validateContactInfo()"
+                                       :readonly="useOrgContact && orgContactInfo !== ''"
+                                       value="{{ $initialContactInfo }}"
+                                       placeholder="Contoh: 08123456789 atau kontak@email.com"
+                                       :class="contactInfoError ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-500/15' : (useOrgContact && orgContactInfo !== '' ? 'bg-slate-50/90 text-slate-700 cursor-default' : 'bg-white')"
+                                       class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('contact_info') border-rose-300 @enderror">
+                                <p x-show="!contactInfoError && !useOrgContact" x-cloak class="mt-1 text-[11px] text-slate-400">
+                                    Isi nomor HP aktif (8–16 digit) atau alamat email yang valid.
+                                </p>
+                                <p x-show="contactInfoError" x-text="contactInfoError" x-cloak class="mt-1 text-xs font-semibold text-rose-600" style="display:none"></p>
+                                @error('contact_info')
+                                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div>
+                                <label for="pic_name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama PIC <span class="text-rose-500">*</span></label>
+                                <input type="text" name="pic_name" id="pic_name" required
+                                       x-model="picName"
+                                       :readonly="useOrgContact && orgPicName !== ''"
+                                       value="{{ $initialPicName }}"
+                                       placeholder="Nama penanggung jawab"
+                                       :class="useOrgContact && orgPicName !== '' ? 'bg-slate-50/90 text-slate-700 cursor-default' : 'bg-white'"
+                                       class="w-full rounded-xl border-slate-200 shadow-2xs focus:border-brand-500 focus:ring-2 focus:ring-indigo-500/15 text-sm @error('pic_name') border-rose-300 @enderror">
+                                @error('pic_name')
+                                    <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -417,6 +466,60 @@ function eventForm() {
         startDateVal: '{{ old('start_date', '') }}',
         endDateError: '',
         deadlineError: '',
+
+        orgContactInfo: @js($orgContactInfo),
+        orgPicName: @js($orgPicName),
+        useOrgContact: @js($initialUseOrgContact),
+        contactInfo: @js($initialContactInfo),
+        picName: @js($initialPicName),
+        contactInfoError: '',
+
+        toggleOrgContact() {
+            if (this.useOrgContact) {
+                this.contactInfo = this.orgContactInfo;
+                this.picName = this.orgPicName;
+                this.contactInfoError = '';
+            } else {
+                this.validateContactInfo();
+            }
+        },
+
+        validateContactInfo() {
+            const val = String(this.contactInfo || '').trim();
+            if (!val) {
+                this.contactInfoError = 'Info kontak wajib diisi.';
+                return false;
+            }
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (emailPattern.test(val)) {
+                this.contactInfoError = '';
+                return true;
+            }
+
+            const phoneCharsPattern = /^\+?[0-9\s\-()]+$/;
+            const digitsOnly = val.replace(/[^0-9]/g, '');
+            if (phoneCharsPattern.test(val) && digitsOnly.length >= 8 && digitsOnly.length <= 16) {
+                this.contactInfoError = '';
+                return true;
+            }
+
+            this.contactInfoError = 'Info kontak harus berupa alamat email yang valid atau nomor telepon aktif (8–16 digit, contoh: 08123456789 atau kontak@email.com).';
+            return false;
+        },
+
+        handleSubmit(event) {
+            this.validateDeadline();
+            this.validateEndDate();
+            const isContactValid = this.validateContactInfo();
+
+            if (!isContactValid || this.deadlineError || this.endDateError) {
+                event.preventDefault();
+                if (!isContactValid) {
+                    document.getElementById('contact_info')?.focus();
+                }
+            }
+        },
 
         previewPoster(event) {
             const file = event.target.files[0];

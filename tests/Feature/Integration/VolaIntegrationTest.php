@@ -238,8 +238,11 @@ test('INT-04: EO belum terverifikasi dapat menyimpan draft event tetapi dicegah 
             'city' => 'Malang',
             'start_date' => now()->addDays(25)->format('Y-m-d'),
             'end_date' => now()->addDays(26)->format('Y-m-d'),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
             'registration_deadline' => now()->addDays(15)->format('Y-m-d'),
             'contact_info' => '081234567890',
+            'pic_name' => 'PIC EO Pending',
         ])
         ->assertRedirect();
 
@@ -276,8 +279,11 @@ test('INT-05: EO terverifikasi membuat event dan menambahkan posisi, syarat, ser
             'city' => 'Malang',
             'start_date' => now()->addDays(30)->format('Y-m-d'),
             'end_date' => now()->addDays(31)->format('Y-m-d'),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
             'registration_deadline' => now()->addDays(20)->format('Y-m-d'),
             'contact_info' => '081234567890',
+            'pic_name' => 'PIC Malang Tech',
         ])
         ->assertRedirect();
 
@@ -414,8 +420,11 @@ test('INT-08: penolakan event oleh Admin menyimpan alasan, EO memperbaiki event,
             'city' => 'Malang',
             'start_date' => now()->addDays(25)->format('Y-m-d'),
             'end_date' => now()->addDays(26)->format('Y-m-d'),
+            'start_time' => '08:00',
+            'end_time' => '17:00',
             'registration_deadline' => now()->addDays(15)->format('Y-m-d'),
             'contact_info' => '081234567890',
+            'pic_name' => 'PIC EO Pending',
         ])
         ->assertRedirect(route('eo.events.edit', $event));
 

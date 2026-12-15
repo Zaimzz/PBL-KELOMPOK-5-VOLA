@@ -119,7 +119,17 @@ class EventController extends Controller
         $categories = EventCategory::hydrate(Cache::remember('ref_event_categories', 3600, fn () => EventCategory::orderBy('name')->get()->map(fn (EventCategory $category): array => $category->getRawOriginal())->all()));
         $backNavigation = $this->resolveBackNavigation($request, null, 'create');
 
-        return view('eo.events.create', compact('categories', 'backNavigation'));
+        $user = $request->user();
+        $organizerProfile = $user?->organizerProfile;
+        $defaultContactInfo = trim((string) ($organizerProfile?->pic_phone ?: ($user?->phone ?: ($user?->email ?? ''))));
+        $defaultPicName = trim((string) ($organizerProfile?->pic_name ?: ($organizerProfile?->organization_name ?: ($user?->name ?? ''))));
+
+        return view('eo.events.create', compact(
+            'categories',
+            'backNavigation',
+            'defaultContactInfo',
+            'defaultPicName',
+        ));
     }
 
     /**
