@@ -48,17 +48,19 @@ class NewsDemoSeeder extends Seeder
             $topics = ['Festival Musik Nusantara', 'Lokakarya Produksi Panggung', 'Pameran Kreatif Kota', 'Temu Komunitas Crew', 'Maraton Kota', 'Seminar Industri Event', 'Pasar Kuliner Akhir Pekan', 'Konser Amal', 'Festival Film Kampus', 'Pelatihan Keselamatan Event', 'Ekspo Teknologi', 'Pekan Seni dan Budaya', 'Pertunjukan Jazz'];
             $cities = ['Malang', 'Jakarta', 'Bandung', 'Surabaya', 'Yogyakarta'];
             $images = ['java-jazz.webp', 'tech-summit.webp', 'green-marathon.webp'];
+            $editions = ['Edisi Musim Ini', 'Seri Kolaborasi', 'Sesi Terbuka', 'Chapter Regional', 'Edisi Spesial'];
             for ($index = 1; $index <= 65; $index++) {
                 $city = $cities[($index - 1) % count($cities)];
                 $topic = $topics[($index - 1) % count($topics)];
+                $edition = $editions[(int) floor(($index - 1) / count($topics)) % count($editions)];
                 $article = NewsArticle::withTrashed()->firstOrNew(['demo_key' => "news-demo-{$index}"]);
                 if (! $article->exists) {
                     $article->user_id = $author->id;
                     $article->status = NewsStatus::Approved;
                     $article->fill([
-                        'title' => "Berita {$index} — {$topic} di {$city}",
+                        'title' => "{$topic} {$city} — {$edition}",
                         'summary' => "Persiapan {$topic} di {$city} dimulai. Simak agenda kegiatan, informasi penyelenggara, dan kesempatan bertemu komunitas event.",
-                        'body' => "Tim penyelenggara sedang menyiapkan {$topic} untuk mempertemukan pelaku kreatif dan komunitas di {$city}. Kegiatan ini menghadirkan sesi berbagi pengalaman, kolaborasi, dan pengenalan proses kerja di lapangan.\n\nPengunjung dapat mengikuti agenda yang diumumkan penyelenggara dan mengenal peran crew di balik sebuah acara. Informasi jadwal serta persiapan peserta akan diperbarui menjelang pelaksanaan.\n\nIni adalah berita contoh untuk mencoba fitur VOLA. Tekan Saya Tertarik untuk menyimpan dukunganmu terhadap kegiatan ini.",
+                        'body' => "Tim penyelenggara sedang menyiapkan {$topic} untuk mempertemukan pelaku kreatif dan komunitas di {$city}. Kegiatan ini menghadirkan sesi berbagi pengalaman, kolaborasi, dan pengenalan proses kerja di lapangan.\n\nPengunjung dapat mengikuti agenda yang diumumkan penyelenggara dan mengenal peran crew di balik sebuah acara. Informasi jadwal serta persiapan peserta akan diperbarui menjelang pelaksanaan.\n\nTekan Saya Tertarik untuk menyimpan dukunganmu terhadap kegiatan ini dan memantau jadwal pembukaan pendaftaran relawan.",
                         'published_at' => now()->subDay(),
                     ]);
                 }
