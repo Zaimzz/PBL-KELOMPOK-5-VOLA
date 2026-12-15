@@ -887,6 +887,23 @@ class VolaSampleDataSeeder extends Seeder
     {
         try {
             $publicDisk = Storage::disk('public');
+
+            if (! $publicDisk->exists('posters/wlPPMC4NhaPWiMahkWBrEu7fjsb0kRvJoZUeo93S.jpg')) {
+                $publicDisk->makeDirectory('posters');
+                $samplePoster = public_path('images/dashboard-crew/java-jazz.jpg');
+                if (is_file($samplePoster)) {
+                    $publicDisk->put('posters/wlPPMC4NhaPWiMahkWBrEu7fjsb0kRvJoZUeo93S.jpg', (string) file_get_contents($samplePoster));
+                }
+            }
+
+            if (! $publicDisk->exists('profiles/701k5GeSiAtNwc9GY4ZsCOQBmnGyb7G1SG35VT1M.jpg')) {
+                $publicDisk->makeDirectory('profiles');
+                $sampleAvatar = public_path('images/dashboard-crew/ayu-avatar.jpg');
+                if (is_file($sampleAvatar)) {
+                    $publicDisk->put('profiles/701k5GeSiAtNwc9GY4ZsCOQBmnGyb7G1SG35VT1M.jpg', (string) file_get_contents($sampleAvatar));
+                }
+            }
+
             if (! $publicDisk->exists('documents/legalitas-sample.pdf')) {
                 $publicDisk->makeDirectory('documents');
                 $pdfContent = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length 110 >>\nstream\nBT\n/F1 18 Tf\n50 720 Td\n(DOKUMEN LEGALITAS PENYELENGGARA - VOLA) Tj\nET\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000010 00000 n \n0000000060 00000 n \n0000000117 00000 n \n0000000234 00000 n \n0000000395 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n465\n%%EOF";

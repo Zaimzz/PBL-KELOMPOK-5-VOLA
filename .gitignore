@@ -38,3 +38,4 @@ node_modules/
 /playwright/.auth/
 .env.playwright
 /.deploy
+/database/seeders/DemoPreservedDataSeeder.php

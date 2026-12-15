@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             PositionTypeSeeder::class,
             AdminUserSeeder::class,
             VolaSampleDataSeeder::class,
+            NewsDemoSeeder::class,
         ]);
     }
 }
