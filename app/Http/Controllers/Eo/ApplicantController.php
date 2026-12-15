@@ -136,7 +136,9 @@ class ApplicantController extends Controller
     {
         $this->authorizeApplication($request, $application);
 
-        $result = DB::transaction(function () use ($application): string {
+        $closedOtherCount = 0;
+
+        $result = DB::transaction(function () use ($application, &$closedOtherCount): string {
             $position = EventPosition::query()
                 ->whereKey($application->position_id)
                 ->lockForUpdate()
@@ -148,6 +150,17 @@ class ApplicantController extends Controller
                 return 'invalid_status';
             }
 
+            $alreadyAcceptedInEvent = Application::query()
+                ->where('volunteer_profile_id', $application->volunteer_profile_id)
+                ->where('status', ApplicationStatus::Accepted)
+                ->whereKeyNot($application->id)
+                ->whereHas('position', fn ($query) => $query->where('event_id', $position->event_id))
+                ->exists();
+
+            if ($alreadyAcceptedInEvent) {
+                return 'already_accepted_in_event';
+            }
+
             $acceptedCount = Application::query()
                 ->where('position_id', $position->id)
                 ->where('status', ApplicationStatus::Accepted)
@@ -157,17 +170,35 @@ class ApplicantController extends Controller
                 return 'quota_full';
             }
 
+            $now = now();
+
             $application->update([
                 'status' => ApplicationStatus::Accepted,
-                'decided_at' => now(),
+                'decided_at' => $now,
                 'decision_note' => null,
             ]);
+
+            // Tutup otomatis lamaran lain yang masih menunggu milik Crew yang sama di event yang sama
+            $closedOtherCount = Application::query()
+                ->where('volunteer_profile_id', $application->volunteer_profile_id)
+                ->where('status', ApplicationStatus::Pending)
+                ->whereKeyNot($application->id)
+                ->whereHas('position', fn ($query) => $query->where('event_id', $position->event_id))
+                ->update([
+                    'status' => ApplicationStatus::Withdrawn,
+                    'decided_at' => $now,
+                    'decision_note' => 'Lamaran otomatis ditutup karena Anda sudah diterima pada posisi '.$position->name.' di event yang sama.',
+                ]);
 
             return 'accepted';
         });
 
         if ($result === 'invalid_status') {
             return back()->with('error', 'Hanya pendaftar berstatus menunggu yang dapat diterima.');
+        }
+
+        if ($result === 'already_accepted_in_event') {
+            return back()->with('error', 'Pendaftar ini sudah diterima pada posisi lain di event yang sama.');
         }
 
         if ($result === 'quota_full') {
@@ -185,7 +216,11 @@ class ApplicantController extends Controller
             Cache::forget('crew_history_counts_'.$application->volunteer_profile_id);
         }
 
-        return back()->with('success', 'Pendaftar berhasil diterima.');
+        $successMessage = $closedOtherCount > 0
+            ? "Pendaftar berhasil diterima. {$closedOtherCount} lamaran lain pada posisi berbeda di event ini otomatis ditutup."
+            : 'Pendaftar berhasil diterima.';
+
+        return back()->with('success', $successMessage);
     }
 
     /**
